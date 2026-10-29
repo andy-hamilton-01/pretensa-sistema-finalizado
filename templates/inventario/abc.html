@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block titulo %}ABC y punto de reorden{% endblock %}
+{% block contenido %}
+<h1 class="h4">Clasificación ABC y punto de reorden</h1>
+<p class="text-muted small">ABC por valor anual del consumo (Chapman, 2006): clase A mientras el acumulado previo es menor que 80 %, B hasta 95 %, C el resto. Se usa el consumo registrado de los últimos 365 días; si aún no hay, el consumo estimado de 2025 (Tabla 4.5).</p>
+<div class="card mb-3"><div class="table-responsive"><table class="table table-sm mb-0">
+  <thead><tr><th>Insumo</th><th>Origen del consumo</th><th class="num">Consumo anual</th><th class="num">Precio</th><th class="num">Valor anual (Bs)</th><th class="num">% del valor</th><th class="num">% acumulado</th><th>Clase</th></tr></thead>
+  <tbody>{% for f in filas %}<tr><td>{{ f.insumo.nombre }}</td><td class="small text-muted">{{ f.origen }}</td><td class="num">{{ f.consumo|floatformat:"0g" }} {{ f.insumo.unidad }}</td>
+    <td class="num">{{ f.insumo.precio_unitario|default:"sin dato" }}</td><td class="num">{{ f.valor|floatformat:"0g"|default:"—" }}</td>
+    <td class="num">{% if f.porcentaje is not None %}{{ f.porcentaje|floatformat:1 }}{% else %}—{% endif %}</td><td class="num">{% if f.acumulado is not None %}{{ f.acumulado|floatformat:1 }}{% else %}—{% endif %}</td>
+    <td><span class="badge {% if f.clase == 'A' %}text-bg-danger{% elif f.clase == 'B' %}text-bg-warning{% else %}text-bg-secondary{% endif %}">{{ f.clase }}</span></td></tr>{% endfor %}</tbody></table></div></div>
+<div class="card"><div class="card-header">Punto de reorden y stock de seguridad</div><div class="table-responsive"><table class="table table-sm mb-0">
+  <thead><tr><th>Insumo</th><th class="num">d̄ /día</th><th class="num">σd</th><th class="num">L (d)</th><th class="num">σL</th><th class="num">z</th><th>Fórmula SS</th><th class="num">SS</th><th class="num">ROP</th><th class="num">Saldo</th></tr></thead>
+  <tbody>{% for r in rop %}<tr class="{% if r.alerta %}table-danger{% endif %}"><td>{{ r.insumo.nombre }}</td><td class="num">{{ r.d_media|floatformat:2 }}</td><td class="num">{{ r.sigma_d|floatformat:2 }}</td><td class="num">{{ r.L|floatformat:1 }}</td>
+    <td class="num">{{ r.sigma_L|floatformat:2 }}</td><td class="num">{{ r.z|floatformat:3 }}</td><td class="small">{{ r.formula_ss }}</td><td class="num">{{ r.SS|floatformat:"2g" }}</td><td class="num">{{ r.ROP|floatformat:"2g" }}</td><td class="num">{{ r.saldo|floatformat:"2g" }}</td></tr>{% endfor %}</tbody></table></div></div>
+{% endblock %}

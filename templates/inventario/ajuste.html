@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block titulo %}Conteo y ajuste{% endblock %}
+{% block contenido %}
+<h1 class="h4">Conteo físico y ajuste</h1>
+<p class="text-muted small">El ajuste es la única forma de corregir un saldo: queda registrado con usuario, fecha y diferencia.</p>
+<div class="row g-3">
+  <div class="col-lg-6"><form method="post" class="card">{% csrf_token %}<div class="card-header">Materia prima</div><div class="card-body">
+    {% for f in form %}<div class="mb-2"><label class="form-label small mb-0">{{ f.label }}</label>{{ f }}{% for e in f.errors %}<div class="text-danger small">{{ e }}</div>{% endfor %}</div>{% endfor %}
+    <button name="mp" value="1" class="btn btn-primary">Registrar conteo</button></div></form></div>
+  <div class="col-lg-6"><form method="post" class="card">{% csrf_token %}<div class="card-header">Producto terminado (patio)</div><div class="card-body">
+    {% for f in form_pt %}<div class="mb-2"><label class="form-label small mb-0">{{ f.label }}</label>{{ f }}{% for e in f.errors %}<div class="text-danger small">{{ e }}</div>{% endfor %}</div>{% endfor %}
+    <button name="pt" value="1" class="btn btn-primary">Registrar conteo</button></div></form></div>
+</div>
+{% endblock %}

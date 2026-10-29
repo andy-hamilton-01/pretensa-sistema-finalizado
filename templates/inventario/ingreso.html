@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block titulo %}Ingreso de materia prima{% endblock %}
+{% block contenido %}
+<h1 class="h4">Registrar ingreso de materia prima</h1>
+<p class="text-muted small">Cada ingreso crea un lote con su proveedor y guía, que luego se vincula a las corridas que lo consumen. Si el ingreso corresponde a una orden de compra, el sistema registra el plazo real de reposición (dato que hoy no existe).</p>
+<form method="post" class="card" style="max-width:640px">{% csrf_token %}<div class="card-body row g-2">
+  {% for f in form %}<div class="col-md-6"><label class="form-label small mb-0">{{ f.label }}</label>{{ f }}{% if f.help_text %}<div class="form-text">{{ f.help_text }}</div>{% endif %}{% for e in f.errors %}<div class="text-danger small">{{ e }}</div>{% endfor %}</div>{% endfor %}
+  {{ form.non_field_errors }}
+  <div class="col-12"><button class="btn btn-primary">Registrar ingreso</button></div></div></form>
+{% endblock %}

@@ -1,0 +1,22 @@
+{% extends "base.html" %}{% load pretensa %}
+{% block titulo %}Corridas{% endblock %}
+{% block contenido %}
+<h1 class="h4">Corridas</h1>
+<form class="card card-body py-2 mb-3 d-flex flex-row flex-wrap gap-2 align-items-center">
+  <input class="form-control form-control-sm" style="max-width:150px" name="q" value="{{ f.q }}" placeholder="Código">
+  <select class="form-select form-select-sm" style="max-width:150px" name="estado"><option value="">Estado</option>{% for v, n in estados %}<option value="{{ v }}" {% if f.estado == v %}selected{% endif %}>{{ n }}</option>{% endfor %}</select>
+  <select class="form-select form-select-sm" style="max-width:120px" name="pista"><option value="">Pista</option>{% for p in pistas %}<option value="{{ p.numero }}" {% if f.pista == p.numero|stringformat:"s" %}selected{% endif %}>{{ p }}</option>{% endfor %}</select>
+  <select class="form-select form-select-sm" style="max-width:150px" name="producto"><option value="">Producto</option>{% for p in productos %}<option value="{{ p.pk }}" {% if f.producto == p.pk|stringformat:"s" %}selected{% endif %}>{{ p }}</option>{% endfor %}</select>
+  <input type="date" class="form-control form-control-sm" style="max-width:150px" name="desde" value="{{ f.desde }}"> a
+  <input type="date" class="form-control form-control-sm" style="max-width:150px" name="hasta" value="{{ f.hasta }}">
+  <button class="btn btn-sm btn-outline-primary">Filtrar</button>
+</form>
+<div class="card"><div class="table-responsive"><table class="table table-sm table-hover mb-0">
+  <thead><tr><th>Corrida</th><th>Fecha</th><th>Pista</th><th>Producto</th><th class="num">Hileras</th><th class="num">ml efectivos</th><th class="num">Rem./hilera</th><th class="num">Rem. total</th><th class="num">Evitable</th><th>Origen</th><th>Estado</th></tr></thead>
+  <tbody>{% for c in pagina %}<tr><td><a href="{% url 'produccion:corrida' c.pk %}">{{ c.codigo }}</a>{% if c.combinada %} <span class="badge text-bg-light border" title="Pista combinada">comb.</span>{% endif %}</td>
+    <td>{{ c.fecha|date:"d/m/Y" }}</td><td>{{ c.pista.numero }}</td><td>{{ c.producto }}</td><td class="num">{{ c.hileras }}</td>
+    <td class="num">{{ c.ml_efectivos|floatformat:"1g" }}</td><td class="num">{{ c.remanente_por_hilera_m|default:"—" }}</td><td class="num">{{ c.remanente_total_m|floatformat:"2g" }}</td>
+    <td class="num">{{ c.remanente_evitable_m|floatformat:2 }}</td><td class="small">{{ c.origen }}</td><td><span class="badge text-bg-{{ c.estado|estado_color }}">{{ c.get_estado_display }}</span></td></tr>
+  {% empty %}<tr><td colspan="11" class="text-muted">Sin corridas.</td></tr>{% endfor %}</tbody></table></div></div>
+{% include "paginacion.html" %}
+{% endblock %}

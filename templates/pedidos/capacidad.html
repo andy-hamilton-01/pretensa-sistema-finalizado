@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block titulo %}Capacidad y stock{% endblock %}
+{% block contenido %}
+<h1 class="h4">Consultar capacidad y producto disponible</h1>
+<p class="text-muted small">Antes de prometer una fecha al cliente. {{ pendientes }} línea(s) de pedidos confirmados esperan ser programadas y ya reservan capacidad.</p>
+<div class="row g-3">
+  <div class="col-lg-4"><div class="card"><div class="card-header">¿Cuándo puedo entregar?</div><div class="card-body">
+    <form method="post">{% csrf_token %}
+      {% for f in form %}<div class="mb-2"><label class="form-label small mb-0">{{ f.label }}</label>{{ f }}{% for e in f.errors %}<div class="text-danger small">{{ e }}</div>{% endfor %}</div>{% endfor %}
+      <button class="btn btn-primary w-100">Calcular</button></form>
+    {% if resultado %}<div class="alert alert-primary mt-3 mb-0"><div class="small">Fecha factible</div><div class="fs-4 fw-bold">{{ resultado.fecha|date:"l d/m/Y" }}</div>
+      {% for d in resultado.detalle %}<div class="small">{{ d.texto }}</div>{% endfor %}</div>{% endif %}
+  </div></div></div>
+  <div class="col-lg-8"><div class="card"><div class="card-header">Ocupación de pistas — próximos 14 días</div><div class="table-responsive"><table class="table table-sm table-bordered mb-0 text-center">
+    <thead><tr><th>Pista</th>{% for d in dias %}<th class="small">{{ d|date:"D" }}<br>{{ d|date:"d/m" }}</th>{% endfor %}</tr></thead>
+    <tbody>{% for f in filas %}<tr><th>{{ f.pista.numero }}</th>{% for c in f.celdas %}
+      <td class="celda-ocupada {% if c %}{% if c.producto.familia.es_vigueta %}table-primary{% else %}table-warning{% endif %}{% endif %}">{% if c %}{{ c.producto.codigo }}{% endif %}</td>{% endfor %}</tr>{% endfor %}</tbody>
+  </table></div><div class="card-body py-2 small"><span class="badge text-bg-primary">Vigueta</span> <span class="badge text-bg-warning">Premoldeado</span> · celda vacía = pista libre</div></div></div>
+</div>
+<div class="card mt-3"><div class="card-header">Viguetas en el patio (saldo disponible por longitud)</div><div class="table-responsive"><table class="table table-sm mb-0">
+  <thead><tr><th>Producto</th><th class="num">Longitud</th><th class="num">Saldo</th><th class="num">Reservado</th><th class="num">Disponible</th><th class="num">Camadas</th><th class="num">Stock de emergencia</th><th></th></tr></thead>
+  <tbody>{% for s in stock %}<tr class="{% if s.alerta %}table-danger{% endif %}"><td>{{ s.producto }}</td><td class="num">{{ s.longitud }} m</td><td class="num">{{ s.saldo }}</td><td class="num">{{ s.reservado }}</td>
+    <td class="num"><strong>{{ s.disponible }}</strong></td><td class="num">{{ s.camadas }}</td><td class="num">{{ s.emergencia|default:"—" }}</td><td>{% if s.alerta %}<span class="badge text-bg-danger">Reponer</span>{% endif %}</td></tr>
+  {% empty %}<tr><td colspan="8" class="text-muted">Sin existencias registradas.</td></tr>{% endfor %}</tbody></table></div></div>
+{% endblock %}

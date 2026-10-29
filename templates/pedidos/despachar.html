@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block titulo %}Despachar {{ pedido.codigo }}{% endblock %}
+{% block contenido %}
+<h1 class="h4">Registrar despacho de {{ pedido.codigo }}</h1>
+<p class="text-muted small">Fecha comprometida: <strong>{{ pedido.fecha_comprometida|date:"d/m/Y"|default:"—" }}</strong>. Al registrar se descuenta el producto terminado del patio y queda la fecha real de entrega.</p>
+<form method="post" class="card" style="max-width:820px">{% csrf_token %}<div class="card-body">
+  <div class="row g-2 mb-3"><div class="col-sm-4"><label class="form-label small mb-0">Fecha real de despacho</label><input type="date" name="fecha" class="form-control" value="{{ hoy|date:'Y-m-d' }}"></div>
+    <div class="col-sm-5"><label class="form-label small mb-0">Nota de despacho / placa</label><input name="guia" class="form-control" maxlength="40"></div></div>
+  <table class="table table-sm align-middle"><thead><tr><th>Producto</th><th class="num">Longitud</th><th class="num">Pedido</th><th class="num">Pendiente</th><th class="num">En patio</th><th style="width:130px">Despachar</th></tr></thead>
+  <tbody>{% for l in lineas %}<tr><td>{{ l.producto }}</td><td class="num">{{ l.longitud_m }} m</td><td class="num">{{ l.cantidad }}</td><td class="num">{{ l.pendiente_despachar }}</td>
+    <td class="num {% if l.en_patio < l.pendiente_despachar %}text-danger{% endif %}">{{ l.en_patio }}</td>
+    <td><input type="number" class="form-control form-control-sm" name="l_{{ l.pk }}" min="0" max="{{ l.pendiente_despachar }}"
+         value="{% if l.en_patio < l.pendiente_despachar %}{{ l.en_patio }}{% else %}{{ l.pendiente_despachar }}{% endif %}"></td></tr>{% endfor %}</tbody></table>
+  <button class="btn btn-success"><i class="bi bi-truck"></i> Registrar despacho</button> <a class="btn btn-link" href="{% url 'pedidos:detalle' pedido.pk %}">Cancelar</a>
+</div></form>
+{% endblock %}

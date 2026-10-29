@@ -1,0 +1,21 @@
+{% extends "base.html" %}{% load pretensa %}
+{% block titulo %}Órdenes de compra{% endblock %}
+{% block contenido %}
+<h1 class="h4">Órdenes de compra</h1>
+<p class="text-muted small">La fecha de pedido y la de recepción dan el plazo de reposición L que usa el punto de reorden.</p>
+<div class="row g-3">
+  {% if puede_crear %}<div class="col-lg-4"><form method="post" class="card">{% csrf_token %}<div class="card-header">Nueva orden de compra</div><div class="card-body">
+    {% for f in form %}<div class="mb-2"><label class="form-label small mb-0">{{ f.label }}</label>{{ f }}{% for e in f.errors %}<div class="text-danger small">{{ e }}</div>{% endfor %}</div>{% endfor %}
+    <button class="btn btn-primary">Registrar</button></div></form>
+    {% if resumen %}<div class="card mt-3"><div class="card-header">Plazo real de reposición</div><table class="table table-sm mb-0"><thead><tr><th>Insumo</th><th class="num">n</th><th class="num">Media</th><th class="num">Rango</th></tr></thead>
+      <tbody>{% for r in resumen %}<tr><td>{{ r.insumo }}</td><td class="num">{{ r.n }}</td><td class="num">{{ r.media }} d</td><td class="num">{{ r.min }}–{{ r.max }} d</td></tr>{% endfor %}</tbody></table></div>{% endif %}
+  </div>{% endif %}
+  <div class="col-lg-{% if puede_crear %}8{% else %}12{% endif %}"><div class="card"><div class="table-responsive"><table class="table table-sm table-hover mb-0">
+    <thead><tr><th>Orden</th><th>Insumo</th><th>Proveedor</th><th class="num">Cantidad</th><th>Pedido</th><th>Recepción</th><th class="num">Plazo</th><th>Estado</th><th></th></tr></thead>
+    <tbody>{% for o in ordenes %}<tr><td>{{ o.codigo }}</td><td>{{ o.insumo.nombre }}</td><td>{{ o.proveedor }}</td><td class="num">{{ o.cantidad|floatformat:"2g" }}</td>
+      <td>{{ o.fecha_pedido|date:"d/m/Y" }}</td><td>{{ o.fecha_recepcion|date:"d/m/Y"|default:"—" }}</td><td class="num">{% if o.plazo_dias is not None %}{{ o.plazo_dias }} d{% endif %}</td>
+      <td><span class="badge text-bg-{{ o.estado|estado_color }}">{{ o.get_estado_display }}</span></td>
+      <td>{% if o.estado == "pendiente" and puede_recibir %}<a class="btn btn-sm btn-outline-success" href="{% url 'inventario:ingreso' %}?insumo={{ o.insumo_id }}&oc={{ o.pk }}">Recibir</a>{% endif %}</td></tr>
+    {% empty %}<tr><td colspan="9" class="text-muted">Sin órdenes de compra.</td></tr>{% endfor %}</tbody></table></div></div></div>
+</div>
+{% endblock %}

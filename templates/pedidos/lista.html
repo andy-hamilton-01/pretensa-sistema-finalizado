@@ -1,0 +1,33 @@
+{% extends "base.html" %}{% load pretensa %}
+{% block titulo %}Pedidos{% endblock %}
+{% block contenido %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h1 class="h4 m-0">Seguimiento de pedidos</h1>
+  {% if puede_crear %}<a class="btn btn-primary" href="{% url 'pedidos:crear' %}"><i class="bi bi-plus-circle"></i> Registrar pedido confirmado</a>{% endif %}
+</div>
+<div class="row g-3 mb-3">
+  <div class="col-6 col-lg-3"><div class="card"><div class="card-body"><div class="kpi-label">A tiempo (comprometida)</div><div class="kpi">{% if indicadores.pct_comprometida is not None %}{{ indicadores.pct_comprometida }} %{% else %}—{% endif %}</div><div class="small text-muted">{{ indicadores.despachados }} despachados</div></div></div></div>
+  <div class="col-6 col-lg-3"><div class="card"><div class="card-body"><div class="kpi-label">A tiempo (solicitada)</div><div class="kpi">{% if indicadores.pct_solicitada is not None %}{{ indicadores.pct_solicitada }} %{% else %}—{% endif %}</div></div></div></div>
+  <div class="col-6 col-lg-3"><div class="card"><div class="card-body"><div class="kpi-label">Atraso medio</div><div class="kpi">{% if indicadores.atraso_medio is not None %}{{ indicadores.atraso_medio|floatformat:1 }} d{% else %}—{% endif %}</div></div></div></div>
+  <div class="col-6 col-lg-3"><div class="card"><div class="card-body"><div class="kpi-label">Abiertos atrasados</div><div class="kpi {% if indicadores.abiertos_atrasados %}text-danger{% endif %}">{{ indicadores.abiertos_atrasados }} / {{ indicadores.abiertos }}</div></div></div></div>
+</div>
+<form class="card card-body py-2 mb-3 d-flex flex-row flex-wrap gap-2 align-items-center">
+  <input class="form-control form-control-sm" style="max-width:200px" name="q" value="{{ q }}" placeholder="Código SO o cliente">
+  <select class="form-select form-select-sm" style="max-width:180px" name="estado"><option value="">Todos los estados</option>
+    {% for v, n in estados %}<option value="{{ v }}" {% if v == estado %}selected{% endif %}>{{ n }}</option>{% endfor %}</select>
+  <div class="form-check"><input class="form-check-input" type="checkbox" name="atrasados" value="1" id="atr" {% if atrasados %}checked{% endif %}><label class="form-check-label small" for="atr">Solo atrasados</label></div>
+  <button class="btn btn-sm btn-outline-primary">Filtrar</button>
+</form>
+<div class="card"><div class="table-responsive"><table class="table table-sm table-hover mb-0">
+  <thead><tr><th>Pedido</th><th>Cliente</th><th>Confirmación</th><th>Solicitada</th><th>Comprometida</th><th>Despacho real</th><th class="num">Piezas</th><th class="num">ml</th><th>Estado</th></tr></thead>
+  <tbody>{% for p in pagina %}
+  <tr><td><a href="{% url 'pedidos:detalle' p.pk %}"><strong>{{ p.codigo }}</strong></a></td><td>{{ p.cliente }}</td>
+    <td>{{ p.fecha_confirmacion|date:"d/m/Y" }}</td><td>{{ p.fecha_solicitada|date:"d/m/Y" }}</td>
+    <td>{{ p.fecha_comprometida|date:"d/m/Y"|default:"—" }}</td><td>{{ p.fecha_despacho_real|date:"d/m/Y"|default:"—" }}</td>
+    <td class="num">{{ p.piezas }}</td><td class="num">{{ p.metros|floatformat:"2g" }}</td>
+    <td><span class="badge text-bg-{{ p.estado|estado_color }}">{{ p.get_estado_display }}</span>
+      {% if p.atrasado %}<span class="badge text-bg-danger">Atrasado {{ p.dias_atraso }} d</span>{% endif %}</td></tr>
+  {% empty %}<tr><td colspan="9" class="text-muted">No hay pedidos con esos filtros.</td></tr>{% endfor %}</tbody>
+</table></div></div>
+{% include "paginacion.html" %}
+{% endblock %}

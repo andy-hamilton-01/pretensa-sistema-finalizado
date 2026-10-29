@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block titulo %}Materia prima{% endblock %}
+{% block contenido %}
+<h1 class="h4">Materia prima: saldos y punto de reorden</h1>
+<p class="text-muted small">Saldo = ingresos − consumos ± ajustes, por lote. El consumo se descuenta solo al cerrar cada corrida, según la dosificación. <span class="formula">ROP = d̄·L + SS</span></p>
+<div class="card"><div class="table-responsive"><table class="table table-sm table-hover mb-0">
+  <thead><tr><th>Insumo</th><th>ABC</th><th class="num">Saldo</th><th class="num">Consumo medio/día</th><th class="num">Plazo L (días)</th><th class="num">Stock de seguridad</th><th class="num">Punto de reorden</th><th class="num">Cobertura</th><th></th></tr></thead>
+  <tbody>{% for f in filas %}<tr class="{% if f.alerta %}table-danger{% endif %}">
+    <td><a href="{% url 'inventario:insumo' f.insumo.pk %}">{{ f.insumo.nombre }}</a></td><td><span class="badge text-bg-dark">{{ f.insumo.clase_abc|default:"—" }}</span></td>
+    <td class="num"><strong>{{ f.saldo|floatformat:"2g" }}</strong> {{ f.insumo.unidad }}</td><td class="num">{{ f.d_media|floatformat:"2g" }}</td>
+    <td class="num">{{ f.L|floatformat:1 }}{% if f.origen_L != "plazo supuesto (sin órdenes de compra registradas)" %}<i class="bi bi-check-circle text-success ms-1" title="{{ f.origen_L }}"></i>{% else %}<i class="bi bi-question-circle text-warning ms-1" title="{{ f.origen_L }}"></i>{% endif %}</td>
+    <td class="num">{{ f.SS|floatformat:"2g" }}</td><td class="num">{{ f.ROP|floatformat:"2g" }}</td>
+    <td class="num">{% if f.cobertura_dias %}{{ f.cobertura_dias|floatformat:1 }} d{% else %}—{% endif %}</td>
+    <td>{% if f.alerta %}<span class="badge text-bg-danger">Reponer</span>{% endif %}</td></tr>{% endfor %}</tbody></table></div>
+  <div class="card-body py-2 small text-muted"><i class="bi bi-question-circle text-warning"></i> plazo supuesto (aún no hay órdenes de compra recibidas) · <i class="bi bi-check-circle text-success"></i> plazo medido con órdenes de compra.</div></div>
+{% endblock %}

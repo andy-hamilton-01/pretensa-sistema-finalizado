@@ -1,0 +1,38 @@
+{% extends "base.html" %}{% load pretensa %}
+{% block titulo %}{{ pedido.codigo }}{% endblock %}
+{% block contenido %}
+<div class="d-flex justify-content-between align-items-start mb-3 flex-wrap gap-2">
+  <div><h1 class="h4 mb-1">Pedido {{ pedido.codigo }} <span class="badge text-bg-{{ pedido.estado|estado_color }} align-middle">{{ pedido.get_estado_display }}</span>
+    {% if pedido.atrasado %}<span class="badge text-bg-danger align-middle">Atrasado {{ pedido.dias_atraso }} d</span>{% endif %}</h1>
+    <div class="text-muted small">Cliente {{ pedido.cliente }} · registrado por {{ pedido.creado_por|default:"—" }} el {{ pedido.creado_en|date:"d/m/Y H:i" }}</div></div>
+  <div class="d-flex gap-2">
+    {% if puede_editar %}<a class="btn btn-outline-primary btn-sm" href="{% url 'pedidos:editar' pedido.pk %}"><i class="bi bi-pencil"></i> Editar</a>
+      <form method="post">{% csrf_token %}<button name="recalcular" class="btn btn-outline-secondary btn-sm"><i class="bi bi-arrow-repeat"></i> Recalcular promesa</button></form>{% endif %}
+    {% if puede_despachar %}<a class="btn btn-success btn-sm" href="{% url 'pedidos:despachar' pedido.pk %}"><i class="bi bi-truck"></i> Registrar despacho</a>{% endif %}
+    {% if puede_trazar %}<a class="btn btn-outline-dark btn-sm" href="{% url 'reportes:trazabilidad' %}?q={{ pedido.codigo }}"><i class="bi bi-diagram-3"></i> Trazabilidad</a>{% endif %}
+  </div>
+</div>
+<div class="row g-3 mb-3">
+  <div class="col-6 col-md-3"><div class="card"><div class="card-body py-2"><div class="kpi-label">Confirmación</div><div class="fs-5">{{ pedido.fecha_confirmacion|date:"d/m/Y" }}</div></div></div></div>
+  <div class="col-6 col-md-3"><div class="card"><div class="card-body py-2"><div class="kpi-label">Solicitada</div><div class="fs-5">{{ pedido.fecha_solicitada|date:"d/m/Y" }}</div></div></div></div>
+  <div class="col-6 col-md-3"><div class="card border-primary"><div class="card-body py-2"><div class="kpi-label">Comprometida</div><div class="fs-5 text-primary">{{ pedido.fecha_comprometida|date:"d/m/Y"|default:"—" }}</div></div></div></div>
+  <div class="col-6 col-md-3"><div class="card"><div class="card-body py-2"><div class="kpi-label">Despacho real</div><div class="fs-5">{{ pedido.fecha_despacho_real|date:"d/m/Y"|default:"—" }}</div></div></div></div>
+</div>
+<div class="card mb-3"><div class="card-header">Líneas</div><div class="table-responsive"><table class="table table-sm mb-0">
+  <thead><tr><th>Producto</th><th class="num">Longitud</th><th class="num">Piezas</th><th>Atención</th><th class="num">Programadas</th><th class="num">Producidas</th><th class="num">Despachadas</th></tr></thead>
+  <tbody>{% for l in lineas %}<tr><td>{{ l.producto }}</td><td class="num">{{ l.longitud_m }} m</td><td class="num">{{ l.cantidad }}</td>
+    <td>{% if l.atender_de_stock %}<span class="badge text-bg-success">De stock</span>{% else %}<span class="badge text-bg-secondary">Producción</span>{% endif %}</td>
+    <td class="num">{{ l.piezas_programadas }}</td><td class="num">{{ l.piezas_producidas }}</td><td class="num">{{ l.piezas_despachadas }}</td></tr>{% endfor %}</tbody>
+</table></div></div>
+<div class="row g-3">
+  <div class="col-lg-7"><div class="card"><div class="card-header">Corridas asignadas</div><div class="table-responsive"><table class="table table-sm mb-0">
+    <thead><tr><th>Corrida</th><th>Fecha</th><th>Pista</th><th>Producto</th><th>Estado</th></tr></thead>
+    <tbody>{% for c in corridas %}<tr><td><a href="{% url 'produccion:corrida' c.pk %}">{{ c.codigo }}</a></td><td>{{ c.fecha|date:"d/m/Y" }}</td><td>{{ c.pista }}</td><td>{{ c.producto }}</td>
+      <td><span class="badge text-bg-{{ c.estado|estado_color }}">{{ c.get_estado_display }}</span></td></tr>
+    {% empty %}<tr><td colspan="5" class="text-muted">Sin corridas (de stock o aún sin programar).</td></tr>{% endfor %}</tbody></table></div></div></div>
+  <div class="col-lg-5"><div class="card"><div class="card-header">Despachos</div><div class="card-body">
+    {% for d in despachos %}<div class="mb-2"><strong>{{ d.fecha|date:"d/m/Y" }}</strong> {% if d.guia %}· {{ d.guia }}{% endif %} · {{ d.registrado_por }}
+      <ul class="small mb-0">{% for dl in d.lineas.all %}<li>{{ dl }}</li>{% endfor %}</ul></div>
+    {% empty %}<span class="text-muted small">Aún no se despachó.</span>{% endfor %}</div></div></div>
+</div>
+{% endblock %}

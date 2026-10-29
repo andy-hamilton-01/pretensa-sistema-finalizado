@@ -1,0 +1,33 @@
+{% extends "base.html" %}{% load pretensa %}
+{% block titulo %}{{ ins.nombre }}{% endblock %}
+{% block contenido %}
+<div class="d-flex justify-content-between align-items-center mb-3"><h1 class="h4 m-0">{{ ins.nombre }} <span class="badge text-bg-dark">Clase {{ ins.clase_abc|default:"—" }}</span></h1>
+  <div class="d-flex gap-2"><a class="btn btn-sm btn-outline-success" href="{% url 'reportes:kardex_mp' %}?insumo={{ ins.pk }}"><i class="bi bi-file-earmark-excel"></i> Kárdex</a>
+  <a class="btn btn-sm btn-primary" href="{% url 'inventario:ingreso' %}?insumo={{ ins.pk }}">Registrar ingreso</a></div></div>
+<div class="row g-3 mb-3">
+  <div class="col-md-3"><div class="card"><div class="card-body"><div class="kpi-label">Saldo</div><div class="kpi">{{ saldo|floatformat:"2g" }}</div><div class="small text-muted">{{ ins.unidad }}</div></div></div></div>
+  <div class="col-md-9"><div class="card {% if rop.alerta %}border-danger{% endif %}"><div class="card-body small">
+    <div class="mb-1"><span class="formula">ROP = d̄·L + SS</span> &nbsp; <span class="formula">{{ rop.formula_ss }}</span></div>
+    d̄ = {{ rop.d_media|floatformat:2 }} {{ ins.unidad }}/día · σd = {{ rop.sigma_d|floatformat:2 }} ({{ rop.dias_observados }} días observados) ·
+    L = {{ rop.L|floatformat:1 }} días{% if rop.sigma_L %}, σL = {{ rop.sigma_L|floatformat:2 }}{% endif %} ({{ rop.origen_L }}) ·
+    nivel de servicio {{ rop.nivel_servicio|floatformat:2 }} → z = {{ rop.z|floatformat:3 }}<br>
+    <strong>SS = {{ rop.SS|floatformat:"2g" }} · ROP = {{ rop.ROP|floatformat:"2g" }} {{ ins.unidad }}</strong>
+    {% if rop.alerta %}<span class="badge text-bg-danger ms-2">Saldo bajo el punto de reorden: emitir orden de compra</span>{% endif %}
+  </div></div></div>
+</div>
+<div class="row g-3">
+  <div class="col-lg-5"><div class="card mb-3"><div class="card-header">Lotes</div><div class="table-responsive" style="max-height:420px"><table class="table table-sm mb-0">
+    <thead><tr><th>Lote</th><th>Ingreso</th><th>Proveedor</th><th class="num">Cantidad</th><th class="num">Saldo</th></tr></thead>
+    <tbody>{% for l in lotes %}<tr class="{% if not l.saldo %}text-muted{% endif %}"><td>{{ l.codigo }}</td><td>{{ l.fecha_ingreso|date:"d/m/Y" }}</td><td>{{ l.proveedor|default:"—" }}</td><td class="num">{{ l.cantidad|floatformat:"2g" }}</td><td class="num">{{ l.saldo|floatformat:"2g" }}</td></tr>
+    {% empty %}<tr><td colspan="5" class="text-muted">Sin lotes.</td></tr>{% endfor %}</tbody></table></div></div>
+    <div class="card"><div class="card-header">Órdenes de compra</div><table class="table table-sm mb-0"><tbody>
+    {% for o in ordenes %}<tr><td>{{ o.codigo }}</td><td>{{ o.fecha_pedido|date:"d/m" }} → {{ o.fecha_recepcion|date:"d/m"|default:"…" }}</td><td class="num">{% if o.plazo_dias is not None %}{{ o.plazo_dias }} d{% endif %}</td></tr>
+    {% empty %}<tr><td class="text-muted">Sin órdenes.</td></tr>{% endfor %}</tbody></table></div></div>
+  <div class="col-lg-7"><div class="card"><div class="card-header">Kárdex (últimos 100 movimientos)</div><div class="table-responsive" style="max-height:640px"><table class="table table-sm mb-0">
+    <thead><tr><th>Fecha</th><th>Tipo</th><th>Lote</th><th>Corrida</th><th class="num">Cantidad</th><th class="num">Saldo</th></tr></thead>
+    <tbody>{% for m in movimientos %}<tr><td class="small">{{ m.fecha|date:"d/m/Y H:i" }}</td><td>{{ m.get_tipo_display }}</td><td class="small">{{ m.lote.codigo|default:"" }}</td>
+      <td class="small">{% if m.corrida %}<a href="{% url 'produccion:corrida' m.corrida.pk %}">{{ m.corrida.codigo }}</a>{% endif %}</td>
+      <td class="num {% if m.cantidad < 0 %}text-danger{% else %}text-success{% endif %}">{{ m.cantidad|floatformat:"2g" }}</td><td class="num">{{ m.saldo_resultante|floatformat:"2g" }}</td></tr>
+    {% empty %}<tr><td colspan="6" class="text-muted">Sin movimientos.</td></tr>{% endfor %}</tbody></table></div></div></div>
+</div>
+{% endblock %}

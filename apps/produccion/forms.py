@@ -1,0 +1,106 @@
+import re
+
+from django import forms
+from django.utils import timezone
+
+from apps.catalogo.models import Pista, Producto
+
+from .models import Ensayo, EventoCambio
+
+
+class Fecha(forms.DateInput):
+    input_type = "date"
+
+    def __init__(self, **kw):
+        super().__init__(format="%Y-%m-%d", attrs={"class": "form-control"}, **kw)
+
+
+class GenerarProgramaForm(forms.Form):
+    desde = forms.DateField(label="Programar desde", widget=Fecha())
+    reponer_stock = forms.BooleanField(
+        label="Incluir reposición de viguetas bajo el stock de emergencia", required=False, initial=True)
+    relleno = forms.BooleanField(
+        label="Rellenar el sobrante de las corridas de vigueta con longitudes de stock (rango VP 1)",
+        required=False, initial=True)
+
+
+class CorteForm(forms.Form):
+    producto = forms.ModelChoiceField(Producto.objects.filter(activo=True), widget=forms.Select(attrs={"class": "form-select"}))
+    pista = forms.ModelChoiceField(Pista.objects.all(), widget=forms.Select(attrs={"class": "form-select"}))
+    hileras = forms.IntegerField(min_value=1, max_value=20, required=False,
+                                 help_text="Vacío = hileras del producto.", widget=forms.NumberInput(attrs={"class": "form-control"}))
+    demanda = forms.CharField(
+        label="Demanda (una línea por longitud: «longitud × piezas»)",
+        widget=forms.Textarea(attrs={"class": "form-control font-monospace", "rows": 8, "placeholder": "4,50 x 2\n4,33 x 26"}),
+    )
+    relleno = forms.CharField(
+        label="Rellenar el sobrante con estas longitudes de stock (opcional)", required=False,
+        widget=forms.TextInput(attrs={"class": "form-control", "placeholder": "2,50; 3,00; 3,50; 4,00"}),
+    )
+
+    def clean_demanda(self):
+        filas = []
+        for n, linea in enumerate(self.cleaned_data["demanda"].splitlines(), 1):
+            linea = linea.strip()
+            if not linea:
+                continue
+            m = re.match(r"^\s*([\d.,]+)\s*[x×*]\s*(\d+)\s*$", linea, re.I)
+            if not m:
+                raise forms.ValidationError(f"Línea {n}: use el formato «4,33 x 26».")
+            longitud = float(m.group(1).replace(",", "."))
+            if longitud <= 0:
+                raise forms.ValidationError(f"Línea {n}: la longitud debe ser positiva.")
+            filas.append((longitud, int(m.group(2))))
+        if not filas:
+            raise forms.ValidationError("Ingrese al menos una longitud.")
+        return filas
+
+    def clean_relleno(self):
+        texto = self.cleaned_data.get("relleno") or ""
+        valores = []
+        for parte in re.split(r"[;\s]+", texto.strip()):
+            if parte:
+                try:
+                    valores.append(float(parte.replace(",", ".")))
+                except ValueError:
+                    raise forms.ValidationError(f"«{parte}» no es una longitud válida.")
+        return valores
+
+
+class CierreCorridaForm(forms.Form):
+    remanente_por_hilera = forms.DecimalField(
+        label="Remanente medido por hilera (m)", min_value=0, max_digits=6, decimal_places=2,
+        widget=forms.NumberInput(attrs={"class": "form-control", "step": "0.01"}))
+    ml_observados = forms.DecimalField(label="Metros de producto observado", min_value=0, initial=0, max_digits=8,
+                                       decimal_places=2, widget=forms.NumberInput(attrs={"class": "form-control", "step": "0.01"}))
+    ubicacion = forms.ChoiceField(label="Ubicación en el patio", choices=[(f"F{i}", f"Fila F{i}") for i in range(1, 7)],
+                                  widget=forms.Select(attrs={"class": "form-select"}))
+
+
+class EnsayoForm(forms.ModelForm):
+    class Meta:
+        model = Ensayo
+        fields = ["edad", "fecha", "resistencia_mpa"]
+        widgets = {"edad": forms.Select(attrs={"class": "form-select"}), "fecha": Fecha(),
+                   "resistencia_mpa": forms.NumberInput(attrs={"class": "form-control", "step": "0.01"})}
+
+
+class EventoCambioForm(forms.ModelForm):
+    class Meta:
+        model = EventoCambio
+        fields = ["pista", "tipo", "sentido", "inicio", "fin", "observacion"]
+        widgets = {
+            "pista": forms.Select(attrs={"class": "form-select"}), "tipo": forms.Select(attrs={"class": "form-select"}),
+            "sentido": forms.TextInput(attrs={"class": "form-control", "placeholder": "viguetera → extrusora"}),
+            "inicio": forms.DateTimeInput(attrs={"type": "datetime-local", "class": "form-control"}, format="%Y-%m-%dT%H:%M"),
+            "fin": forms.DateTimeInput(attrs={"type": "datetime-local", "class": "form-control"}, format="%Y-%m-%dT%H:%M"),
+            "observacion": forms.TextInput(attrs={"class": "form-control"}),
+        }
+
+    def clean(self):
+        datos = super().clean()
+        if datos.get("inicio") and datos.get("fin") and datos["fin"] <= datos["inicio"]:
+            self.add_error("fin", "El fin debe ser posterior al inicio.")
+        if datos.get("fin") and datos["fin"] > timezone.now() + timezone.timedelta(minutes=5):
+            self.add_error("fin", "No se pueden registrar cambios en el futuro.")
+        return datos

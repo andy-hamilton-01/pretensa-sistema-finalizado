@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block titulo %}Cerrar corrida{% endblock %}
+{% block contenido %}
+<h1 class="h4">Registrar corte y cerrar la corrida {{ c.codigo }}</h1>
+<p class="text-muted small">{{ c.pista }} · {{ c.producto }} · {{ c.hileras }} hileras. Se registra en el punto donde ocurre: al guardar se descuenta la materia prima por lote (FIFO), el producto entra al patio y se actualizan los pedidos. Reemplaza el cuaderno y la transcripción a Excel.</p>
+<form method="post">{% csrf_token %}
+<div class="row g-3">
+  <div class="col-lg-7"><div class="card"><div class="card-header">Piezas cortadas</div><div class="card-body">
+    <table class="table table-sm align-middle"><thead><tr><th>Longitud</th><th class="num">Plan</th><th>Destino</th><th style="width:130px">Cortadas</th></tr></thead><tbody>
+    {% for p in piezas %}<tr><td><strong>{{ p.longitud_m }} m</strong> <span class="small text-muted">({{ p.piezas_por_hilera }}/hilera)</span></td><td class="num">{{ p.cantidad_plan }}</td>
+      <td>{% if p.linea_pedido %}{{ p.linea_pedido.pedido.codigo }}{% else %}stock{% endif %}</td>
+      <td><input type="number" min="0" class="form-control form-control-sm" name="p_{{ p.pk }}" value="{{ p.cantidad_plan }}"></td></tr>{% endfor %}</tbody></table>
+    <div class="row g-2">{% for f in form %}<div class="col-md-4"><label class="form-label small mb-0">{{ f.label }}</label>{{ f }}{% for e in f.errors %}<div class="text-danger small">{{ e }}</div>{% endfor %}</div>{% endfor %}</div>
+    <div class="form-text">Mínimo técnico de la familia: {{ c.minimo_tecnico_m }} m por hilera; lo que lo excede se registra como remanente evitable.</div>
+  </div></div></div>
+  <div class="col-lg-5"><div class="card"><div class="card-header">Materia prima que se descontará (aprox.)</div><table class="table table-sm mb-0">
+    <tr><td>Hormigón</td><td class="num">{{ m3|floatformat:2 }} m³</td></tr>
+    {% for ins, cant in consumo %}<tr><td>{{ ins.nombre }}</td><td class="num">{{ cant|floatformat:"2g" }} {{ ins.unidad }}</td></tr>{% endfor %}</table>
+    <div class="card-body small text-muted">Se recalcula con los metros reales (piezas + remanente). Si no hay saldo suficiente, el cierre no se guarda.</div></div></div>
+</div>
+<button class="btn btn-success mt-3"><i class="bi bi-check2-circle"></i> Cerrar corrida</button> <a class="btn btn-link mt-3" href="{% url 'produccion:corrida' c.pk %}">Cancelar</a>
+</form>
+{% endblock %}

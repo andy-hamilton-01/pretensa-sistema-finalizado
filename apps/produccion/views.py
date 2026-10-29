@@ -1,0 +1,270 @@
+from collections import defaultdict
+from datetime import timedelta
+from statistics import mean, pstdev
+
+from django.contrib import messages
+from django.core.paginator import Paginator
+from django.db.models import Q
+from django.shortcuts import get_object_or_404, redirect, render
+from django.utils import timezone
+
+from apps.catalogo.models import Pista, Producto, param
+from apps.cuentas import roles as R
+from apps.inventario.servicios import SaldoInsuficiente
+from apps.optimizacion import corte
+
+from . import servicios
+from .forms import CierreCorridaForm, CorteForm, EnsayoForm, EventoCambioForm, GenerarProgramaForm
+from .models import Corrida, Ensayo, EventoCambio, ProgramaProduccion
+
+EJEMPLO_P96 = "4,50 x 2\n4,33 x 26\n4,25 x 12\n4,01 x 13\n3,93 x 7\n3,46 x 2\n2,90 x 1"
+
+
+# ---------------------------------------------------------------------------
+# Programas
+# ---------------------------------------------------------------------------
+
+@R.rol_requerido(R.VER_PROGRAMA)
+def programas(request):
+    form = GenerarProgramaForm(request.POST or None, initial={"desde": timezone.localdate() + timedelta(days=1)})
+    puede = R.tiene_rol(request.user, R.EDITAR_PROGRAMA)
+    if request.method == "POST" and puede and form.is_valid():
+        try:
+            propuesta = servicios.generar_propuesta(form.cleaned_data["desde"], form.cleaned_data["reponer_stock"],
+                                                    form.cleaned_data["relleno"])
+        except ValueError as exc:
+            messages.error(request, str(exc))
+            propuesta = None
+        if propuesta is None:
+            messages.info(request, "No hay demanda pendiente de programar.")
+        else:
+            request.session["propuesta"] = propuesta
+            return redirect("produccion:propuesta")
+    return render(request, "produccion/programas.html", {
+        "programas": ProgramaProduccion.objects.select_related("creado_por", "aprobado_por")[:50],
+        "form": form, "puede_generar": puede, "pendientes": servicios.demanda_pendiente(),
+    })
+
+
+@R.rol_requerido(R.EDITAR_PROGRAMA)
+def propuesta(request):
+    datos = request.session.get("propuesta")
+    if not datos:
+        messages.info(request, "Genere primero una propuesta.")
+        return redirect("produccion:programas")
+    if request.method == "POST":
+        regla = request.POST.get("regla", "agrupado")
+        programa = servicios.guardar_programa(datos, regla, request.user, request.POST.get("nombre") or None)
+        del request.session["propuesta"]
+        messages.success(request, f"Programa «{programa.nombre}» guardado como borrador con {programa.corridas.count()} corridas.")
+        return redirect("produccion:programa", pk=programa.pk)
+    def fecha(texto):
+        return timezone.datetime.fromisoformat(texto).date()
+
+    corridas = {c["idx"]: {**c, "compromiso_fecha": fecha(c["compromiso"])} for c in datos["corridas"]}
+    tablas = {}
+    for regla, info in datos["reglas"].items():
+        filas = []
+        for a in sorted(info["asignaciones"], key=lambda a: (a["fecha"], a["pista"])):
+            filas.append({**a, "fecha_d": fecha(a["fecha"]), "corrida": corridas[a["idx"]]})
+        tablas[regla] = filas
+    edd, agr = datos["reglas"]["edd"]["resumen"], datos["reglas"]["agrupado"]["resumen"]
+    balance = {
+        "cambios_evitados": (edd["cambios_maquina"] + edd["cambios_molde"]) - (agr["cambios_maquina"] + agr["cambios_molde"]),
+        "horas_ahorradas": edd["horas_preparacion"] - agr["horas_preparacion"],
+        "atraso_adicional": agr["atraso_total_dias"] - edd["atraso_total_dias"],
+    }
+    return render(request, "produccion/propuesta.html", {
+        "datos": datos, "desde": fecha(datos["desde"]), "tablas": tablas, "edd": edd, "agr": agr, "balance": balance,
+        "bajas": sum(1 for c in corridas.values() if c.get("baja_ocupacion")), "ocupacion_minima": param("ocupacion-minima-pct"),
+    })
+
+
+@R.rol_requerido(R.VER_PROGRAMA)
+def programa(request, pk):
+    prog = get_object_or_404(ProgramaProduccion, pk=pk)
+    if request.method == "POST" and "aprobar" in request.POST and R.tiene_rol(request.user, R.EDITAR_PROGRAMA):
+        servicios.aprobar_programa(prog, request.user)
+        messages.success(request, "Programa aprobado: los encargados de pista ya lo ven en el programa del día.")
+        return redirect("produccion:programa", pk=pk)
+    por_dia = defaultdict(list)
+    for c in prog.corridas.select_related("pista", "producto").prefetch_related("piezas__linea_pedido__pedido"):
+        por_dia[c.fecha].append(c)
+    return render(request, "produccion/programa.html", {
+        "programa": prog, "por_dia": sorted(por_dia.items()), "puede_aprobar": R.tiene_rol(request.user, R.EDITAR_PROGRAMA),
+    })
+
+
+@R.rol_requerido(R.VER_PROGRAMA)
+def programa_dia(request):
+    texto = request.GET.get("fecha")
+    fecha = timezone.datetime.fromisoformat(texto).date() if texto else timezone.localdate()
+    corridas = Corrida.objects.filter(fecha=fecha).exclude(estado=Corrida.ANULADA) \
+        .select_related("pista", "producto", "programa").prefetch_related("piezas__linea_pedido__pedido")
+    return render(request, "produccion/programa_dia.html", {
+        "fecha": fecha, "corridas": corridas, "anterior": fecha - timedelta(days=1), "siguiente": fecha + timedelta(days=1),
+        "es_pista": R.tiene_rol(request.user, R.REGISTRAR_PISTA), "es_lab": R.tiene_rol(request.user, R.CERRAR_CORRIDA),
+    })
+
+
+# ---------------------------------------------------------------------------
+# Corridas
+# ---------------------------------------------------------------------------
+
+@R.rol_requerido(R.VER_CORRIDAS)
+def corridas(request):
+    qs = Corrida.objects.select_related("pista", "producto")
+    f = request.GET
+    if f.get("estado"):
+        qs = qs.filter(estado=f["estado"])
+    if f.get("pista"):
+        qs = qs.filter(pista__numero=f["pista"])
+    if f.get("producto"):
+        qs = qs.filter(producto_id=f["producto"])
+    if f.get("desde"):
+        qs = qs.filter(fecha__gte=f["desde"])
+    if f.get("hasta"):
+        qs = qs.filter(fecha__lte=f["hasta"])
+    if f.get("q"):
+        qs = qs.filter(Q(codigo__icontains=f["q"]) | Q(observacion__icontains=f["q"]))
+    pagina = Paginator(qs, 40).get_page(f.get("page"))
+    consulta = f.copy()
+    consulta.pop("page", None)
+    return render(request, "produccion/corridas.html", {
+        "pagina": pagina, "estados": Corrida.ESTADOS, "pistas": Pista.objects.all(), "productos": Producto.objects.all(),
+        "f": f, "consulta": consulta.urlencode(),
+    })
+
+
+@R.rol_requerido(R.VER_CORRIDAS)
+def corrida(request, pk):
+    c = get_object_or_404(Corrida.objects.select_related("pista", "producto__familia", "programa"), pk=pk)
+    accion = request.POST.get("accion")
+    if request.method == "POST":
+        if accion == "iniciar" and R.tiene_rol(request.user, R.REGISTRAR_PISTA):
+            try:
+                servicios.iniciar_corrida(c, request.user)
+                messages.success(request, "Vaciado iniciado.")
+            except ValueError as exc:
+                messages.error(request, str(exc))
+        elif accion == "fin_vaciado" and R.tiene_rol(request.user, R.REGISTRAR_PISTA) and c.estado == Corrida.EN_PROCESO:
+            c.fin_vaciado = timezone.now()
+            c.save(update_fields=["fin_vaciado"])
+            messages.success(request, "Fin del vaciado registrado.")
+        elif accion == "ensayo" and R.tiene_rol(request.user, R.REGISTRAR_ENSAYO):
+            ef = EnsayoForm(request.POST)
+            if ef.is_valid():
+                e = ef.save(commit=False)
+                e.corrida, e.registrado_por = c, request.user
+                e.save()
+                estado = {True: "conforme", False: "BAJO EL MÍNIMO DE LA NORMA", None: "registrado"}[e.conforme]
+                messages.success(request, f"Ensayo {e.get_edad_display()} de {e.resistencia_mpa} MPa: {estado}.")
+            else:
+                messages.error(request, "Revise los datos del ensayo.")
+        return redirect("produccion:corrida", pk=pk)
+    consumo_teorico, m3 = servicios.consumo_de_corrida(c)
+    return render(request, "produccion/corrida.html", {
+        "c": c, "piezas": c.piezas.select_related("linea_pedido__pedido"), "ensayos": c.ensayos.all(),
+        "consumos": c.consumos.select_related("insumo", "lote"), "cambios": c.cambios.all(),
+        "consumo_teorico": consumo_teorico.items(), "m3": m3,
+        "ensayo_form": EnsayoForm(initial={"fecha": timezone.localdate()}),
+        "es_pista": R.tiene_rol(request.user, R.REGISTRAR_PISTA), "es_lab": R.tiene_rol(request.user, R.CERRAR_CORRIDA),
+        "es_ensayista": R.tiene_rol(request.user, R.REGISTRAR_ENSAYO),
+    })
+
+
+@R.rol_requerido(R.CERRAR_CORRIDA)
+def cerrar(request, pk):
+    c = get_object_or_404(Corrida.objects.select_related("pista", "producto__familia"), pk=pk)
+    if c.estado in (Corrida.CERRADA, Corrida.ANULADA):
+        messages.info(request, "La corrida ya está cerrada.")
+        return redirect("produccion:corrida", pk=pk)
+    piezas = list(c.piezas.select_related("linea_pedido__pedido"))
+    form = CierreCorridaForm(request.POST or None, initial={"remanente_por_hilera": c.remanente_esperado_m, "ubicacion": "F1"})
+    if request.method == "POST" and form.is_valid():
+        try:
+            cantidades = {p.pk: int(request.POST.get(f"p_{p.pk}", p.cantidad_plan) or 0) for p in piezas}
+            servicios.cerrar_corrida(c, cantidades, form.cleaned_data["remanente_por_hilera"], request.user,
+                                     form.cleaned_data["ubicacion"], form.cleaned_data["ml_observados"])
+            messages.success(request, "Corrida cerrada: se descontó la materia prima y se ingresó el producto al patio.")
+            return redirect("produccion:corrida", pk=pk)
+        except (ValueError, SaldoInsuficiente) as exc:
+            messages.error(request, str(exc))
+    consumo, m3 = servicios.consumo_de_corrida(c)
+    return render(request, "produccion/cerrar.html", {"c": c, "piezas": piezas, "form": form, "consumo": consumo.items(), "m3": m3})
+
+
+# ---------------------------------------------------------------------------
+# Optimizador de corte
+# ---------------------------------------------------------------------------
+
+@R.rol_requerido(R.USAR_CORTE)
+def corte_view(request):
+    inicial = {}
+    if request.GET.get("ejemplo") == "p96":
+        inicial = {"producto": Producto.objects.filter(codigo="LH 16/60").first(), "pista": Pista.objects.filter(numero=1).first(),
+                   "demanda": EJEMPLO_P96}
+    form = CorteForm(request.POST or None, initial=inicial)
+    resultado = heuristica = None
+    if request.method == "POST" and form.is_valid():
+        producto = form.cleaned_data["producto"]
+        hileras = form.cleaned_data["hileras"] or producto.hileras
+        demandas = [corte.Demanda(l, n) for l, n in form.cleaned_data["demanda"]]
+        try:
+            resultado, heuristica = corte.comparar(
+                demandas, float(form.cleaned_data["pista"].longitud_m), hileras, float(producto.familia.minimo_tecnico_m),
+                ancho_corte_m=float(param("ancho-corte-m")), muestra_m=float(param("muestra-laboratorio-m")),
+                relleno_m=form.cleaned_data["relleno"] or None,
+            )
+        except ValueError as exc:
+            messages.error(request, str(exc))
+    costo = float(param("costo-ml-vigueta-bs"))
+    return render(request, "produccion/corte.html", {
+        "form": form, "r": resultado, "h": heuristica, "hay_pulp": corte.HAY_PULP,
+        "ahorro_m": round(heuristica.remanente_total_m - resultado.remanente_total_m, 2) if resultado else None,
+        "costo_ml": costo,
+    })
+
+
+# ---------------------------------------------------------------------------
+# Cambios de máquina y de molde
+# ---------------------------------------------------------------------------
+
+@R.rol_requerido(R.VER_CORRIDAS)
+def cambios(request):
+    anios = sorted({d.year for d in Corrida.objects.dates("fecha", "year")}, reverse=True)
+    anio = int(request.GET.get("anio") or (anios[0] if anios else timezone.localdate().year))
+    form = EventoCambioForm(request.POST or None)
+    puede = R.tiene_rol(request.user, R.REGISTRAR_PISTA)
+    if request.method == "POST" and puede and form.is_valid():
+        ev = form.save(commit=False)
+        ev.registrado_por = request.user
+        ev.corrida = Corrida.objects.filter(pista=ev.pista, fecha=timezone.localtime(ev.fin).date()).first()
+        ev.save()
+        messages.success(request, f"Cambio registrado: {ev.duracion_h} h.")
+        return redirect(f"{request.path}?anio={anio}")
+    eventos = EventoCambio.objects.select_related("pista", "registrado_por")
+    estadistica = []
+    for tipo, nombre in EventoCambio.TIPOS:
+        duraciones = [e.duracion_h for e in eventos if e.tipo == tipo]
+        if duraciones:
+            estadistica.append({"tipo": nombre, "n": len(duraciones), "media": round(mean(duraciones), 2),
+                                "desv": round(pstdev(duraciones), 2) if len(duraciones) > 1 else 0})
+    return render(request, "produccion/cambios.html", {
+        "analisis": servicios.analisis_cambios(anio), "anio": anio, "anios": anios, "form": form, "puede_registrar": puede,
+        "eventos": eventos[:30], "estadistica": estadistica,
+        "h_maquina": param("cambio-maquina-h"), "h_molde": param("cambio-molde-h"),
+    })
+
+
+@R.rol_requerido(R.VER_CORRIDAS)
+def ensayos(request):
+    qs = Ensayo.objects.select_related("corrida__producto__familia", "corrida__pista")
+    filas = list(qs[:200])
+    evaluados = [e for e in qs if e.conforme is not None]
+    bajo = sum(1 for e in evaluados if not e.conforme)
+    return render(request, "produccion/ensayos.html", {
+        "ensayos": filas, "evaluados": len(evaluados), "bajo": bajo,
+        "pct_bajo": round(100 * bajo / len(evaluados), 1) if evaluados else None,
+        "norma24": param("norma-vp-24h-mpa"), "norma28": param("norma-vp-28d-mpa"),
+    })

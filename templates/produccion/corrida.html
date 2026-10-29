@@ -1,0 +1,50 @@
+{% extends "base.html" %}{% load pretensa %}
+{% block titulo %}Corrida {{ c.codigo }}{% endblock %}
+{% block contenido %}
+<div class="d-flex justify-content-between align-items-start mb-3 flex-wrap gap-2">
+  <div><h1 class="h4 mb-1">Corrida {{ c.codigo }} <span class="badge text-bg-{{ c.estado|estado_color }} align-middle">{{ c.get_estado_display }}</span>{% if c.combinada %} <span class="badge text-bg-light border align-middle">Pista combinada {{ c.grupo_combinado }}</span>{% endif %}</h1>
+    <div class="small text-muted">{{ c.fecha|date:"l d/m/Y" }} · {{ c.pista }} ({{ c.longitud_pista_m }} m) · {{ c.producto }} · {{ c.maquina }}{% if c.molde %} · molde {{ c.molde }}{% endif %} · {{ c.hileras }} hileras · origen: {{ c.origen }}{% if c.programa %} · <a href="{% url 'produccion:programa' c.programa.pk %}">{{ c.programa }}</a>{% endif %}</div></div>
+  <div class="d-flex gap-2">
+    {% if es_pista and c.estado == "programada" %}<form method="post">{% csrf_token %}<button name="accion" value="iniciar" class="btn btn-primary btn-sm">Iniciar vaciado</button></form>{% endif %}
+    {% if es_pista and c.estado == "en_proceso" and not c.fin_vaciado %}<form method="post">{% csrf_token %}<button name="accion" value="fin_vaciado" class="btn btn-outline-primary btn-sm">Fin del vaciado</button></form>{% endif %}
+    {% if es_lab and c.estado != "cerrada" and c.estado != "anulada" %}<a href="{% url 'produccion:cerrar' c.pk %}" class="btn btn-success btn-sm">Registrar corte y cerrar</a>{% endif %}
+    <a class="btn btn-outline-dark btn-sm" href="{% url 'reportes:trazabilidad' %}?q={{ c.codigo }}"><i class="bi bi-diagram-3"></i> Trazabilidad</a>
+  </div>
+</div>
+<div class="row g-3 mb-3">
+  <div class="col-6 col-md-3"><div class="card"><div class="card-body py-2"><div class="kpi-label">ml efectivos</div><div class="fs-5">{{ c.ml_efectivos|floatformat:"2g" }}</div></div></div></div>
+  <div class="col-6 col-md-3"><div class="card"><div class="card-body py-2"><div class="kpi-label">Remanente por hilera</div><div class="fs-5">{{ c.remanente_por_hilera_m|default:"—" }} m <span class="small text-muted">(esperado {{ c.remanente_esperado_m|default:"—" }})</span></div></div></div></div>
+  <div class="col-6 col-md-3"><div class="card"><div class="card-body py-2"><div class="kpi-label">Remanente total</div><div class="fs-5">{{ c.remanente_total_m|floatformat:2 }} m</div></div></div></div>
+  <div class="col-6 col-md-3"><div class="card"><div class="card-body py-2"><div class="kpi-label">Evitable (sobre mín. {{ c.minimo_tecnico_m }} m)</div><div class="fs-5 {% if c.remanente_evitable_m %}text-danger{% endif %}">{{ c.remanente_evitable_m|floatformat:2 }} m</div></div></div></div>
+</div>
+<div class="row g-3">
+  <div class="col-lg-6"><div class="card mb-3"><div class="card-header">Patrón de corte y piezas</div><div class="table-responsive"><table class="table table-sm mb-0">
+    <thead><tr><th class="num">Longitud</th><th class="num">Por hilera</th><th class="num">Plan</th><th class="num">Real</th><th>Destino</th><th>Ubicación</th></tr></thead>
+    <tbody>{% for p in piezas %}<tr><td class="num">{{ p.longitud_m }} m</td><td class="num">{{ p.piezas_por_hilera|default:"" }}</td><td class="num">{{ p.cantidad_plan }}</td><td class="num">{{ p.cantidad_real|default:"—" }}</td>
+      <td>{% if p.linea_pedido %}<a href="{% url 'pedidos:detalle' p.linea_pedido.pedido.pk %}">{{ p.linea_pedido.pedido.codigo }}</a>{% elif p.es_relleno %}relleno a stock{% else %}stock{% endif %}</td><td>{{ p.ubicacion }}</td></tr>
+    {% empty %}<tr><td colspan="6" class="text-muted">Sin piezas.</td></tr>{% endfor %}</tbody></table></div></div>
+    <div class="card"><div class="card-header">Ensayos de resistencia</div><div class="card-body">
+      <table class="table table-sm"><thead><tr><th>Edad</th><th>Fecha</th><th class="num">MPa</th><th class="num">Mínimo</th><th>Resultado</th></tr></thead><tbody>
+      {% for e in ensayos %}<tr><td>{{ e.get_edad_display }}</td><td>{{ e.fecha|date:"d/m/Y" }}</td><td class="num">{{ e.resistencia_mpa }}</td><td class="num">{{ e.minimo_norma|floatformat:"-2"|default:"—" }}</td>
+        <td>{% if e.conforme is True %}<span class="badge text-bg-success">Conforme</span>{% elif e.conforme is False %}<span class="badge text-bg-danger">Bajo el mínimo</span>{% else %}—{% endif %}</td></tr>
+      {% empty %}<tr><td colspan="5" class="text-muted">Sin ensayos.</td></tr>{% endfor %}</tbody></table>
+      {% if es_ensayista %}<form method="post" class="row g-2 align-items-end">{% csrf_token %}<input type="hidden" name="accion" value="ensayo">
+        <div class="col-4"><label class="form-label small mb-0">Edad</label>{{ ensayo_form.edad }}</div><div class="col-4"><label class="form-label small mb-0">Fecha</label>{{ ensayo_form.fecha }}</div>
+        <div class="col-4"><label class="form-label small mb-0">MPa</label>{{ ensayo_form.resistencia_mpa }}</div><div class="col-12"><button class="btn btn-sm btn-primary">Registrar ensayo</button></div></form>{% endif %}
+    </div></div></div>
+  <div class="col-lg-6">
+    <div class="card mb-3"><div class="card-header">Consumo de materia prima {% if consumos %}(descontado por lote){% else %}(teórico según dosificación){% endif %}</div><div class="table-responsive"><table class="table table-sm mb-0">
+      {% if consumos %}<thead><tr><th>Insumo</th><th>Lote</th><th class="num">Cantidad</th></tr></thead><tbody>
+        {% for m in consumos %}<tr><td>{{ m.insumo.nombre }}</td><td><a href="{% url 'inventario:insumo' m.insumo.pk %}">{{ m.lote.codigo }}</a></td><td class="num">{{ m.cantidad|neg|floatformat:"2g" }} {{ m.insumo.unidad }}</td></tr>{% endfor %}</tbody>
+      {% else %}<thead><tr><th>Insumo</th><th class="num">Cantidad</th></tr></thead><tbody>
+        <tr><td class="text-muted">Hormigón</td><td class="num">{{ m3|floatformat:2 }} m³</td></tr>
+        {% for ins, cant in consumo_teorico %}<tr><td>{{ ins.nombre }}</td><td class="num">{{ cant|floatformat:"2g" }} {{ ins.unidad }}</td></tr>{% endfor %}</tbody>{% endif %}
+    </table></div></div>
+    <div class="card"><div class="card-header">Tiempos</div><div class="card-body small">
+      Inicio del vaciado: {{ c.inicio_vaciado|date:"d/m/Y H:i"|default:"—" }} · Fin: {{ c.fin_vaciado|date:"d/m/Y H:i"|default:"—" }}<br>
+      Cerrada por {{ c.cerrada_por|default:"—" }} el {{ c.cerrada_en|date:"d/m/Y H:i"|default:"—" }}
+      {% for ev in cambios %}<div>{{ ev.get_tipo_display }} {{ ev.sentido }}: {{ ev.duracion_h }} h</div>{% endfor %}
+    </div></div>
+  </div>
+</div>
+{% endblock %}

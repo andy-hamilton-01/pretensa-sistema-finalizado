@@ -1,0 +1,51 @@
+from django import forms
+
+from apps.catalogo.models import Insumo, Producto, Proveedor
+
+from .models import OrdenCompra
+
+W = {"class": "form-control"}
+S = {"class": "form-select"}
+
+
+class IngresoForm(forms.Form):
+    insumo = forms.ModelChoiceField(Insumo.objects.all(), widget=forms.Select(attrs=S))
+    proveedor = forms.ModelChoiceField(Proveedor.objects.all(), required=False, widget=forms.Select(attrs=S))
+    orden_compra = forms.ModelChoiceField(
+        OrdenCompra.objects.filter(estado=OrdenCompra.PENDIENTE), required=False, widget=forms.Select(attrs=S),
+        help_text="Al recibir una orden se registra el plazo real de reposición.")
+    cantidad = forms.DecimalField(min_value=0.01, max_digits=12, decimal_places=2, widget=forms.NumberInput(attrs={**W, "step": "0.01"}))
+    guia = forms.CharField(label="Guía de remisión", required=False, max_length=40, widget=forms.TextInput(attrs=W))
+    fecha = forms.DateField(widget=forms.DateInput(attrs={**W, "type": "date"}, format="%Y-%m-%d"))
+
+    def clean(self):
+        datos = super().clean()
+        oc = datos.get("orden_compra")
+        if oc and datos.get("insumo") and oc.insumo_id != datos["insumo"].pk:
+            self.add_error("orden_compra", "La orden de compra es de otro insumo.")
+        if oc and datos.get("fecha") and datos["fecha"] < oc.fecha_pedido:
+            self.add_error("fecha", "La recepción no puede ser anterior al pedido.")
+        return datos
+
+
+class AjusteForm(forms.Form):
+    insumo = forms.ModelChoiceField(Insumo.objects.all(), widget=forms.Select(attrs=S))
+    saldo_fisico = forms.DecimalField(label="Saldo contado", min_value=0, max_digits=12, decimal_places=2,
+                                      widget=forms.NumberInput(attrs={**W, "step": "0.01"}))
+    observacion = forms.CharField(required=False, max_length=200, widget=forms.TextInput(attrs=W))
+
+
+class AjustePTForm(forms.Form):
+    producto = forms.ModelChoiceField(Producto.objects.all(), widget=forms.Select(attrs=S))
+    longitud = forms.DecimalField(max_digits=5, decimal_places=2, widget=forms.NumberInput(attrs={**W, "step": "0.01"}))
+    ubicacion = forms.ChoiceField(choices=[(f"F{i}", f"F{i}") for i in range(1, 7)], widget=forms.Select(attrs=S))
+    conteo = forms.IntegerField(min_value=0, widget=forms.NumberInput(attrs=W))
+
+
+class OrdenCompraForm(forms.ModelForm):
+    class Meta:
+        model = OrdenCompra
+        fields = ["codigo", "insumo", "proveedor", "cantidad", "fecha_pedido"]
+        widgets = {"codigo": forms.TextInput(attrs=W), "insumo": forms.Select(attrs=S), "proveedor": forms.Select(attrs=S),
+                   "cantidad": forms.NumberInput(attrs=W),
+                   "fecha_pedido": forms.DateInput(attrs={**W, "type": "date"}, format="%Y-%m-%d")}
