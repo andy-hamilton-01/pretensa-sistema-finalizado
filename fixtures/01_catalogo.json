@@ -1,0 +1,1141 @@
+[
+{
+ "model": "catalogo.maquina",
+ "pk": 1,
+ "fields": {
+  "codigo": "VIG",
+  "nombre": "Viguetera Weiler",
+  "tipo": "viguetera",
+  "marca": "Weiler",
+  "anio": null,
+  "corridas_max_dia": 3
+ }
+},
+{
+ "model": "catalogo.maquina",
+ "pk": 2,
+ "fields": {
+  "codigo": "EXT",
+  "nombre": "Extrusora Prensoland",
+  "tipo": "extrusora",
+  "marca": "Prensoland",
+  "anio": 1998,
+  "corridas_max_dia": 2
+ }
+},
+{
+ "model": "catalogo.familia",
+ "pk": 1,
+ "fields": {
+  "codigo": "VP",
+  "nombre": "Vigueta pretensada",
+  "es_vigueta": true,
+  "maquina": 1,
+  "minimo_tecnico_m": "1.60",
+  "pistas_preferidas": "5,6,4,3,2,1"
+ }
+},
+{
+ "model": "catalogo.familia",
+ "pk": 2,
+ "fields": {
+  "codigo": "LH",
+  "nombre": "Losa hueca",
+  "es_vigueta": false,
+  "maquina": 2,
+  "minimo_tecnico_m": "4.00",
+  "pistas_preferidas": "1,2,3"
+ }
+},
+{
+ "model": "catalogo.familia",
+ "pk": 3,
+ "fields": {
+  "codigo": "PM",
+  "nombre": "Poste",
+  "es_vigueta": false,
+  "maquina": 2,
+  "minimo_tecnico_m": "5.67",
+  "pistas_preferidas": "1,2,3"
+ }
+},
+{
+ "model": "catalogo.familia",
+ "pk": 4,
+ "fields": {
+  "codigo": "LAM",
+  "nombre": "Placa (muros de cerco)",
+  "es_vigueta": false,
+  "maquina": 2,
+  "minimo_tecnico_m": "1.70",
+  "pistas_preferidas": "7,1,2,3"
+ }
+},
+{
+ "model": "catalogo.familia",
+ "pk": 5,
+ "fields": {
+  "codigo": "COR",
+  "nombre": "Cordón de acera",
+  "es_vigueta": false,
+  "maquina": 2,
+  "minimo_tecnico_m": "4.50",
+  "pistas_preferidas": "1,2,3"
+ }
+},
+{
+ "model": "catalogo.molde",
+ "pk": 1,
+ "fields": {
+  "codigo": "LH 10/60",
+  "maquina": 2,
+  "descripcion": "Molde de la extrusora"
+ }
+},
+{
+ "model": "catalogo.molde",
+ "pk": 2,
+ "fields": {
+  "codigo": "LH 13/60",
+  "maquina": 2,
+  "descripcion": "Molde de la extrusora"
+ }
+},
+{
+ "model": "catalogo.molde",
+ "pk": 3,
+ "fields": {
+  "codigo": "LH 16/60",
+  "maquina": 2,
+  "descripcion": "Molde de la extrusora"
+ }
+},
+{
+ "model": "catalogo.molde",
+ "pk": 4,
+ "fields": {
+  "codigo": "LH 22/60",
+  "maquina": 2,
+  "descripcion": "Molde de la extrusora"
+ }
+},
+{
+ "model": "catalogo.molde",
+ "pk": 5,
+ "fields": {
+  "codigo": "PM 14/15",
+  "maquina": 2,
+  "descripcion": "Molde de la extrusora"
+ }
+},
+{
+ "model": "catalogo.molde",
+ "pk": 6,
+ "fields": {
+  "codigo": "LAM 6/29",
+  "maquina": 2,
+  "descripcion": "Molde de la extrusora"
+ }
+},
+{
+ "model": "catalogo.molde",
+ "pk": 7,
+ "fields": {
+  "codigo": "COR 15/39",
+  "maquina": 2,
+  "descripcion": "Molde de la extrusora"
+ }
+},
+{
+ "model": "catalogo.molde",
+ "pk": 8,
+ "fields": {
+  "codigo": "COR 20/59",
+  "maquina": 2,
+  "descripcion": "Molde de la extrusora"
+ }
+},
+{
+ "model": "catalogo.pista",
+ "pk": 1,
+ "fields": {
+  "numero": 1,
+  "longitud_m": "165.00",
+  "observacion": "Viguetas y premoldeados",
+  "familias": [
+   5,
+   4,
+   2,
+   3,
+   1
+  ]
+ }
+},
+{
+ "model": "catalogo.pista",
+ "pk": 2,
+ "fields": {
+  "numero": 2,
+  "longitud_m": "165.00",
+  "observacion": "Viguetas y premoldeados",
+  "familias": [
+   5,
+   4,
+   2,
+   3,
+   1
+  ]
+ }
+},
+{
+ "model": "catalogo.pista",
+ "pk": 3,
+ "fields": {
+  "numero": 3,
+  "longitud_m": "165.00",
+  "observacion": "Viguetas y premoldeados",
+  "familias": [
+   5,
+   4,
+   2,
+   3,
+   1
+  ]
+ }
+},
+{
+ "model": "catalogo.pista",
+ "pk": 4,
+ "fields": {
+  "numero": 4,
+  "longitud_m": "165.00",
+  "observacion": "Viguetas",
+  "familias": [
+   1
+  ]
+ }
+},
+{
+ "model": "catalogo.pista",
+ "pk": 5,
+ "fields": {
+  "numero": 5,
+  "longitud_m": "165.00",
+  "observacion": "Viguetas",
+  "familias": [
+   1
+  ]
+ }
+},
+{
+ "model": "catalogo.pista",
+ "pk": 6,
+ "fields": {
+  "numero": 6,
+  "longitud_m": "165.00",
+  "observacion": "Viguetas",
+  "familias": [
+   1
+  ]
+ }
+},
+{
+ "model": "catalogo.pista",
+ "pk": 7,
+ "fields": {
+  "numero": 7,
+  "longitud_m": "184.80",
+  "observacion": "Solo placas",
+  "familias": [
+   4
+  ]
+ }
+},
+{
+ "model": "catalogo.producto",
+ "pk": 1,
+ "fields": {
+  "codigo": "VP1",
+  "nombre": "Vigueta pretensada VP1",
+  "familia": 1,
+  "molde": null,
+  "longitud_min_m": "1.00",
+  "longitud_max_m": "4.00",
+  "peso_kg_ml": "16.85",
+  "precio_bs_ml": "28.40",
+  "hileras": 14,
+  "curado_h": 7,
+  "m3_por_ml": "0.00700",
+  "acero_kg_ml": "0.578",
+  "activo": true
+ }
+},
+{
+ "model": "catalogo.producto",
+ "pk": 2,
+ "fields": {
+  "codigo": "VP2",
+  "nombre": "Vigueta pretensada VP2",
+  "familia": 1,
+  "molde": null,
+  "longitud_min_m": "4.10",
+  "longitud_max_m": "4.70",
+  "peso_kg_ml": "17.20",
+  "precio_bs_ml": "29.40",
+  "hileras": 14,
+  "curado_h": 7,
+  "m3_por_ml": "0.00700",
+  "acero_kg_ml": "0.578",
+  "activo": true
+ }
+},
+{
+ "model": "catalogo.producto",
+ "pk": 3,
+ "fields": {
+  "codigo": "VP3",
+  "nombre": "Vigueta pretensada VP3",
+  "familia": 1,
+  "molde": null,
+  "longitud_min_m": "4.80",
+  "longitud_max_m": "5.00",
+  "peso_kg_ml": "17.20",
+  "precio_bs_ml": "30.82",
+  "hileras": 14,
+  "curado_h": 7,
+  "m3_por_ml": "0.00700",
+  "acero_kg_ml": "0.578",
+  "activo": true
+ }
+},
+{
+ "model": "catalogo.producto",
+ "pk": 4,
+ "fields": {
+  "codigo": "VP4",
+  "nombre": "Vigueta pretensada VP4",
+  "familia": 1,
+  "molde": null,
+  "longitud_min_m": "5.10",
+  "longitud_max_m": "5.20",
+  "peso_kg_ml": "17.20",
+  "precio_bs_ml": "32.17",
+  "hileras": 14,
+  "curado_h": 7,
+  "m3_por_ml": "0.00700",
+  "acero_kg_ml": "0.578",
+  "activo": true
+ }
+},
+{
+ "model": "catalogo.producto",
+ "pk": 5,
+ "fields": {
+  "codigo": "VP5",
+  "nombre": "Vigueta pretensada VP5",
+  "familia": 1,
+  "molde": null,
+  "longitud_min_m": "5.30",
+  "longitud_max_m": "5.70",
+  "peso_kg_ml": "17.43",
+  "precio_bs_ml": "36.19",
+  "hileras": 14,
+  "curado_h": 7,
+  "m3_por_ml": "0.00700",
+  "acero_kg_ml": "0.578",
+  "activo": true
+ }
+},
+{
+ "model": "catalogo.producto",
+ "pk": 6,
+ "fields": {
+  "codigo": "VP6",
+  "nombre": "Vigueta pretensada VP6",
+  "familia": 1,
+  "molde": null,
+  "longitud_min_m": "5.80",
+  "longitud_max_m": "6.20",
+  "peso_kg_ml": "17.43",
+  "precio_bs_ml": "38.38",
+  "hileras": 14,
+  "curado_h": 7,
+  "m3_por_ml": "0.00700",
+  "acero_kg_ml": "0.578",
+  "activo": true
+ }
+},
+{
+ "model": "catalogo.producto",
+ "pk": 7,
+ "fields": {
+  "codigo": "VP7",
+  "nombre": "Vigueta pretensada VP7",
+  "familia": 1,
+  "molde": null,
+  "longitud_min_m": "6.40",
+  "longitud_max_m": "7.00",
+  "peso_kg_ml": "17.43",
+  "precio_bs_ml": "45.31",
+  "hileras": 14,
+  "curado_h": 7,
+  "m3_por_ml": "0.00700",
+  "acero_kg_ml": "0.578",
+  "activo": true
+ }
+},
+{
+ "model": "catalogo.producto",
+ "pk": 8,
+ "fields": {
+  "codigo": "VP8",
+  "nombre": "Vigueta pretensada VP8",
+  "familia": 1,
+  "molde": null,
+  "longitud_min_m": "7.20",
+  "longitud_max_m": "7.60",
+  "peso_kg_ml": "18.00",
+  "precio_bs_ml": "46.53",
+  "hileras": 14,
+  "curado_h": 7,
+  "m3_por_ml": "0.00700",
+  "acero_kg_ml": "0.578",
+  "activo": true
+ }
+},
+{
+ "model": "catalogo.producto",
+ "pk": 9,
+ "fields": {
+  "codigo": "LH 10/60",
+  "nombre": "Losa hueca LH 10/60",
+  "familia": 2,
+  "molde": 1,
+  "longitud_min_m": "1.00",
+  "longitud_max_m": "4.50",
+  "peso_kg_ml": "103.00",
+  "precio_bs_ml": "184.41",
+  "hileras": 2,
+  "curado_h": 8,
+  "m3_por_ml": "0.05667",
+  "acero_kg_ml": "0.000",
+  "activo": true
+ }
+},
+{
+ "model": "catalogo.producto",
+ "pk": 10,
+ "fields": {
+  "codigo": "LH 13/60",
+  "nombre": "Losa hueca LH 13/60",
+  "familia": 2,
+  "molde": 2,
+  "longitud_min_m": "1.00",
+  "longitud_max_m": null,
+  "peso_kg_ml": "128.30",
+  "precio_bs_ml": "206.16",
+  "hileras": 2,
+  "curado_h": 8,
+  "m3_por_ml": "0.05667",
+  "acero_kg_ml": "0.000",
+  "activo": true
+ }
+},
+{
+ "model": "catalogo.producto",
+ "pk": 11,
+ "fields": {
+  "codigo": "LH 16/60",
+  "nombre": "Losa hueca LH 16/60",
+  "familia": 2,
+  "molde": 3,
+  "longitud_min_m": "1.00",
+  "longitud_max_m": "7.20",
+  "peso_kg_ml": "143.50",
+  "precio_bs_ml": "251.67",
+  "hileras": 2,
+  "curado_h": 8,
+  "m3_por_ml": "0.05667",
+  "acero_kg_ml": "0.000",
+  "activo": true
+ }
+},
+{
+ "model": "catalogo.producto",
+ "pk": 12,
+ "fields": {
+  "codigo": "LH 22/60",
+  "nombre": "Losa hueca LH 22/60",
+  "familia": 2,
+  "molde": 4,
+  "longitud_min_m": "1.00",
+  "longitud_max_m": "8.40",
+  "peso_kg_ml": "173.50",
+  "precio_bs_ml": "272.25",
+  "hileras": 2,
+  "curado_h": 8,
+  "m3_por_ml": "0.05667",
+  "acero_kg_ml": "0.000",
+  "activo": true
+ }
+},
+{
+ "model": "catalogo.producto",
+ "pk": 13,
+ "fields": {
+  "codigo": "PMR1",
+  "nombre": "Poste PMR1",
+  "familia": 3,
+  "molde": 5,
+  "longitud_min_m": null,
+  "longitud_max_m": "3.80",
+  "peso_kg_ml": "44.00",
+  "precio_bs_ml": "58.60",
+  "hileras": 6,
+  "curado_h": 8,
+  "m3_por_ml": "0.01717",
+  "acero_kg_ml": "0.000",
+  "activo": true
+ }
+},
+{
+ "model": "catalogo.producto",
+ "pk": 14,
+ "fields": {
+  "codigo": "LAM",
+  "nombre": "Placa (muros de cerco) LAM",
+  "familia": 4,
+  "molde": 6,
+  "longitud_min_m": null,
+  "longitud_max_m": null,
+  "peso_kg_ml": "31.00",
+  "precio_bs_ml": "53.98",
+  "hileras": 4,
+  "curado_h": 8,
+  "m3_por_ml": "0.01312",
+  "acero_kg_ml": "0.000",
+  "activo": true
+ }
+},
+{
+ "model": "catalogo.producto",
+ "pk": 15,
+ "fields": {
+  "codigo": "COR 15/39",
+  "nombre": "Cordón de acera COR 15/39",
+  "familia": 5,
+  "molde": 7,
+  "longitud_min_m": "1.00",
+  "longitud_max_m": "1.00",
+  "peso_kg_ml": "123.00",
+  "precio_bs_ml": "110.12",
+  "hileras": 2,
+  "curado_h": 8,
+  "m3_por_ml": "0.05125",
+  "acero_kg_ml": "0.000",
+  "activo": true
+ }
+},
+{
+ "model": "catalogo.producto",
+ "pk": 16,
+ "fields": {
+  "codigo": "COR 20/59",
+  "nombre": "Cordón de acera COR 20/59",
+  "familia": 5,
+  "molde": 8,
+  "longitud_min_m": "1.00",
+  "longitud_max_m": "1.00",
+  "peso_kg_ml": "181.00",
+  "precio_bs_ml": "223.33",
+  "hileras": 2,
+  "curado_h": 8,
+  "m3_por_ml": "0.07542",
+  "acero_kg_ml": "0.000",
+  "activo": true
+ }
+},
+{
+ "model": "catalogo.insumo",
+ "pk": 1,
+ "fields": {
+  "codigo": "CEM",
+  "nombre": "Cemento",
+  "unidad": "kg",
+  "precio_unitario": "1.93",
+  "consumo_anual_estimado": "2768535.00",
+  "plazo_reposicion_dias": "2.0",
+  "clase_abc": "A"
+ }
+},
+{
+ "model": "catalogo.insumo",
+ "pk": 2,
+ "fields": {
+  "codigo": "ACE",
+  "nombre": "Acero de pretensado",
+  "unidad": "kg",
+  "precio_unitario": "11.94",
+  "consumo_anual_estimado": "445329.00",
+  "plazo_reposicion_dias": "7.0",
+  "clase_abc": "A"
+ }
+},
+{
+ "model": "catalogo.insumo",
+ "pk": 3,
+ "fields": {
+  "codigo": "ARE",
+  "nombre": "Arena",
+  "unidad": "m³",
+  "precio_unitario": "208.50",
+  "consumo_anual_estimado": "6547.00",
+  "plazo_reposicion_dias": "1.0",
+  "clase_abc": "B"
+ }
+},
+{
+ "model": "catalogo.insumo",
+ "pk": 4,
+ "fields": {
+  "codigo": "GRA",
+  "nombre": "Grava",
+  "unidad": "m³",
+  "precio_unitario": "150.80",
+  "consumo_anual_estimado": "3916.00",
+  "plazo_reposicion_dias": "1.0",
+  "clase_abc": "C"
+ }
+},
+{
+ "model": "catalogo.insumo",
+ "pk": 5,
+ "fields": {
+  "codigo": "ADI",
+  "nombre": "Aditivo",
+  "unidad": "L",
+  "precio_unitario": null,
+  "consumo_anual_estimado": "1933.00",
+  "plazo_reposicion_dias": "7.0",
+  "clase_abc": "C"
+ }
+},
+{
+ "model": "catalogo.proveedor",
+ "pk": 1,
+ "fields": {
+  "codigo": "CEM-01",
+  "nombre": "SOBOCE",
+  "rubro": "Cemento",
+  "calificacion": "95.0",
+  "entrega_a_tiempo": "55.0",
+  "insumos": [
+   1
+  ]
+ }
+},
+{
+ "model": "catalogo.proveedor",
+ "pk": 2,
+ "fields": {
+  "codigo": "ACE-01",
+  "nombre": "Ajnota Importaciones",
+  "rubro": "Acero",
+  "calificacion": "84.0",
+  "entrega_a_tiempo": null,
+  "insumos": [
+   2
+  ]
+ }
+},
+{
+ "model": "catalogo.proveedor",
+ "pk": 3,
+ "fields": {
+  "codigo": "ACE-02",
+  "nombre": "Proveedor de acero ACE-02",
+  "rubro": "Acero",
+  "calificacion": "78.0",
+  "entrega_a_tiempo": null,
+  "insumos": [
+   2
+  ]
+ }
+},
+{
+ "model": "catalogo.proveedor",
+ "pk": 4,
+ "fields": {
+  "codigo": "ACE-03",
+  "nombre": "Importadora Laurent",
+  "rubro": "Acero",
+  "calificacion": "56.0",
+  "entrega_a_tiempo": null,
+  "insumos": [
+   2
+  ]
+ }
+},
+{
+ "model": "catalogo.proveedor",
+ "pk": 5,
+ "fields": {
+  "codigo": "AGR-01",
+  "nombre": "Proveedor de agregados AGR-01",
+  "rubro": "Agregados",
+  "calificacion": "99.0",
+  "entrega_a_tiempo": null,
+  "insumos": [
+   3,
+   4
+  ]
+ }
+},
+{
+ "model": "catalogo.proveedor",
+ "pk": 6,
+ "fields": {
+  "codigo": "AGR-02",
+  "nombre": "Proveedor de agregados AGR-02",
+  "rubro": "Agregados",
+  "calificacion": "78.0",
+  "entrega_a_tiempo": null,
+  "insumos": [
+   3,
+   4
+  ]
+ }
+},
+{
+ "model": "catalogo.proveedor",
+ "pk": 7,
+ "fields": {
+  "codigo": "AGR-03",
+  "nombre": "Proveedor de agregados AGR-03",
+  "rubro": "Agregados",
+  "calificacion": "73.0",
+  "entrega_a_tiempo": null,
+  "insumos": [
+   3,
+   4
+  ]
+ }
+},
+{
+ "model": "catalogo.proveedor",
+ "pk": 8,
+ "fields": {
+  "codigo": "AGR-04",
+  "nombre": "Proveedor de agregados AGR-04",
+  "rubro": "Agregados",
+  "calificacion": "57.0",
+  "entrega_a_tiempo": null,
+  "insumos": [
+   3,
+   4
+  ]
+ }
+},
+{
+ "model": "catalogo.proveedor",
+ "pk": 9,
+ "fields": {
+  "codigo": "ADI-01",
+  "nombre": "Proveedor de aditivo ADI-01",
+  "rubro": "Aditivo",
+  "calificacion": null,
+  "entrega_a_tiempo": null,
+  "insumos": [
+   5
+  ]
+ }
+},
+{
+ "model": "catalogo.dosificacion",
+ "pk": 1,
+ "fields": {
+  "familia": 1,
+  "insumo": 1,
+  "cantidad_por_m3": "357.000"
+ }
+},
+{
+ "model": "catalogo.dosificacion",
+ "pk": 2,
+ "fields": {
+  "familia": 1,
+  "insumo": 3,
+  "cantidad_por_m3": "0.870"
+ }
+},
+{
+ "model": "catalogo.dosificacion",
+ "pk": 3,
+ "fields": {
+  "familia": 1,
+  "insumo": 4,
+  "cantidad_por_m3": "0.550"
+ }
+},
+{
+ "model": "catalogo.dosificacion",
+ "pk": 4,
+ "fields": {
+  "familia": 2,
+  "insumo": 1,
+  "cantidad_por_m3": "481.000"
+ }
+},
+{
+ "model": "catalogo.dosificacion",
+ "pk": 5,
+ "fields": {
+  "familia": 2,
+  "insumo": 3,
+  "cantidad_por_m3": "0.960"
+ }
+},
+{
+ "model": "catalogo.dosificacion",
+ "pk": 6,
+ "fields": {
+  "familia": 2,
+  "insumo": 4,
+  "cantidad_por_m3": "0.500"
+ }
+},
+{
+ "model": "catalogo.dosificacion",
+ "pk": 7,
+ "fields": {
+  "familia": 2,
+  "insumo": 5,
+  "cantidad_por_m3": "1.000"
+ }
+},
+{
+ "model": "catalogo.dosificacion",
+ "pk": 8,
+ "fields": {
+  "familia": 3,
+  "insumo": 1,
+  "cantidad_por_m3": "350.000"
+ }
+},
+{
+ "model": "catalogo.dosificacion",
+ "pk": 9,
+ "fields": {
+  "familia": 3,
+  "insumo": 3,
+  "cantidad_por_m3": "0.980"
+ }
+},
+{
+ "model": "catalogo.dosificacion",
+ "pk": 10,
+ "fields": {
+  "familia": 3,
+  "insumo": 4,
+  "cantidad_por_m3": "0.490"
+ }
+},
+{
+ "model": "catalogo.dosificacion",
+ "pk": 11,
+ "fields": {
+  "familia": 3,
+  "insumo": 5,
+  "cantidad_por_m3": "1.000"
+ }
+},
+{
+ "model": "catalogo.dosificacion",
+ "pk": 12,
+ "fields": {
+  "familia": 4,
+  "insumo": 1,
+  "cantidad_por_m3": "360.000"
+ }
+},
+{
+ "model": "catalogo.dosificacion",
+ "pk": 13,
+ "fields": {
+  "familia": 4,
+  "insumo": 3,
+  "cantidad_por_m3": "0.950"
+ }
+},
+{
+ "model": "catalogo.dosificacion",
+ "pk": 14,
+ "fields": {
+  "familia": 4,
+  "insumo": 4,
+  "cantidad_por_m3": "0.470"
+ }
+},
+{
+ "model": "catalogo.dosificacion",
+ "pk": 15,
+ "fields": {
+  "familia": 4,
+  "insumo": 5,
+  "cantidad_por_m3": "1.000"
+ }
+},
+{
+ "model": "catalogo.parametro",
+ "pk": 1,
+ "fields": {
+  "clave": "cambio-maquina-h",
+  "valor": "1.5000",
+  "unidad": "h",
+  "descripcion": "Duración del cambio de máquina en una pista",
+  "fuente": "Gerencia de Producción (sin cronometrar)"
+ }
+},
+{
+ "model": "catalogo.parametro",
+ "pk": 2,
+ "fields": {
+  "clave": "cambio-molde-h",
+  "valor": "0.5000",
+  "unidad": "h",
+  "descripcion": "Duración del cambio de molde de la extrusora",
+  "fuente": "Gerencia de Producción (sin cronometrar)"
+ }
+},
+{
+ "model": "catalogo.parametro",
+ "pk": 3,
+ "fields": {
+  "clave": "ciclo-pista-h",
+  "valor": "24.0000",
+  "unidad": "h",
+  "descripcion": "Ocupación de la pista por corrida hasta el destensado y corte",
+  "fuente": "Brief del sistema"
+ }
+},
+{
+ "model": "catalogo.parametro",
+ "pk": 4,
+ "fields": {
+  "clave": "ancho-corte-m",
+  "valor": "0.0000",
+  "unidad": "m",
+  "descripcion": "Ancho de cada corte (incluido en el mínimo técnico hasta medirlo)",
+  "fuente": "Pendiente de campo"
+ }
+},
+{
+ "model": "catalogo.parametro",
+ "pk": 5,
+ "fields": {
+  "clave": "muestra-laboratorio-m",
+  "valor": "0.0000",
+  "unidad": "m",
+  "descripcion": "Longitud de muestra para laboratorio (incluida en el mínimo técnico)",
+  "fuente": "Pendiente de campo"
+ }
+},
+{
+ "model": "catalogo.parametro",
+ "pk": 6,
+ "fields": {
+  "clave": "nivel-servicio",
+  "valor": "0.9500",
+  "unidad": "",
+  "descripcion": "Nivel de servicio para el stock de seguridad",
+  "fuente": "Supuesto editable"
+ }
+},
+{
+ "model": "catalogo.parametro",
+ "pk": 7,
+ "fields": {
+  "clave": "camada-piezas",
+  "valor": "14.0000",
+  "unidad": "piezas",
+  "descripcion": "Piezas por camada de vigueta (hileras de la pista)",
+  "fuente": "Capítulo III"
+ }
+},
+{
+ "model": "catalogo.parametro",
+ "pk": 8,
+ "fields": {
+  "clave": "emergencia-camadas-comercial",
+  "valor": "10.0000",
+  "unidad": "camadas",
+  "descripcion": "Stock de emergencia para longitudes de 3,5 a 5,0 m",
+  "fuente": "Capítulo III"
+ }
+},
+{
+ "model": "catalogo.parametro",
+ "pk": 9,
+ "fields": {
+  "clave": "emergencia-camadas-mayor",
+  "valor": "5.0000",
+  "unidad": "camadas",
+  "descripcion": "Stock de emergencia para longitudes mayores de 5,0 m",
+  "fuente": "Capítulo III"
+ }
+},
+{
+ "model": "catalogo.parametro",
+ "pk": 10,
+ "fields": {
+  "clave": "rango-comercial-min-m",
+  "valor": "3.5000",
+  "unidad": "m",
+  "descripcion": "Longitud mínima del rango comercial",
+  "fuente": "Capítulo III"
+ }
+},
+{
+ "model": "catalogo.parametro",
+ "pk": 11,
+ "fields": {
+  "clave": "rango-comercial-max-m",
+  "valor": "5.0000",
+  "unidad": "m",
+  "descripcion": "Longitud máxima del rango comercial",
+  "fuente": "Capítulo III"
+ }
+},
+{
+ "model": "catalogo.parametro",
+ "pk": 12,
+ "fields": {
+  "clave": "norma-vp-24h-mpa",
+  "valor": "21.0000",
+  "unidad": "MPa",
+  "descripcion": "Resistencia mínima de la vigueta a 24 h",
+  "fuente": "Norma / laboratorio"
+ }
+},
+{
+ "model": "catalogo.parametro",
+ "pk": 13,
+ "fields": {
+  "clave": "norma-vp-28d-mpa",
+  "valor": "31.0000",
+  "unidad": "MPa",
+  "descripcion": "Resistencia mínima de la vigueta a 28 días",
+  "fuente": "Norma / laboratorio"
+ }
+},
+{
+ "model": "catalogo.parametro",
+ "pk": 14,
+ "fields": {
+  "clave": "costo-ml-vigueta-bs",
+  "valor": "13.5800",
+  "unidad": "Bs/ml",
+  "descripcion": "Costo de materiales por metro de vigueta",
+  "fuente": "Capítulo IV"
+ }
+},
+{
+ "model": "catalogo.parametro",
+ "pk": 15,
+ "fields": {
+  "clave": "costo-hora-mo-bs",
+  "valor": "24.8800",
+  "unidad": "Bs/h",
+  "descripcion": "Costo de la hora de mano de obra",
+  "fuente": "Gerencia"
+ }
+},
+{
+ "model": "catalogo.parametro",
+ "pk": 16,
+ "fields": {
+  "clave": "operarios-cambio",
+  "valor": "3.0000",
+  "unidad": "personas",
+  "descripcion": "Operarios que intervienen en un cambio (Tabla 1.1: 7.239 Bs ÷ 97 h ÷ 24,88)",
+  "fuente": "Capítulo I"
+ }
+},
+{
+ "model": "catalogo.parametro",
+ "pk": 17,
+ "fields": {
+  "clave": "plazo-comercial-vigueta-d",
+  "valor": "1.0000",
+  "unidad": "días",
+  "descripcion": "Plazo que ofrece el área comercial para vigueta",
+  "fuente": "Área comercial"
+ }
+},
+{
+ "model": "catalogo.parametro",
+ "pk": 18,
+ "fields": {
+  "clave": "plazo-comercial-premoldeado-d",
+  "valor": "15.0000",
+  "unidad": "días",
+  "descripcion": "Plazo que ofrece el área comercial para premoldeados",
+  "fuente": "Área comercial"
+ }
+},
+{
+ "model": "catalogo.parametro",
+ "pk": 19,
+ "fields": {
+  "clave": "abc-limite-a",
+  "valor": "80.0000",
+  "unidad": "%",
+  "descripcion": "Valor acumulado hasta el que un insumo es clase A",
+  "fuente": "Chapman (2006)"
+ }
+},
+{
+ "model": "catalogo.parametro",
+ "pk": 20,
+ "fields": {
+  "clave": "abc-limite-b",
+  "valor": "95.0000",
+  "unidad": "%",
+  "descripcion": "Valor acumulado hasta el que un insumo es clase B",
+  "fuente": "Chapman (2006)"
+ }
+},
+{
+ "model": "catalogo.parametro",
+ "pk": 21,
+ "fields": {
+  "clave": "reposicion-objetivo-veces",
+  "valor": "2.0000",
+  "unidad": "veces",
+  "descripcion": "Al reponer una longitud en emergencia se produce hasta este múltiplo del stock de emergencia",
+  "fuente": "Supuesto editable"
+ }
+},
+{
+ "model": "catalogo.parametro",
+ "pk": 22,
+ "fields": {
+  "clave": "ocupacion-minima-pct",
+  "valor": "70.0000",
+  "unidad": "%",
+  "descripcion": "Bajo esta ocupación de la hilera la propuesta sugiere esperar más pedidos o combinar la pista",
+  "fuente": "Supuesto editable"
+ }
+},
+{
+ "model": "catalogo.parametro",
+ "pk": 23,
+ "fields": {
+  "clave": "dias-demanda-rop",
+  "valor": "90.0000",
+  "unidad": "días",
+  "descripcion": "Ventana de días de consumo usada para d̄ y σd",
+  "fuente": "Supuesto editable"
+ }
+}
+]

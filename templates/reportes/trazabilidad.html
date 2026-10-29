@@ -1,0 +1,23 @@
+{% extends "base.html" %}{% load pretensa %}
+{% block titulo %}Trazabilidad{% endblock %}
+{% block contenido %}
+<h1 class="h4">Trazabilidad corrida – lote – ensayo</h1>
+<form class="card card-body py-2 mb-3 d-flex flex-row gap-2 align-items-center" style="max-width:640px">
+  <input class="form-control" name="q" value="{{ q }}" placeholder="Código de pedido (SO…) o de corrida" autofocus>
+  <button class="btn btn-primary">Buscar</button>
+  {% if pedido or trazas %}<a class="btn btn-outline-danger" target="_blank" href="?q={{ q }}&formato=pdf"><i class="bi bi-file-earmark-pdf"></i></a>{% endif %}
+</form>
+{% if q and not pedido and not trazas %}<div class="alert alert-warning">No se encontró un pedido ni una corrida con «{{ q }}».</div>{% endif %}
+{% if pedido %}<div class="card mb-3"><div class="card-body"><strong>Pedido <a href="{% url 'pedidos:detalle' pedido.pk %}">{{ pedido.codigo }}</a></strong> · cliente {{ pedido.cliente }} · {{ pedido.get_estado_display }} · comprometido {{ pedido.fecha_comprometida|date:"d/m/Y"|default:"—" }}
+  {% if not trazas %}<div class="small text-muted mt-1">El pedido se atiende de stock o aún no tiene corridas asignadas.</div>{% endif %}</div></div>{% endif %}
+{% for t in trazas %}
+<div class="card mb-3"><div class="card-header"><a href="{% url 'produccion:corrida' t.corrida.pk %}">Corrida {{ t.corrida.codigo }}</a> · {{ t.corrida.pista }} · {{ t.corrida.producto }} · {{ t.corrida.fecha|date:"d/m/Y" }} · {{ t.corrida.get_estado_display }}</div>
+  <div class="card-body"><div class="row g-3">
+    <div class="col-lg-4"><div class="small fw-semibold mb-1">Piezas</div><ul class="small mb-0">{% for p in t.piezas %}<li>{{ p.longitud_m }} m × {{ p.cantidad_real|default:p.cantidad_plan }} → {% if p.linea_pedido %}{{ p.linea_pedido.pedido.codigo }}{% else %}stock{% endif %}</li>{% endfor %}</ul></div>
+    <div class="col-lg-5"><div class="small fw-semibold mb-1">Lotes de materia prima consumidos</div><table class="table table-sm mb-0"><tbody>
+      {% for m in t.lotes %}<tr><td>{{ m.insumo.nombre }}</td><td>{{ m.lote.codigo }}</td><td class="small">{{ m.lote.proveedor|default:"" }}</td><td class="num">{{ m.cantidad|neg|floatformat:"2g" }} {{ m.insumo.unidad }}</td></tr>
+      {% empty %}<tr><td class="text-muted small">Sin consumo registrado (corrida histórica o no cerrada).</td></tr>{% endfor %}</tbody></table></div>
+    <div class="col-lg-3"><div class="small fw-semibold mb-1">Ensayos</div><ul class="small mb-0">{% for e in t.ensayos %}<li>{{ e.get_edad_display }}: {{ e.resistencia_mpa }} MPa {% if e.conforme is False %}<span class="badge text-bg-danger">bajo</span>{% endif %}</li>{% empty %}<li class="text-muted">Sin ensayos</li>{% endfor %}</ul></div>
+  </div></div></div>
+{% endfor %}
+{% endblock %}

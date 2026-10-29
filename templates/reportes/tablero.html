@@ -1,0 +1,69 @@
+{% extends "base.html" %}{% load static %}
+{% block titulo %}Tablero de indicadores{% endblock %}
+{% block contenido %}
+<div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+  <h1 class="h4 m-0">Tablero de indicadores — gestión {{ anio|stringformat:'d' }}</h1>
+  <div class="d-flex gap-2"><form><select class="form-select form-select-sm" name="anio" onchange="this.form.submit()">{% for a in anios %}<option value="{{ a|stringformat:'d' }}" {% if a == anio %}selected{% endif %}>{{ a|stringformat:'d' }}</option>{% endfor %}</select></form>
+    <a class="btn btn-sm btn-outline-success" href="?anio={{ anio|stringformat:'d' }}&exportar=xlsx"><i class="bi bi-file-earmark-excel"></i> Exportar</a></div>
+</div>
+<div class="row g-3 mb-3">
+  <div class="col-6 col-xl-2"><div class="card h-100"><div class="card-body"><div class="kpi-label">Producción</div><div class="kpi">{{ d.rem.ml|floatformat:"0g" }}</div><div class="small text-muted">ml · {{ d.rem.registros }} registros ({{ d.rem.corridas }} corridas)</div></div></div></div>
+  <div class="col-6 col-xl-2"><div class="card h-100"><div class="card-body"><div class="kpi-label">Remanente de corte</div><div class="kpi">{{ d.rem.pct|floatformat:2 }} %</div><div class="small text-muted">{{ d.rem.rem|floatformat:"1g" }} m · evitable {{ d.rem.evit|floatformat:"1g" }} m</div></div></div></div>
+  <div class="col-6 col-xl-2"><div class="card h-100"><div class="card-body"><div class="kpi-label">Cambios de máquina</div><div class="kpi">{{ d.cambios.maquina.reales }} <span class="fs-6 text-muted">/ mín. {{ d.cambios.maquina.minimos }}</span></div><div class="small text-muted">{{ d.cambios.maquina.horas_evitables|floatformat:1 }} h evitables</div></div></div></div>
+  <div class="col-6 col-xl-2"><div class="card h-100"><div class="card-body"><div class="kpi-label">Cambios de molde</div><div class="kpi">{{ d.cambios.molde.reales }} <span class="fs-6 text-muted">/ mín. {{ d.cambios.molde.minimos }}</span></div><div class="small text-muted">{{ d.cambios.molde.horas_evitables|floatformat:1 }} h evitables</div></div></div></div>
+  <div class="col-6 col-xl-2"><div class="card h-100"><div class="card-body"><div class="kpi-label">Cumplimiento de plazos</div><div class="kpi">{% if d.pedidos.pct_comprometida is not None %}{{ d.pedidos.pct_comprometida }} %{% else %}—{% endif %}</div><div class="small text-muted">{{ d.pedidos.despachados }} despachados · solicitada {% if d.pedidos.pct_solicitada is not None %}{{ d.pedidos.pct_solicitada }} %{% else %}—{% endif %}</div></div></div></div>
+  <div class="col-6 col-xl-2"><div class="card h-100 border-danger"><div class="card-body"><div class="kpi-label">Pérdida evitable valorizada</div><div class="kpi text-danger">{{ d.valor.total_evitable|floatformat:"0g" }}</div><div class="small text-muted">Bs · remanente + horas de cambio</div></div></div></div>
+</div>
+<div class="row g-3 mb-3">
+  <div class="col-lg-7"><div class="card h-100"><div class="card-header">Remanente de corte por mes</div><div class="card-body"><canvas id="gRem" height="120"></canvas></div></div></div>
+  <div class="col-lg-5"><div class="card h-100"><div class="card-header">Corridas por mes y familia</div><div class="card-body"><canvas id="gCorr" height="160"></canvas></div></div></div>
+</div>
+<div class="row g-3 mb-3">
+  <div class="col-lg-7"><div class="card h-100"><div class="card-header">Remanente por familia</div><div class="table-responsive"><table class="table table-sm mb-0">
+    <thead><tr><th>Familia</th><th class="num">Registros</th><th class="num">ml efectivos</th><th class="num">Remanente (m)</th><th class="num">%</th><th class="num">Mín. técnico</th><th class="num">Evitable (m)</th><th class="num">% evitable</th></tr></thead>
+    <tbody>{% for f in d.rem.filas %}<tr><td>{{ f.familia.nombre|default:f.codigo }}</td><td class="num">{{ f.registros }}</td><td class="num">{{ f.ml|floatformat:"1g" }}</td><td class="num">{{ f.rem|floatformat:"1g" }}</td><td class="num">{{ f.pct|floatformat:2 }}</td><td class="num">{{ f.minimo }}</td><td class="num">{{ f.evit|floatformat:"1g" }}</td><td class="num">{{ f.pct_evit|floatformat:1 }}</td></tr>{% endfor %}
+      <tr class="fw-bold"><td>Total</td><td class="num">{{ d.rem.registros }}</td><td class="num">{{ d.rem.ml|floatformat:"1g" }}</td><td class="num">{{ d.rem.rem|floatformat:"1g" }}</td><td class="num">{{ d.rem.pct|floatformat:2 }}</td><td></td><td class="num">{{ d.rem.evit|floatformat:"1g" }}</td><td></td></tr></tbody></table></div></div></div>
+  <div class="col-lg-5"><div class="card h-100"><div class="card-header">Pérdidas valorizadas (Bs)</div><table class="table table-sm mb-0"><tbody>
+    <tr><td>Remanente total × {{ d.valor.costo_ml|floatformat:2 }} Bs/ml</td><td class="num">{{ d.valor.remanente|floatformat:"0g" }}</td></tr>
+    <tr><td>&nbsp;&nbsp;de ello, evitable</td><td class="num">{{ d.valor.remanente_evitable|floatformat:"0g" }}</td></tr>
+    <tr><td>Horas de cambio evitables ({{ d.cambios.horas_evitables|floatformat:1 }} h × {{ d.valor.costo_h_cuadrilla|floatformat:2 }} Bs/h)</td><td class="num">{{ d.valor.cambios_evitables|floatformat:"0g" }}</td></tr>
+    <tr class="fw-bold"><td>Total evitable</td><td class="num">{{ d.valor.total_evitable|floatformat:"0g" }}</td></tr></tbody></table>
+    <div class="card-body small text-muted">Costo de la cuadrilla = costo hora × operarios que intervienen (parámetros editables).</div></div></div>
+</div>
+<div class="row g-3">
+  <div class="col-lg-6"><div class="card h-100"><div class="card-header">Existencias de materia prima</div><div class="table-responsive"><table class="table table-sm mb-0">
+    <thead><tr><th>Insumo</th><th class="num">Saldo</th><th class="num">ROP</th><th class="num">Cobertura</th><th></th></tr></thead>
+    <tbody>{% for i in d.existencias.insumos %}<tr class="{% if i.alerta %}table-danger{% endif %}"><td>{{ i.insumo.nombre }}</td><td class="num">{{ i.saldo|floatformat:"0g" }} {{ i.insumo.unidad }}</td><td class="num">{{ i.ROP|floatformat:"0g" }}</td>
+      <td class="num">{% if i.cobertura_dias %}{{ i.cobertura_dias|floatformat:1 }} d{% else %}—{% endif %}</td><td>{% if i.alerta %}<span class="badge text-bg-danger">Reponer</span>{% endif %}</td></tr>{% endfor %}</tbody></table></div>
+    <div class="card-body py-2 small">Producto terminado: {{ d.existencias.pt_piezas }} piezas en el patio · <strong class="{% if d.existencias.pt_alertas %}text-danger{% endif %}">{{ d.existencias.pt_alertas|length }} longitudes en stock de emergencia</strong></div></div></div>
+  <div class="col-lg-6"><div class="card h-100"><div class="card-header">Calidad: ensayos bajo el mínimo de la norma (vigueta)</div><table class="table table-sm mb-0">
+    <thead><tr><th>Edad</th><th class="num">Ensayos</th><th class="num">Media (MPa)</th><th class="num">Mínimo</th><th class="num">Bajo el mínimo</th></tr></thead>
+    <tbody>{% for q in d.calidad %}<tr><td>{{ q.edad }}</td><td class="num">{{ q.n }}</td><td class="num">{{ q.media|floatformat:2 }}</td><td class="num">{{ q.minimo|floatformat:'-2' }}</td><td class="num">{{ q.bajo }} ({{ q.pct|floatformat:1 }} %)</td></tr>
+    {% empty %}<tr><td colspan="5" class="text-muted">Sin ensayos registrados en {{ anio|stringformat:'d' }}.</td></tr>{% endfor %}</tbody></table>
+    <div class="card-body py-2 small text-muted">Pedidos del año: {{ d.pedidos_total }} · abiertos atrasados: {{ d.pedidos.abiertos_atrasados }} · atraso medio: {% if d.pedidos.atraso_medio is not None %}{{ d.pedidos.atraso_medio }} d{% else %}—{% endif %}</div></div></div>
+</div>
+{{ d.rem.meses|json_script:"datos-meses" }}{{ d.mensual|json_script:"datos-mensual" }}
+{% endblock %}
+{% block scripts %}
+<script src="{% static 'vendor/chartjs/chart.umd.js' %}"></script>
+<script>
+(function () {
+  const meses = JSON.parse(document.getElementById("datos-meses").textContent);
+  const mensual = JSON.parse(document.getElementById("datos-mensual").textContent);
+  const etiquetas = meses.map(m => m.mes);
+  new Chart(document.getElementById("gRem"), {
+    data: { labels: etiquetas, datasets: [
+      { type: "bar", label: "Remanente (m)", data: meses.map(m => m.rem), backgroundColor: "#9fb8d3", yAxisID: "y" },
+      { type: "bar", label: "Evitable (m)", data: meses.map(m => m.evit), backgroundColor: "#d1495b", yAxisID: "y" },
+      { type: "line", label: "% de lo producido", data: meses.map(m => m.pct), borderColor: "#1f4e79", yAxisID: "y2", tension: .25 } ] },
+    options: { responsive: true, interaction: { mode: "index", intersect: false },
+      scales: { y: { title: { display: true, text: "metros" } }, y2: { position: "right", grid: { drawOnChartArea: false }, title: { display: true, text: "%" } } } }
+  });
+  const colores = { "Viguetas": "#1f4e79", "Premoldeados": "#e07a1f" };
+  new Chart(document.getElementById("gCorr"), {
+    type: "bar", data: { labels: etiquetas, datasets: Object.keys(mensual).map(k => ({ label: k, data: mensual[k], backgroundColor: colores[k] || "#888" })) },
+    options: { responsive: true, scales: { x: { stacked: true }, y: { stacked: true, title: { display: true, text: "corridas" } } } }
+  });
+})();
+</script>
+{% endblock %}

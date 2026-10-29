@@ -1,0 +1,242 @@
+[
+{
+ "model": "auth.group",
+ "pk": 1,
+ "fields": {
+  "name": "Administrador",
+  "permissions": []
+ }
+},
+{
+ "model": "auth.group",
+ "pk": 2,
+ "fields": {
+  "name": "Gerencia de Producción y Logística",
+  "permissions": []
+ }
+},
+{
+ "model": "auth.group",
+ "pk": 3,
+ "fields": {
+  "name": "Área comercial",
+  "permissions": []
+ }
+},
+{
+ "model": "auth.group",
+ "pk": 4,
+ "fields": {
+  "name": "Laboratorio",
+  "permissions": []
+ }
+},
+{
+ "model": "auth.group",
+ "pk": 5,
+ "fields": {
+  "name": "Almacén y recepción",
+  "permissions": []
+ }
+},
+{
+ "model": "auth.group",
+ "pk": 6,
+ "fields": {
+  "name": "Encargado de pista",
+  "permissions": []
+ }
+},
+{
+ "model": "auth.group",
+ "pk": 7,
+ "fields": {
+  "name": "Despacho",
+  "permissions": []
+ }
+},
+{
+ "model": "auth.group",
+ "pk": 8,
+ "fields": {
+  "name": "Consulta (Gerencia General)",
+  "permissions": []
+ }
+},
+{
+ "model": "auth.user",
+ "pk": 1,
+ "fields": {
+  "password": "pbkdf2_sha256$1000000$etmerMeHOT6rAPBuju5ze4$eKzdEkfFGRJoBU8fGDgaEE4eq2EiiWSD0wImqjSMgvc=",
+  "last_login": null,
+  "is_superuser": true,
+  "username": "admin",
+  "first_name": "Administrador",
+  "last_name": "",
+  "email": "",
+  "is_staff": true,
+  "is_active": true,
+  "date_joined": "2026-10-29T15:54:22.057Z",
+  "groups": [
+   [
+    "Administrador"
+   ]
+  ],
+  "user_permissions": []
+ }
+},
+{
+ "model": "auth.user",
+ "pk": 2,
+ "fields": {
+  "password": "pbkdf2_sha256$1000000$YLM5sXHD9MhtSxX98GdGcs$bGLCKD5hIeSaRLaHG8Oq9kyUKvPJv0w2v3J+kSZL06o=",
+  "last_login": null,
+  "is_superuser": false,
+  "username": "gerencia",
+  "first_name": "Gerencia de Producción y Logística",
+  "last_name": "",
+  "email": "",
+  "is_staff": false,
+  "is_active": true,
+  "date_joined": "2026-10-29T15:54:22.263Z",
+  "groups": [
+   [
+    "Gerencia de Producción y Logística"
+   ]
+  ],
+  "user_permissions": []
+ }
+},
+{
+ "model": "auth.user",
+ "pk": 3,
+ "fields": {
+  "password": "pbkdf2_sha256$1000000$PkGfyQDwnQbAp1O37lX4gy$WoO4MIq/dhbw8hsE5z2tDZ0tNjPU8wDNXixDSxw6a2s=",
+  "last_login": null,
+  "is_superuser": false,
+  "username": "comercial",
+  "first_name": "Área comercial",
+  "last_name": "",
+  "email": "",
+  "is_staff": false,
+  "is_active": true,
+  "date_joined": "2026-10-29T15:54:22.471Z",
+  "groups": [
+   [
+    "Área comercial"
+   ]
+  ],
+  "user_permissions": []
+ }
+},
+{
+ "model": "auth.user",
+ "pk": 4,
+ "fields": {
+  "password": "pbkdf2_sha256$1000000$OHDV88uldpgSJbkX5Rx4Wc$NYAU/tFn6sBVP8wtrD4DMnWas8Q3n/uLFpYD/Dh6mV8=",
+  "last_login": null,
+  "is_superuser": false,
+  "username": "laboratorio",
+  "first_name": "Laboratorio",
+  "last_name": "",
+  "email": "",
+  "is_staff": false,
+  "is_active": true,
+  "date_joined": "2026-10-29T15:54:22.660Z",
+  "groups": [
+   [
+    "Laboratorio"
+   ]
+  ],
+  "user_permissions": []
+ }
+},
+{
+ "model": "auth.user",
+ "pk": 5,
+ "fields": {
+  "password": "pbkdf2_sha256$1000000$OVWJ1C7ExRutFoKqB0ef7P$2etOKlp0k4GYSwhAonuJ0vJw48I8huONXyOFenATJfE=",
+  "last_login": null,
+  "is_superuser": false,
+  "username": "almacen",
+  "first_name": "Almacén y recepción",
+  "last_name": "",
+  "email": "",
+  "is_staff": false,
+  "is_active": true,
+  "date_joined": "2026-10-29T15:54:22.859Z",
+  "groups": [
+   [
+    "Almacén y recepción"
+   ]
+  ],
+  "user_permissions": []
+ }
+},
+{
+ "model": "auth.user",
+ "pk": 6,
+ "fields": {
+  "password": "pbkdf2_sha256$1000000$927pB6K4WPu8TZRe1cqnjm$gHFsa4vjtRXFEOM5jTTYDpWZzlX/aHGmLFSr2xMNy4U=",
+  "last_login": null,
+  "is_superuser": false,
+  "username": "pista",
+  "first_name": "Encargado de pista",
+  "last_name": "",
+  "email": "",
+  "is_staff": false,
+  "is_active": true,
+  "date_joined": "2026-10-29T15:54:23.043Z",
+  "groups": [
+   [
+    "Encargado de pista"
+   ]
+  ],
+  "user_permissions": []
+ }
+},
+{
+ "model": "auth.user",
+ "pk": 7,
+ "fields": {
+  "password": "pbkdf2_sha256$1000000$C6Y1w8Z5HTDvNLliJlBQFK$OPxxmJo1lFUxZovRjaGEdBz2IFkzhExpF313QNzs2bY=",
+  "last_login": null,
+  "is_superuser": false,
+  "username": "despacho",
+  "first_name": "Despacho",
+  "last_name": "",
+  "email": "",
+  "is_staff": false,
+  "is_active": true,
+  "date_joined": "2026-10-29T15:54:23.225Z",
+  "groups": [
+   [
+    "Despacho"
+   ]
+  ],
+  "user_permissions": []
+ }
+},
+{
+ "model": "auth.user",
+ "pk": 8,
+ "fields": {
+  "password": "pbkdf2_sha256$1000000$pUXfcrgb5YQKcxqQVUzsrm$CyzeW3LJuBl4YEcfR8iEG7WLm0lfCwazcAALRO/lm2g=",
+  "last_login": null,
+  "is_superuser": false,
+  "username": "consulta",
+  "first_name": "Consulta (Gerencia General)",
+  "last_name": "",
+  "email": "",
+  "is_staff": false,
+  "is_active": true,
+  "date_joined": "2026-10-29T15:54:23.414Z",
+  "groups": [
+   [
+    "Consulta (Gerencia General)"
+   ]
+  ],
+  "user_permissions": []
+ }
+}
+]

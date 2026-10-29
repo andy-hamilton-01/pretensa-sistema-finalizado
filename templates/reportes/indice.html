@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block titulo %}Reportes{% endblock %}
+{% block contenido %}
+<h1 class="h4">Reportes</h1>
+<div class="row g-3">
+  {% if ver_programa %}<div class="col-md-6 col-xl-4"><div class="card h-100"><div class="card-header"><i class="bi bi-calendar3"></i> Programa de producción (PDF)</div><div class="card-body">
+    <form action="{% url 'reportes:programa_pdf' %}" target="_blank" class="row g-2"><div class="col-6"><label class="small">Desde</label><input type="date" name="desde" class="form-control form-control-sm" value="{{ lunes|date:'Y-m-d' }}"></div>
+      <div class="col-6"><label class="small">Hasta</label><input type="date" name="hasta" class="form-control form-control-sm"></div><div class="col-12"><button class="btn btn-sm btn-outline-danger">Generar PDF</button></div></form>
+    <div class="small text-muted mt-2">Por pista, con el patrón de corte y el pedido asignado.</div></div></div></div>{% endif %}
+  {% if ver_parte %}<div class="col-md-6 col-xl-4"><div class="card h-100"><div class="card-header"><i class="bi bi-journal-text"></i> Parte diario de producción</div><div class="card-body">
+    <form action="{% url 'reportes:parte_diario' %}" target="_blank" class="row g-2"><div class="col-12"><input type="date" name="fecha" class="form-control form-control-sm" value="{{ fecha_parte|date:'Y-m-d' }}"></div>
+      <div class="col-12 d-flex gap-2"><button name="formato" value="pdf" class="btn btn-sm btn-outline-danger">PDF</button><button name="formato" value="xlsx" class="btn btn-sm btn-outline-success">Excel</button></div></form>
+    <div class="small text-muted mt-2">Corridas, piezas, remanente y cambios. Reemplaza la transcripción del cuaderno.</div></div></div></div>{% endif %}
+  {% if ver_kardex %}<div class="col-md-6 col-xl-4"><div class="card h-100"><div class="card-header"><i class="bi bi-file-earmark-excel"></i> Kárdex (Excel)</div><div class="card-body">
+    <a class="btn btn-sm btn-outline-success mb-2" href="{% url 'reportes:kardex_mp' %}">Materia prima (todos los insumos y lotes)</a><br>
+    <a class="btn btn-sm btn-outline-success" href="{% url 'reportes:kardex_pt' %}">Producto terminado</a></div></div></div>{% endif %}
+  {% if ver_pedidos %}<div class="col-md-6 col-xl-4"><div class="card h-100"><div class="card-header"><i class="bi bi-receipt"></i> Pedidos (PDF)</div><div class="card-body">
+    <a class="btn btn-sm btn-outline-danger mb-2" target="_blank" href="{% url 'reportes:pedidos_pdf' %}">Estado de pedidos abiertos</a><br>
+    <a class="btn btn-sm btn-outline-danger" target="_blank" href="{% url 'reportes:pedidos_pdf' %}?atrasados=1">Pedidos atrasados</a></div></div></div>{% endif %}
+  {% if ver_traza %}<div class="col-md-6 col-xl-4"><div class="card h-100"><div class="card-header"><i class="bi bi-diagram-3"></i> Trazabilidad</div><div class="card-body">
+    <form action="{% url 'reportes:trazabilidad' %}" class="d-flex gap-2"><input name="q" class="form-control form-control-sm" placeholder="SO… o código de corrida"><button class="btn btn-sm btn-primary">Buscar</button></form>
+    <div class="small text-muted mt-2">Pedido → corridas → lotes de materia prima → ensayos.</div></div></div></div>{% endif %}
+  {% if ver_tablero %}<div class="col-md-6 col-xl-4"><div class="card h-100"><div class="card-header"><i class="bi bi-speedometer2"></i> Tablero de indicadores</div><div class="card-body">
+    <a class="btn btn-sm btn-outline-primary" href="{% url 'reportes:tablero' %}">Abrir tablero</a> <a class="btn btn-sm btn-outline-success" href="{% url 'reportes:tablero' %}?exportar=xlsx">Exportar a Excel</a></div></div></div>{% endif %}
+</div>
+{% endblock %}

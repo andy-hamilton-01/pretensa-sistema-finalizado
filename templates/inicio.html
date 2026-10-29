@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block titulo %}Inicio{% endblock %}
+{% block contenido %}
+<h1 class="h4 mb-1">Buenos días, {{ user.username }}</h1>
+<p class="text-muted">{{ hoy|date:"l j \d\e F \d\e Y" }} · Rol: {{ roles_usuario }}</p>
+<div class="row g-3">
+  {% for t in tarjetas %}
+  <div class="col-sm-6 col-lg-4 col-xl-3">
+    <a href="{% url t.2 %}{{ t.4 }}" class="text-decoration-none">
+      <div class="card h-100"><div class="card-body">
+        <div class="d-flex justify-content-between"><div class="kpi-label">{{ t.0 }}</div><i class="bi bi-{{ t.3 }} fs-4 text-secondary"></i></div>
+        <div class="kpi {% if t.1 and 'atrasados' in t.0 or t.1 and 'reorden' in t.0 or t.1 and 'emergencia' in t.0 %}text-danger{% endif %}">{{ t.1 }}</div>
+      </div></div>
+    </a>
+  </div>
+  {% empty %}
+  <div class="col"><div class="alert alert-info">Su usuario no tiene un rol asignado. Pida al Administrador que le asigne uno.</div></div>
+  {% endfor %}
+</div>
+<div class="card mt-4"><div class="card-body small text-muted">
+  El sistema recibe el pedido ya confirmado en Odoo (código SO) y lo sigue hasta el despacho; la cotización y la facturación siguen en Odoo.
+  Usted solo ve las opciones de su rol en el menú de la izquierda.
+</div></div>
+{% endblock %}
