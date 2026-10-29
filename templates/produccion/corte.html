@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block titulo %}Optimizador de corte{% endblock %}
+{% block contenido %}
+<div class="d-flex justify-content-between align-items-center mb-2">
+  <h1 class="h4 m-0">Combinación de longitudes por corrida</h1>
+  <a class="btn btn-sm btn-outline-secondary" href="?ejemplo=p96">Cargar ejemplo real: pedido P96 (LH 16/60, 63 piezas)</a>
+</div>
+<p class="text-muted small">Problema de corte unidimensional (Gilmore y Gomory, 1961). Todas las hileras de la corrida llevan el mismo patrón, de modo que una corrida equivale a una «barra» de longitud útil
+  <span class="formula">U = L<sub>pista</sub> − mínimo técnico − muestra</span> y la demanda se expresa en posiciones por hilera <span class="formula">n<sub>i</sub> = ⌈d<sub>i</sub> / h⌉</span>.
+  {% if not hay_pulp %}<strong class="text-danger">PuLP no está instalado: se usan las heurísticas FFD/BFD.</strong>{% endif %}</p>
+<div class="row g-3">
+  <div class="col-lg-4"><form method="post" class="card">{% csrf_token %}<div class="card-body">
+    {% for f in form %}<div class="mb-2"><label class="form-label small mb-0">{{ f.label }}</label>{{ f }}{% if f.help_text %}<div class="form-text">{{ f.help_text }}</div>{% endif %}{% for e in f.errors %}<div class="text-danger small">{{ e }}</div>{% endfor %}</div>{% endfor %}
+    <button class="btn btn-primary w-100"><i class="bi bi-scissors"></i> Optimizar</button>
+  </div></form></div>
+  <div class="col-lg-8">
+  {% if r %}
+    {% if r.nota %}<div class="alert alert-warning py-2">{{ r.nota }}</div>{% endif %}
+    <div class="row g-2 mb-3">
+      <div class="col-6 col-md-3"><div class="card"><div class="card-body py-2"><div class="kpi-label">Corridas</div><div class="kpi">{{ r.numero_corridas }}</div><div class="small text-muted">FFD: {{ h.numero_corridas }}</div></div></div></div>
+      <div class="col-6 col-md-3"><div class="card"><div class="card-body py-2"><div class="kpi-label">Remanente máx./hilera</div><div class="kpi">{{ r.remanente_max_hilera_m|floatformat:2 }}</div><div class="small text-muted">FFD: {{ h.remanente_max_hilera_m|floatformat:2 }} m</div></div></div></div>
+      <div class="col-6 col-md-3"><div class="card"><div class="card-body py-2"><div class="kpi-label">Remanente total</div><div class="kpi">{{ r.remanente_total_m|floatformat:1 }}</div><div class="small text-muted">{{ r.porcentaje_remanente }} % · FFD {{ h.remanente_total_m|floatformat:1 }} m</div></div></div></div>
+      <div class="col-6 col-md-3"><div class="card"><div class="card-body py-2"><div class="kpi-label">Evitable</div><div class="kpi">{{ r.evitable_total_m|floatformat:1 }}</div><div class="small text-muted">sobre mínimo {{ r.minimo_tecnico_m }} m/hilera</div></div></div></div>
+    </div>
+    {% if ahorro_m %}<div class="alert alert-success py-2">El óptimo ahorra <strong>{{ ahorro_m|floatformat:2 }} m</strong> de remanente frente a FFD (≈ {{ ahorro_m|floatformat:0 }} × {{ costo_ml|floatformat:2 }} Bs/ml).</div>{% endif %}
+    <div class="small text-muted mb-2">Método: <strong>{{ r.metodo }}</strong> · pista {{ r.longitud_pista_m }} m · longitud útil {{ r.longitud_util_m }} m · {{ r.hileras }} hileras.</div>
+    {% for c in r.corridas %}
+    <div class="card mb-2"><div class="card-header d-flex justify-content-between"><span>Corrida {{ forloop.counter }}</span>
+      <span class="small">Remanente {{ c.remanente_por_hilera_m }} m/hilera · evitable {{ c.evitable_por_hilera_m }} m/hilera · {{ c.remanente_total_m }} m en total</span></div>
+      <div class="card-body py-2">
+        <div class="progress mb-2" style="height:22px">{% for f in c.filas %}<div class="progress-bar {% if f.origen != 'pedido' %}bg-success{% endif %}" style="width: {{ f.pct|stringformat:'.2f' }}%; border-right:1px solid #fff" title="{{ f.por_hilera }} × {{ f.longitud }} m"></div>{% endfor %}</div>
+        <table class="table table-sm mb-0"><thead><tr><th class="num">Longitud</th><th class="num">Piezas por hilera</th><th class="num">Piezas totales</th><th>Origen</th></tr></thead><tbody>
+          {% for f in c.filas %}<tr><td class="num">{{ f.longitud|floatformat:2 }} m</td><td class="num">{{ f.por_hilera }}</td><td class="num">{{ f.total }}</td><td>{{ f.origen }}</td></tr>{% endfor %}</tbody></table>
+      </div></div>
+    {% endfor %}
+    {% if r.excedente_a_stock %}<div class="small text-muted">Piezas de más por el redondeo a hileras (van a stock): {% for l, n in r.excedente_a_stock.items %}{{ l }} m × {{ n }}{% if not forloop.last %}; {% endif %}{% endfor %}.</div>{% endif %}
+  {% else %}
+    <div class="card"><div class="card-body text-muted">Ingrese la demanda o cargue el ejemplo P96. Pruebe sin relleno y con relleno «2,50; 3,00; 3,50; 4,00» para ver cómo baja el remanente evitable.</div></div>
+  {% endif %}
+  </div>
+</div>
+{% endblock %}

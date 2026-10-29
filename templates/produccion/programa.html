@@ -1,0 +1,22 @@
+{% extends "base.html" %}{% load pretensa %}
+{% block titulo %}{{ programa.nombre }}{% endblock %}
+{% block contenido %}
+<div class="d-flex justify-content-between align-items-start mb-3 flex-wrap gap-2">
+  <div><h1 class="h4 mb-1">{{ programa.nombre }} <span class="badge text-bg-{{ programa.estado|estado_color }} align-middle">{{ programa.get_estado_display }}</span></h1>
+    <div class="small text-muted">{{ programa.get_regla_display }} · creado por {{ programa.creado_por|default:"—" }}{% if programa.aprobado_por %} · aprobado por {{ programa.aprobado_por }} el {{ programa.aprobado_en|date:"d/m/Y H:i" }}{% endif %}</div></div>
+  <div class="d-flex gap-2">
+    <a class="btn btn-outline-danger btn-sm" href="{% url 'reportes:programa_pk_pdf' programa.pk %}" target="_blank"><i class="bi bi-file-earmark-pdf"></i> PDF</a>
+    {% if puede_aprobar and programa.estado == "borrador" %}<form method="post">{% csrf_token %}<button name="aprobar" class="btn btn-success btn-sm"><i class="bi bi-check2-all"></i> Aprobar programa</button></form>{% endif %}
+  </div>
+</div>
+{% if programa.resumen %}<div class="row g-2 mb-3">{% for regla, r in programa.resumen.items %}
+  <div class="col-md-6"><div class="card"><div class="card-body py-2 small"><strong>{% if regla == "edd" %}EDD{% else %}Agrupado{% endif %}{% if regla == programa.regla %} (elegida){% endif %}:</strong>
+  {{ r.cambios_maquina }} cambios de máquina, {{ r.cambios_molde }} de molde, {{ r.horas_preparacion }} h de preparación, {{ r.atrasadas }} corridas atrasadas ({{ r.atraso_total_dias }} d).</div></div></div>{% endfor %}</div>{% endif %}
+{% for dia, corridas in por_dia %}
+<div class="card mb-3"><div class="card-header">{{ dia|date:"l d/m/Y" }}</div><div class="table-responsive"><table class="table table-sm mb-0">
+  <thead><tr><th>Corrida</th><th>Pista</th><th>Producto</th><th class="num">Hileras</th><th>Patrón de corte</th><th class="num">Rem. esperado</th><th>Estado</th></tr></thead>
+  <tbody>{% for c in corridas %}<tr><td><a href="{% url 'produccion:corrida' c.pk %}">{{ c.codigo }}</a></td><td>{{ c.pista.numero }}</td><td>{{ c.producto }}</td><td class="num">{{ c.hileras }}</td>
+    <td class="small">{% for p in c.piezas.all %}{% if p.piezas_por_hilera %}{{ p.longitud_m }} × {{ p.piezas_por_hilera }}/hil{% else %}↳ {{ p.longitud_m }}{% endif %} → {% if p.linea_pedido %}{{ p.linea_pedido.pedido.codigo }}{% else %}stock{% endif %} ({{ p.cantidad_plan }}){% if not forloop.last %}; {% endif %}{% endfor %}</td>
+    <td class="num">{{ c.remanente_esperado_m|default:"—" }} m</td><td><span class="badge text-bg-{{ c.estado|estado_color }}">{{ c.get_estado_display }}</span></td></tr>{% endfor %}</tbody></table></div></div>
+{% endfor %}
+{% endblock %}

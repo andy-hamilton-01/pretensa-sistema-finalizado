@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block titulo %}Cambios de máquina y de molde{% endblock %}
+{% block contenido %}
+<div class="d-flex justify-content-between align-items-center mb-2">
+  <h1 class="h4 m-0">Cambios de máquina y de molde — {{ anio|stringformat:'d' }}</h1>
+  <form><select class="form-select form-select-sm" name="anio" onchange="this.form.submit()">{% for a in anios %}<option value="{{ a|stringformat:'d' }}" {% if a == anio %}selected{% endif %}>{{ a|stringformat:'d' }}</option>{% endfor %}</select></form>
+</div>
+<p class="text-muted small">Reales: se reconstruyen de la secuencia de corridas de cada pista (máquina) y de la extrusora (molde). Mínimos: agrupando dentro de cada mes las corridas de la misma máquina o molde (programación dinámica entre meses). Duraciones: {{ h_maquina|floatformat:'-2' }} h por cambio de máquina, {{ h_molde|floatformat:'-2' }} h por cambio de molde.</p>
+<div class="row g-3">
+  <div class="col-lg-7"><div class="card"><div class="table-responsive"><table class="table table-sm mb-0">
+    <thead><tr><th>Recurso</th><th class="num">Corridas</th><th class="num">Reales</th><th class="num">Mínimos</th><th class="num">Evitables</th><th class="num">Horas evitables</th></tr></thead>
+    <tbody>{% for p in analisis.por_pista %}<tr><td>Pista {{ p.pista }}</td><td class="num">{{ p.corridas }}</td><td class="num">{{ p.reales }}</td><td class="num">{{ p.minimos }}</td><td class="num">{{ p.evitables }}</td><td class="num">{{ p.horas_evitables|floatformat:1 }}</td></tr>{% endfor %}
+      <tr class="table-light fw-semibold"><td>Subtotal cambios de máquina</td><td class="num">{{ analisis.maquina.corridas }}</td><td class="num">{{ analisis.maquina.reales }}</td><td class="num">{{ analisis.maquina.minimos }}</td><td class="num">{{ analisis.maquina.evitables }}</td><td class="num">{{ analisis.maquina.horas_evitables|floatformat:1 }}</td></tr>
+      <tr class="table-light fw-semibold"><td>Cambios de molde de la extrusora</td><td class="num">{{ analisis.molde.corridas }}</td><td class="num">{{ analisis.molde.reales }}</td><td class="num">{{ analisis.molde.minimos }}</td><td class="num">{{ analisis.molde.evitables }}</td><td class="num">{{ analisis.molde.horas_evitables|floatformat:1 }}</td></tr>
+      <tr class="fw-bold"><td>Total</td><td></td><td class="num">{{ analisis.maquina.reales|add:analisis.molde.reales }}</td><td class="num">{{ analisis.maquina.minimos|add:analisis.molde.minimos }}</td><td class="num">{{ analisis.maquina.evitables|add:analisis.molde.evitables }}</td><td class="num">{{ analisis.horas_evitables|floatformat:1 }}</td></tr>
+    </tbody></table></div><div class="card-body py-2 small text-muted">Horas consumidas en cambios: {{ analisis.horas_totales|floatformat:1 }} h. Los cambios de molde excluyen {{ analisis.molde.combinadas_excluidas }} pistas combinadas.</div></div></div>
+  <div class="col-lg-5">
+    {% if puede_registrar %}<div class="card mb-3"><div class="card-header"><i class="bi bi-stopwatch"></i> Registrar un cambio (cronometraje)</div><div class="card-body">
+      <form method="post" class="row g-2">{% csrf_token %}{% for f in form %}<div class="col-6"><label class="form-label small mb-0">{{ f.label }}</label>{{ f }}{% for e in f.errors %}<div class="text-danger small">{{ e }}</div>{% endfor %}</div>{% endfor %}
+        <div class="col-12"><button class="btn btn-primary btn-sm">Registrar</button></div></form></div></div>{% endif %}
+    <div class="card"><div class="card-header">Tiempos registrados (base del tiempo estándar)</div><div class="card-body">
+      {% for e in estadistica %}<div class="mb-1"><strong>{{ e.tipo }}</strong>: {{ e.n }} observaciones · media {{ e.media }} h · desviación {{ e.desv }} h</div>{% empty %}<div class="text-muted small">Todavía no se cronometró ningún cambio. El valor de {{ h_maquina|floatformat:'-2' }} h es el que declara la Gerencia.</div>{% endfor %}
+      <table class="table table-sm mt-2 mb-0"><tbody>{% for e in eventos %}<tr><td class="small">{{ e.inicio|date:"d/m H:i" }}</td><td>{{ e.pista }}</td><td class="small">{{ e.get_tipo_display }} {{ e.sentido }}</td><td class="num">{{ e.duracion_h }} h</td></tr>{% endfor %}</tbody></table>
+    </div></div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,29 @@
+{% extends "base.html" %}{% load pretensa %}
+{% block titulo %}Programas de producción{% endblock %}
+{% block contenido %}
+<h1 class="h4">Programas de producción</h1>
+<div class="row g-3">
+  {% if puede_generar %}
+  <div class="col-lg-5"><div class="card"><div class="card-header">Generar programa con verificación de capacidad</div><div class="card-body">
+    <form method="post">{% csrf_token %}
+      <div class="mb-2"><label class="form-label small mb-0">{{ form.desde.label }}</label>{{ form.desde }}</div>
+      <div class="form-check"><input class="form-check-input" type="checkbox" name="reponer_stock" id="rs" {% if form.reponer_stock.value %}checked{% endif %}><label class="form-check-label small" for="rs">{{ form.reponer_stock.label }}</label></div>
+      <div class="form-check mb-3"><input class="form-check-input" type="checkbox" name="relleno" id="rl" {% if form.relleno.value %}checked{% endif %}><label class="form-check-label small" for="rl">{{ form.relleno.label }}</label></div>
+      <button class="btn btn-primary"><i class="bi bi-cpu"></i> Calcular propuesta</button>
+    </form>
+    <hr><div class="small text-muted">El sistema (1) combina las longitudes de cada producto con el algoritmo de corte, (2) asigna las piezas a los pedidos por fecha comprometida y (3) secuencia las corridas con dos reglas — EDD y EDD con agrupamiento por familia y molde — para que usted elija viendo el balance entre cambios evitados y atraso.</div>
+  </div></div></div>
+  {% endif %}
+  <div class="col-lg-{% if puede_generar %}7{% else %}12{% endif %}">
+    <div class="card mb-3"><div class="card-header">Demanda pendiente de programar ({{ pendientes|length }} líneas)</div><div class="table-responsive" style="max-height:260px"><table class="table table-sm mb-0">
+      <thead><tr><th>Pedido</th><th>Comprometida</th><th>Producto</th><th class="num">Longitud</th><th class="num">Pendiente</th></tr></thead>
+      <tbody>{% for l in pendientes %}<tr><td>{{ l.pedido.codigo }}</td><td>{{ l.pedido.fecha_comprometida|date:"d/m/Y" }}</td><td>{{ l.producto }}</td><td class="num">{{ l.longitud_m }}</td><td class="num">{{ l.pendiente_programar }}</td></tr>
+      {% empty %}<tr><td colspan="5" class="text-muted">Todo lo confirmado ya está programado o se atiende de stock.</td></tr>{% endfor %}</tbody></table></div></div>
+    <div class="card"><div class="card-header">Programas</div><div class="table-responsive"><table class="table table-sm table-hover mb-0">
+      <thead><tr><th>Programa</th><th>Desde</th><th>Hasta</th><th>Regla</th><th class="num">Corridas</th><th>Estado</th><th>Aprobado por</th></tr></thead>
+      <tbody>{% for p in programas %}<tr><td><a href="{% url 'produccion:programa' p.pk %}">{{ p.nombre }}</a></td><td>{{ p.fecha_inicio|date:"d/m/Y" }}</td><td>{{ p.fecha_fin|date:"d/m/Y" }}</td>
+        <td class="small">{{ p.get_regla_display }}</td><td class="num">{{ p.corridas.count }}</td><td><span class="badge text-bg-{{ p.estado|estado_color }}">{{ p.get_estado_display }}</span></td><td>{{ p.aprobado_por|default:"—" }}</td></tr>
+      {% empty %}<tr><td colspan="7" class="text-muted">Aún no hay programas.</td></tr>{% endfor %}</tbody></table></div></div>
+  </div>
+</div>
+{% endblock %}

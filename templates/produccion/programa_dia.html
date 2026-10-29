@@ -1,0 +1,32 @@
+{% extends "base.html" %}{% load pretensa %}
+{% block titulo %}Programa del día{% endblock %}
+{% block contenido %}
+<div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+  <h1 class="h4 m-0">Programa del {{ fecha|date:"l d/m/Y" }}</h1>
+  <div class="d-flex gap-2"><a class="btn btn-sm btn-outline-secondary" href="?fecha={{ anterior|date:'Y-m-d' }}">‹ Anterior</a>
+    <form><input type="date" class="form-control form-control-sm" name="fecha" value="{{ fecha|date:'Y-m-d' }}" onchange="this.form.submit()"></form>
+    <a class="btn btn-sm btn-outline-secondary" href="?fecha={{ siguiente|date:'Y-m-d' }}">Siguiente ›</a>
+    <a class="btn btn-sm btn-outline-danger" target="_blank" href="{% url 'reportes:programa_pdf' %}?desde={{ fecha|date:'Y-m-d' }}&hasta={{ fecha|date:'Y-m-d' }}"><i class="bi bi-printer"></i></a></div>
+</div>
+<div class="row g-3">
+{% for c in corridas %}
+  <div class="col-xl-6"><div class="card h-100"><div class="card-header d-flex justify-content-between">
+    <span><span class="badge badge-pista">Pista {{ c.pista.numero }}</span> {{ c.producto }} · {{ c.hileras }} hileras · {{ c.longitud_pista_m }} m</span>
+    <span class="badge text-bg-{{ c.estado|estado_color }}">{{ c.get_estado_display }}</span></div>
+    <div class="card-body">
+      {% if c.programa and c.programa.estado != "aprobado" %}<div class="alert alert-warning py-1 small">Programa en borrador: pendiente de aprobación por Gerencia.</div>{% endif %}
+      <table class="table table-sm"><thead><tr><th>Longitud</th><th class="num">Por hilera</th><th class="num">Total</th><th>Destino</th></tr></thead><tbody>
+      {% for p in c.piezas.all %}<tr><td><strong>{{ p.longitud_m }} m</strong></td><td class="num">{{ p.piezas_por_hilera|default:"↳" }}</td><td class="num">{{ p.cantidad_plan }}</td>
+        <td>{% if p.linea_pedido %}{{ p.linea_pedido.pedido.codigo }}{% elif p.es_relleno %}relleno a stock{% else %}stock{% endif %}</td></tr>{% endfor %}</tbody></table>
+      <div class="small text-muted mb-2">Remanente esperado por hilera: {{ c.remanente_esperado_m|default:"—" }} m (mínimo técnico {{ c.minimo_tecnico_m }} m)</div>
+      <div class="d-flex gap-2">
+        <a class="btn btn-sm btn-outline-primary" href="{% url 'produccion:corrida' c.pk %}">Ver corrida</a>
+        {% if es_pista and c.estado == "programada" %}<form method="post" action="{% url 'produccion:corrida' c.pk %}">{% csrf_token %}<button name="accion" value="iniciar" class="btn btn-sm btn-primary">Iniciar vaciado</button></form>{% endif %}
+        {% if es_pista and c.estado == "en_proceso" and not c.fin_vaciado %}<form method="post" action="{% url 'produccion:corrida' c.pk %}">{% csrf_token %}<button name="accion" value="fin_vaciado" class="btn btn-sm btn-outline-primary">Fin del vaciado</button></form>{% endif %}
+        {% if es_lab and c.estado != "cerrada" %}<a class="btn btn-sm btn-success" href="{% url 'produccion:cerrar' c.pk %}">Registrar corte y cerrar</a>{% endif %}
+      </div>
+    </div></div></div>
+{% empty %}<div class="col"><div class="alert alert-light border">No hay corridas para este día.</div></div>{% endfor %}
+</div>
+{% if es_pista %}<a class="btn btn-outline-secondary mt-3" href="{% url 'produccion:cambios' %}"><i class="bi bi-stopwatch"></i> Registrar un cambio de máquina o de molde</a>{% endif %}
+{% endblock %}
