@@ -1,0 +1,52 @@
+{% load static %}<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block titulo %}PRETENSA{% endblock %} · Sistema de gestión</title>
+  <link rel="stylesheet" href="{% static 'vendor/bootstrap/bootstrap.min.css' %}">
+  <link rel="stylesheet" href="{% static 'vendor/icons/bootstrap-icons.min.css' %}">
+  <link rel="stylesheet" href="{% static 'css/pretensa.css' %}">
+  {% block head %}{% endblock %}
+</head>
+<body>
+{% if user.is_authenticated %}
+<nav class="sidebar">
+  <div class="marca">PRETENSA<small>Producción · Inventarios · Pedidos</small></div>
+  {% for s in menu_secciones %}
+    <div class="seccion">{{ s.titulo }}</div>
+    {% for i in s.items %}
+      <a href="{{ i.url }}" class="{% if i.activo %}activo{% endif %}"><i class="bi bi-{{ i.icono }}"></i>{{ i.etiqueta }}</a>
+    {% endfor %}
+  {% endfor %}
+  {% if es_admin %}
+    <div class="seccion">Administración</div>
+    <a href="{% url 'admin:index' %}"><i class="bi bi-people"></i>Usuarios, roles y catálogos</a>
+  {% endif %}
+</nav>
+<div class="contenido">
+  <div class="barra-superior d-flex justify-content-between align-items-center">
+    <div class="text-muted small">{% block migas %}{% endblock %}</div>
+    <div class="d-flex align-items-center gap-3">
+      <span class="small"><i class="bi bi-person-circle"></i> <strong>{{ user.username }}</strong>
+        <span class="text-muted">· {{ roles_usuario }}</span></span>
+      <form method="post" action="{% url 'cuentas:logout' %}" class="m-0">{% csrf_token %}
+        <button class="btn btn-sm btn-outline-secondary"><i class="bi bi-box-arrow-right"></i> Salir</button>
+      </form>
+    </div>
+  </div>
+  <main>
+    {% for m in messages %}
+      <div class="alert alert-{{ m.tags }} alert-dismissible fade show py-2" role="alert">{{ m }}
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Cerrar"></button></div>
+    {% endfor %}
+    {% block contenido %}{% endblock %}
+  </main>
+</div>
+{% else %}
+  {% block publico %}{% endblock %}
+{% endif %}
+<script src="{% static 'vendor/bootstrap/bootstrap.bundle.min.js' %}"></script>
+{% block scripts %}{% endblock %}
+</body>
+</html>

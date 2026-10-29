@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block titulo %}Ingresar{% endblock %}
+{% block publico %}
+<div class="container" style="max-width: 980px;">
+  <div class="row min-vh-100 align-items-center">
+    <div class="col-md-6 mb-4">
+      <h1 class="h3 fw-bold" style="color:#1f4e79">PRETENSA</h1>
+      <p class="lead mb-2">Sistema web de gestión del proceso productivo, control de inventarios y seguimiento de pedidos.</p>
+      <p class="text-muted small">Planta Mallasilla, La Paz. Cada dato se registra una sola vez, en el punto donde se genera.</p>
+      <div class="card mt-3"><div class="card-body small">
+        <strong>Usuarios de demostración</strong> (contraseña <code>pretensa2026</code>):
+        <ul class="mb-0 mt-1">
+          <li><code>admin</code> — Administrador</li><li><code>gerencia</code> — Gerencia de Producción y Logística</li>
+          <li><code>comercial</code> — Área comercial</li><li><code>laboratorio</code> — Laboratorio</li>
+          <li><code>almacen</code> — Almacén y recepción</li><li><code>pista</code> — Encargado de pista</li>
+          <li><code>despacho</code> — Despacho</li><li><code>consulta</code> — Gerencia General (solo lectura)</li>
+        </ul></div></div>
+    </div>
+    <div class="col-md-5 offset-md-1">
+      <div class="card"><div class="card-body p-4">
+        <h2 class="h5 mb-3">Ingresar</h2>
+        <form method="post">{% csrf_token %}
+          {% if form.errors %}<div class="alert alert-danger py-2">Usuario o contraseña incorrectos.</div>{% endif %}
+          <div class="mb-3"><label class="form-label" for="id_username">Usuario</label>
+            <input class="form-control" name="username" id="id_username" autofocus required></div>
+          <div class="mb-3"><label class="form-label" for="id_password">Contraseña</label>
+            <input class="form-control" type="password" name="password" id="id_password" required></div>
+          <input type="hidden" name="next" value="{{ next }}">
+          <button class="btn btn-primary w-100">Ingresar</button>
+        </form>
+      </div></div>
+    </div>
+  </div>
+</div>
+{% endblock %}

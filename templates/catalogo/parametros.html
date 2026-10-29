@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block titulo %}Parámetros y catálogos{% endblock %}
+{% block contenido %}
+<h1 class="h4">Parámetros y catálogos</h1>
+<p class="text-muted small">Lo que la empresa aún no ha medido (ancho de corte, muestra de laboratorio, nivel de servicio, plazos de reposición, precio del aditivo) queda como parámetro editable.
+{% if puede_editar %}Los catálogos completos se editan en <a href="{% url 'admin:index' %}">Administración</a>.{% else %}Solo el Administrador puede modificarlos.{% endif %}</p>
+<form method="post">{% csrf_token %}
+<div class="card mb-4"><div class="card-header">Parámetros</div><div class="table-responsive"><table class="table table-sm mb-0">
+  <thead><tr><th>Clave</th><th>Descripción</th><th class="num">Valor</th><th>Unidad</th><th>Fuente</th></tr></thead>
+  <tbody>{% for p in parametros %}<tr>
+    <td><code>{{ p.clave }}</code></td><td>{{ p.descripcion }}</td>
+    <td class="num" style="width:140px">{% if puede_editar %}<input class="form-control form-control-sm text-end" name="p_{{ p.pk }}" value="{{ p.valor|floatformat:'-4' }}">{% else %}{{ p.valor|floatformat:"-4" }}{% endif %}</td>
+    <td>{{ p.unidad }}</td><td class="small text-muted">{{ p.fuente }}</td></tr>{% endfor %}</tbody>
+</table></div>{% if puede_editar %}<div class="card-body"><button class="btn btn-primary btn-sm">Guardar parámetros</button></div>{% endif %}</div>
+</form>
+<div class="row g-3">
+<div class="col-xl-7"><div class="card"><div class="card-header">Productos (precios 2025)</div><div class="table-responsive"><table class="table table-sm mb-0">
+  <thead><tr><th>Código</th><th>Familia</th><th>Molde</th><th>Longitudes (m)</th><th class="num">kg/ml</th><th class="num">Bs/ml</th><th class="num">Hileras</th><th class="num">Curado</th><th class="num">m³/ml</th><th class="num">Acero kg/ml</th></tr></thead>
+  <tbody>{% for p in productos %}<tr><td>{{ p.codigo }}</td><td>{{ p.familia.codigo }}</td><td>{{ p.molde|default:"—" }}</td>
+    <td>{{ p.longitud_min_m|default:"" }}{% if p.longitud_max_m %} – {{ p.longitud_max_m }}{% endif %}</td><td class="num">{{ p.peso_kg_ml }}</td><td class="num">{{ p.precio_bs_ml }}</td>
+    <td class="num">{{ p.hileras }}</td><td class="num">{{ p.curado_h }} h</td><td class="num">{{ p.m3_por_ml|floatformat:5 }}</td><td class="num">{{ p.acero_kg_ml }}</td></tr>{% endfor %}</tbody>
+</table></div></div></div>
+<div class="col-xl-5">
+  <div class="card mb-3"><div class="card-header">Pistas</div><table class="table table-sm mb-0">
+    <thead><tr><th>Pista</th><th class="num">Longitud</th><th>Familias</th></tr></thead>
+    <tbody>{% for p in pistas %}<tr><td>{{ p }}</td><td class="num">{{ p.longitud_m }} m</td><td>{% for f in p.familias.all %}{{ f.codigo }}{% if not forloop.last %}, {% endif %}{% endfor %}</td></tr>{% endfor %}</tbody></table></div>
+  <div class="card mb-3"><div class="card-header">Familias, máquina y dosificación por m³</div><table class="table table-sm mb-0">
+    <thead><tr><th>Familia</th><th>Máquina</th><th class="num">Mín. téc.</th><th>Dosificación</th></tr></thead>
+    <tbody>{% for f in familias %}<tr><td>{{ f.codigo }}</td><td>{{ f.maquina }}</td><td class="num">{{ f.minimo_tecnico_m }} m</td>
+      <td class="small">{% for d in f.dosificacion.all %}{{ d.insumo.nombre }} {{ d.cantidad_por_m3|floatformat:"-3" }} {{ d.insumo.unidad }}{% if not forloop.last %} · {% endif %}{% endfor %}</td></tr>{% endfor %}</tbody></table></div>
+  <div class="card"><div class="card-header">Insumos</div><table class="table table-sm mb-0">
+    <thead><tr><th>Insumo</th><th class="num">Precio</th><th class="num">Plazo supuesto</th><th>ABC</th></tr></thead>
+    <tbody>{% for i in insumos %}<tr><td>{{ i }}</td><td class="num">{{ i.precio_unitario|default:"sin dato" }}</td><td class="num">{{ i.plazo_reposicion_dias }} d</td><td>{{ i.clase_abc }}</td></tr>{% endfor %}</tbody></table></div>
+</div></div>
+{% endblock %}

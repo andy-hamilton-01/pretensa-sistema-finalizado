@@ -1,0 +1,39 @@
+from decimal import Decimal, InvalidOperation
+
+from django.contrib import messages
+from django.shortcuts import redirect, render
+
+from apps.cuentas import roles as R
+
+from .models import Familia, Insumo, Parametro, Pista, Producto
+
+
+@R.rol_requerido(R.VER_PARAMETROS)
+def parametros(request):
+    """Parámetros editables. Solo el Administrador puede modificarlos."""
+    puede_editar = R.tiene_rol(request.user, [R.ADMIN])
+    if request.method == "POST" and puede_editar:
+        cambios = 0
+        for p in Parametro.objects.all():
+            nuevo = request.POST.get(f"p_{p.pk}")
+            if nuevo is None:
+                continue
+            try:
+                valor = Decimal(nuevo.replace(",", "."))
+            except InvalidOperation:
+                messages.error(request, f"Valor inválido para {p.clave}.")
+                continue
+            if valor != p.valor:
+                p.valor = valor
+                p.save()
+                cambios += 1
+        messages.success(request, f"Se actualizaron {cambios} parámetros.")
+        return redirect("catalogo:parametros")
+    return render(request, "catalogo/parametros.html", {
+        "parametros": Parametro.objects.all(),
+        "puede_editar": puede_editar,
+        "productos": Producto.objects.select_related("familia", "molde"),
+        "pistas": Pista.objects.prefetch_related("familias"),
+        "familias": Familia.objects.select_related("maquina").prefetch_related("dosificacion__insumo"),
+        "insumos": Insumo.objects.all(),
+    })

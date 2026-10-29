@@ -1,0 +1,11 @@
+__pycache__/
+*.pyc
+.venv/
+venv/
+.env
+staticfiles/
+db.sqlite3
+# Registro de producción de la empresa: información confidencial.
+# Se entrega en el .zip, pero no se sube a un repositorio público.
+datos/*.xlsm
+datos/*.xlsx

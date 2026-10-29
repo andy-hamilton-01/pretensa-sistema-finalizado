@@ -1,0 +1,9 @@
+# Sistema web PRETENSA — dependencias (Python 3.11 o superior)
+Django>=5.0,<6.0
+# PuLP 2.9 trae el solver CBC incluido para Windows, Linux y macOS (no requiere instalar nada más)
+PuLP==2.9.0
+openpyxl>=3.1
+reportlab>=4.0
+dj-database-url>=2.1
+# Solo si usa PostgreSQL:
+# psycopg[binary]>=3.1

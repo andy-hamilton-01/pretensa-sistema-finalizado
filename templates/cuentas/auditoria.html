@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block titulo %}Auditoría{% endblock %}
+{% block contenido %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h1 class="h4 m-0">Registro de auditoría</h1>
+  <form class="d-flex gap-2"><input class="form-control form-control-sm" name="modelo" value="{{ modelo }}" placeholder="Filtrar por registro"><button class="btn btn-sm btn-primary">Filtrar</button></form>
+</div>
+<div class="card"><div class="table-responsive"><table class="table table-sm table-hover mb-0">
+  <thead><tr><th>Fecha</th><th>Usuario</th><th>Acción</th><th>Registro</th><th>ID</th><th>Descripción</th></tr></thead>
+  <tbody>{% for a in pagina %}
+    <tr><td>{{ a.fecha|date:"d/m/Y H:i" }}</td><td>{{ a.usuario|default:"—" }}</td><td>{{ a.get_accion_display }}</td><td>{{ a.modelo }}</td><td>{{ a.objeto_id }}</td><td>{{ a.descripcion }}</td></tr>
+  {% empty %}<tr><td colspan="6" class="text-muted">Aún no hay registros.</td></tr>{% endfor %}</tbody>
+</table></div></div>
+{% include "paginacion.html" %}
+{% endblock %}
