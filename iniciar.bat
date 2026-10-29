@@ -13,28 +13,30 @@ if not exist "manage.py" (
   goto :error
 )
 
-rem --- 1. Buscar Python (lanzador py o python) ---
+rem --- 1. Buscar Python 3.10 o superior ---
+rem     Primero en el PATH; si no esta, en las carpetas donde Windows lo instala.
 set "PY="
-py -3 --version >nul 2>&1 && set "PY=py -3"
+call :probar py -3
+if not defined PY call :probar python
+if not defined PY call :probar python3
+if not defined PY for /d %%D in ("%LocalAppData%\Programs\Python\Python3*") do if not defined PY call :probar "%%~fD\python.exe"
+if not defined PY for /d %%D in ("%ProgramFiles%\Python3*") do if not defined PY call :probar "%%~fD\python.exe"
+if not defined PY for /d %%D in ("%ProgramFiles(x86)%\Python3*") do if not defined PY call :probar "%%~fD\python.exe"
+if not defined PY for /d %%D in ("C:\Python3*") do if not defined PY call :probar "%%~fD\python.exe"
+if not defined PY if exist "%~dp0python.txt" for /f "usebackq delims=" %%P in ("%~dp0python.txt") do if not defined PY call :probar "%%~P"
 if not defined PY (
-  python --version >nul 2>&1 && set "PY=python"
-)
-if not defined PY (
-  echo ERROR: Windows no encuentra Python.
-  echo Reinstale Python desde https://www.python.org/downloads/
-  echo y marque la casilla "Add python.exe to PATH".
+  echo ERROR: no se encontro Python 3.10 o superior.
+  echo.
+  echo Solucion rapida: abra IDLE y escriba estas dos lineas:
+  echo     import sys
+  echo     print^(sys.executable, sys.version^)
+  echo Copie la ruta que aparece, por ejemplo C:\Users\...\python.exe,
+  echo en un archivo llamado python.txt dentro de esta carpeta y vuelva a abrir iniciar.bat.
+  echo Si la version es menor que 3.10, instale la ultima desde https://www.python.org/downloads/
   goto :error
 )
 echo Python encontrado:
 %PY% --version
-
-rem --- 2. Verificar version 3.10 o superior (Django 5 lo exige) ---
-%PY% -c "import sys; sys.exit(0 if sys.version_info >= (3, 10) else 1)"
-if errorlevel 1 (
-  echo ERROR: su Python es muy antiguo. Se necesita la version 3.10 o superior.
-  echo Instale la ultima version desde https://www.python.org/downloads/
-  goto :error
-)
 
 rem --- 3. Entorno virtual ---
 if not exist ".venv\Scripts\python.exe" (
@@ -78,6 +80,12 @@ start "" "http://127.0.0.1:8000"
 echo.
 echo El servidor se detuvo.
 pause
+exit /b 0
+
+:probar
+rem Acepta el ejecutable solo si existe y es Python 3.10 o superior.
+%* -c "import sys; sys.exit(0 if sys.version_info >= (3, 10) else 1)" >nul 2>&1
+if not errorlevel 1 set "PY=%*"
 exit /b 0
 
 :error
