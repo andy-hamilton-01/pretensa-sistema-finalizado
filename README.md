@@ -107,7 +107,7 @@ python manage.py sembrar --demo
 python manage.py test tests
 ```
 
-34 pruebas automáticas que cubren los criterios del brief: login por rol y 403; corte del pedido P96 (remanente ≤ FFD y nunca negativo); consumo por dosificación, despacho y saldos no negativos; ROP y SS contra el cálculo manual; fecha comprometida que respeta la capacidad y marca de atraso; cambios reales y mínimos, y la **aceptación con el Excel 2025** (83/33 y 76/32), más un flujo completo pedido → programa → cierre → despacho → trazabilidad. El plan de pruebas con criterios ISO/IEC 25010 está en [`docs/05_plan_de_pruebas_ISO25010.md`](docs/05_plan_de_pruebas_ISO25010.md).
+162 pruebas automáticas organizadas por historia de usuario: validación de entrada (rangos y tipos), precisión de los algoritmos (contra soluciones exactas por fuerza bruta y 1.450 instancias aleatorias), comportamiento de la interfaz, integridad de datos y los datos reales de 2025 (83/33 y 76/32). El **Informe del Plan y Matriz de Ejecución de Pruebas** está en [`docs/pruebas/Informe_Plan_y_Matriz_de_Pruebas_PRETENSA.pdf`](docs/pruebas/), con los resultados de ambos ciclos, la cobertura (94 %) y las capturas antes y después de corregir los 15 defectos encontrados.
 
 ## 9. Estructura
 

@@ -1,0 +1,162 @@
+[
+ {
+  "id": "BUG-15",
+  "titulo": "Inicio de Gerencia General (rol de solo lectura)",
+  "fase": "antes",
+  "url": "/",
+  "estado_http": null,
+  "captura": "antes_BUG-15.png",
+  "titulo_pagina": "Inicio · Sistema de gestión",
+  "error_servidor": false,
+  "mensajes": [
+   "Su usuario no tiene un rol asignado. Pida al Administrador que le asigne uno."
+  ],
+  "errores_formulario": []
+ },
+ {
+  "id": "BUG-01",
+  "titulo": "Pedido de placa LAM con longitud −2,50 m",
+  "fase": "antes",
+  "url": "/pedidos/nuevo/",
+  "estado_http": null,
+  "captura": "antes_BUG-01.png",
+  "titulo_pagina": "Pedido confirmado · Sistema de gestión",
+  "error_servidor": false,
+  "mensajes": [],
+  "errores_formulario": []
+ },
+ {
+  "id": "BUG-03",
+  "titulo": "Orden de compra con cantidad −100 y fecha futura",
+  "fase": "antes",
+  "url": "/inventario/ordenes-compra/",
+  "estado_http": null,
+  "captura": "antes_BUG-03.png",
+  "titulo_pagina": "Órdenes de compra · Sistema de gestión",
+  "error_servidor": false,
+  "mensajes": [
+   "Orden OC-EV-01 registrada con fecha de pedido 22/11/2026."
+  ],
+  "errores_formulario": []
+ },
+ {
+  "id": "BUG-04",
+  "titulo": "Tablero con el año escrito como texto (?anio=dosmil)",
+  "fase": "antes",
+  "url": "/reportes/tablero/?anio=dosmil",
+  "estado_http": 500,
+  "captura": "antes_BUG-04.png",
+  "titulo_pagina": "ValueError at /reportes/tablero/",
+  "error_servidor": true,
+  "mensajes": [],
+  "errores_formulario": []
+ },
+ {
+  "id": "BUG-06",
+  "titulo": "Cierre con piezas (105,6 m) + remanente (70 m) mayores que la pista de 165 m",
+  "fase": "antes",
+  "url": "/produccion/corridas/537/",
+  "estado_http": null,
+  "captura": "antes_BUG-06.png",
+  "titulo_pagina": "Corrida EV-CIERRE · Sistema de gestión",
+  "error_servidor": false,
+  "mensajes": [
+   "Corrida cerrada: se descontó la materia prima y se ingresó el producto al patio."
+  ],
+  "errores_formulario": []
+ },
+ {
+  "id": "BUG-07",
+  "titulo": "Ensayo de resistencia con −5 MPa",
+  "fase": "antes",
+  "url": "/produccion/corridas/535/",
+  "estado_http": null,
+  "captura": "antes_BUG-07.png",
+  "titulo_pagina": "Corrida C261116-5 · Sistema de gestión",
+  "error_servidor": false,
+  "mensajes": [
+   "Ensayo 24 horas de -5 MPa: BAJO EL MÍNIMO DE LA NORMA."
+  ],
+  "errores_formulario": []
+ },
+ {
+  "id": "BUG-08",
+  "titulo": "Ingreso de cemento con fecha futura (dentro de 3 días)",
+  "fase": "antes",
+  "url": "/inventario/materia-prima/1/",
+  "estado_http": null,
+  "captura": "antes_BUG-08.png",
+  "titulo_pagina": "Cemento · Sistema de gestión",
+  "error_servidor": false,
+  "mensajes": [
+   "Ingreso registrado: lote CEM-261120-01, 27500 kg."
+  ],
+  "errores_formulario": []
+ },
+ {
+  "id": "BUG-12",
+  "titulo": "Programa del día con la fecha escrita como texto (?fecha=mañana)",
+  "fase": "antes",
+  "url": "/produccion/programa-del-dia/?fecha=ma%C3%B1ana",
+  "estado_http": 500,
+  "captura": "antes_BUG-12.png",
+  "titulo_pagina": "ValueError at /produccion/programa-del-dia/",
+  "error_servidor": true,
+  "mensajes": [],
+  "errores_formulario": []
+ },
+ {
+  "id": "BUG-13",
+  "titulo": "Cambio de máquina cronometrado en 72 horas",
+  "fase": "antes",
+  "url": "/produccion/cambios/?anio=2026",
+  "estado_http": null,
+  "captura": "antes_BUG-13.png",
+  "titulo_pagina": "Cambios de máquina y de molde · Sistema de gestión",
+  "error_servidor": false,
+  "mensajes": [
+   "Cambio registrado: 72.0 h."
+  ],
+  "errores_formulario": []
+ },
+ {
+  "id": "BUG-14",
+  "titulo": "Despacho con la cantidad escrita como texto (validación del navegador desactivada)",
+  "fase": "antes",
+  "url": "/pedidos/143/despachar/",
+  "estado_http": null,
+  "captura": "antes_BUG-14.png",
+  "titulo_pagina": "Despachar SO990100 · Sistema de gestión",
+  "error_servidor": false,
+  "mensajes": [
+   "invalid literal for int() with base 10: 'diez'"
+  ],
+  "errores_formulario": []
+ },
+ {
+  "id": "BUG-11a",
+  "titulo": "Parámetros: guardar el nivel de servicio = 1,5",
+  "fase": "antes",
+  "url": "/catalogo/parametros/",
+  "estado_http": null,
+  "captura": "antes_BUG-11a.png",
+  "titulo_pagina": "Parámetros y catálogos · Sistema de gestión",
+  "error_servidor": false,
+  "mensajes": [
+   "Se actualizaron 1 parámetros."
+  ],
+  "errores_formulario": []
+ },
+ {
+  "id": "BUG-11",
+  "titulo": "Materia prima después de fijar el nivel de servicio en 1,5",
+  "fase": "antes",
+  "url": "/inventario/materia-prima/",
+  "estado_http": 500,
+  "captura": "antes_BUG-11.png",
+  "titulo_pagina": "ValueError at /inventario/materia-prima/",
+  "error_servidor": true,
+  "mensajes": [],
+  "errores_formulario": []
+ }
+]

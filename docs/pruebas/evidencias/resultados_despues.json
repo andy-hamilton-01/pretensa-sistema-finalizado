@@ -1,0 +1,498 @@
+[
+ {
+  "id": "BUG-15",
+  "titulo": "Inicio de Gerencia General (rol de solo lectura)",
+  "fase": "despues",
+  "url": "/",
+  "estado_http": null,
+  "captura": "despues_BUG-15.png",
+  "titulo_pagina": "Inicio · Sistema de gestión",
+  "error_servidor": false,
+  "mensajes": [],
+  "errores_formulario": []
+ },
+ {
+  "id": "BUG-01",
+  "titulo": "Pedido de placa LAM con longitud −2,50 m",
+  "fase": "despues",
+  "url": "/pedidos/nuevo/",
+  "estado_http": null,
+  "captura": "despues_BUG-01.png",
+  "titulo_pagina": "Pedido confirmado · Sistema de gestión",
+  "error_servidor": false,
+  "mensajes": [],
+  "errores_formulario": [
+   "La longitud debe ser mayor que cero."
+  ]
+ },
+ {
+  "id": "BUG-03",
+  "titulo": "Orden de compra con cantidad −100 y fecha futura",
+  "fase": "despues",
+  "url": "/inventario/ordenes-compra/",
+  "estado_http": null,
+  "captura": "despues_BUG-03.png",
+  "titulo_pagina": "Órdenes de compra · Sistema de gestión",
+  "error_servidor": false,
+  "mensajes": [],
+  "errores_formulario": [
+   "La cantidad debe ser mayor que cero.",
+   "La fecha de pedido no puede ser futura: el plazo se mide desde un pedido real."
+  ]
+ },
+ {
+  "id": "BUG-04",
+  "titulo": "Tablero con el año escrito como texto (?anio=dosmil)",
+  "fase": "despues",
+  "url": "/reportes/tablero/?anio=dosmil",
+  "estado_http": 200,
+  "captura": "despues_BUG-04.png",
+  "titulo_pagina": "Tablero de indicadores · Sistema de gestión",
+  "error_servidor": false,
+  "mensajes": [],
+  "errores_formulario": []
+ },
+ {
+  "id": "BUG-06",
+  "titulo": "Cierre con piezas (105,6 m) + remanente (70 m) mayores que la pista de 165 m",
+  "fase": "despues",
+  "url": "/produccion/corridas/537/cerrar/",
+  "estado_http": null,
+  "captura": "despues_BUG-06.png",
+  "titulo_pagina": "Cerrar corrida · Sistema de gestión",
+  "error_servidor": false,
+  "mensajes": [
+   "Las piezas (105.60 m por hilera) más el remanente (70 m) suman 175.60 m por hilera y superan la pista de 165.00 m. Revise las cantidades cortadas o el remanente medido."
+  ],
+  "errores_formulario": []
+ },
+ {
+  "id": "BUG-07",
+  "titulo": "Ensayo de resistencia con −5 MPa",
+  "fase": "despues",
+  "url": "/produccion/corridas/535/",
+  "estado_http": null,
+  "captura": "despues_BUG-07.png",
+  "titulo_pagina": "Corrida C261116-5 · Sistema de gestión",
+  "error_servidor": false,
+  "mensajes": [
+   "Revise los datos del ensayo: La resistencia debe ser mayor que 0 y como máximo 100 MPa."
+  ],
+  "errores_formulario": []
+ },
+ {
+  "id": "BUG-08",
+  "titulo": "Ingreso de cemento con fecha futura (dentro de 3 días)",
+  "fase": "despues",
+  "url": "/inventario/ingreso/",
+  "estado_http": null,
+  "captura": "despues_BUG-08.png",
+  "titulo_pagina": "Ingreso de materia prima · Sistema de gestión",
+  "error_servidor": false,
+  "mensajes": [],
+  "errores_formulario": [
+   "No se puede registrar el ingreso de material que todavía no llegó (fecha futura)."
+  ]
+ },
+ {
+  "id": "BUG-12",
+  "titulo": "Programa del día con la fecha escrita como texto (?fecha=mañana)",
+  "fase": "despues",
+  "url": "/produccion/programa-del-dia/?fecha=ma%C3%B1ana",
+  "estado_http": 200,
+  "captura": "despues_BUG-12.png",
+  "titulo_pagina": "Programa del día · Sistema de gestión",
+  "error_servidor": false,
+  "mensajes": [],
+  "errores_formulario": []
+ },
+ {
+  "id": "BUG-13",
+  "titulo": "Cambio de máquina cronometrado en 72 horas",
+  "fase": "despues",
+  "url": "/produccion/cambios/",
+  "estado_http": null,
+  "captura": "despues_BUG-13.png",
+  "titulo_pagina": "Cambios de máquina y de molde · Sistema de gestión",
+  "error_servidor": false,
+  "mensajes": [],
+  "errores_formulario": [
+   "Un cambio no puede durar más de 24 h; revise las fechas."
+  ]
+ },
+ {
+  "id": "BUG-14",
+  "titulo": "Despacho con la cantidad escrita como texto (validación del navegador desactivada)",
+  "fase": "despues",
+  "url": "/pedidos/143/despachar/",
+  "estado_http": null,
+  "captura": "despues_BUG-14.png",
+  "titulo_pagina": "Despachar SO990100 · Sistema de gestión",
+  "error_servidor": false,
+  "mensajes": [
+   "La cantidad a despachar debe ser un número entero (se escribió «diez»)."
+  ],
+  "errores_formulario": []
+ },
+ {
+  "id": "HU21-a",
+  "titulo": "Pantalla de ingreso con los usuarios de prueba",
+  "fase": "despues",
+  "url": "/cuentas/ingresar/",
+  "estado_http": null,
+  "captura": "despues_HU21-a.png",
+  "titulo_pagina": "Ingresar · Sistema de gestión",
+  "error_servidor": false,
+  "mensajes": [],
+  "errores_formulario": []
+ },
+ {
+  "id": "HU21-b",
+  "titulo": "Comercial intenta abrir Materia prima: acceso denegado (403)",
+  "fase": "despues",
+  "url": "/inventario/materia-prima/",
+  "estado_http": 403,
+  "captura": "despues_HU21-b.png",
+  "titulo_pagina": "Acceso denegado · Sistema de gestión",
+  "error_servidor": false,
+  "mensajes": [],
+  "errores_formulario": []
+ },
+ {
+  "id": "HU02",
+  "titulo": "Promesa de entrega calculada con capacidad y stock",
+  "fase": "despues",
+  "url": "/pedidos/nuevo/",
+  "estado_http": null,
+  "captura": "despues_HU02.png",
+  "titulo_pagina": "Pedido confirmado · Sistema de gestión",
+  "error_servidor": false,
+  "mensajes": [],
+  "errores_formulario": []
+ },
+ {
+  "id": "HU01",
+  "titulo": "Pedido SO990200 registrado con su fecha comprometida",
+  "fase": "despues",
+  "url": "/pedidos/144/",
+  "estado_http": null,
+  "captura": "despues_HU01.png",
+  "titulo_pagina": "SO990200 · Sistema de gestión",
+  "error_servidor": false,
+  "mensajes": [
+   "Pedido SO990200 registrado. Fecha comprometida: 22/11/2026."
+  ],
+  "errores_formulario": []
+ },
+ {
+  "id": "HU01-val",
+  "titulo": "Validaciones del pedido: formato SO, fecha solicitada y rango de longitud",
+  "fase": "despues",
+  "url": "/pedidos/nuevo/",
+  "estado_http": null,
+  "captura": "despues_HU01-val.png",
+  "titulo_pagina": "Pedido confirmado · Sistema de gestión",
+  "error_servidor": false,
+  "mensajes": [],
+  "errores_formulario": [
+   "El código debe tener el formato de Odoo, p. ej. SO131841.",
+   "La fecha solicitada no puede ser anterior a la confirmación.",
+   "VP2 se fabrica entre 4.10 y 4.70 m."
+  ]
+ },
+ {
+  "id": "HU03",
+  "titulo": "Consulta de capacidad: ocupación de pistas y fecha factible",
+  "fase": "despues",
+  "url": "/pedidos/capacidad/",
+  "estado_http": null,
+  "captura": "despues_HU03.png",
+  "titulo_pagina": "Capacidad y stock · Sistema de gestión",
+  "error_servidor": false,
+  "mensajes": [
+   "Fecha factible\ndomingo 22/11/2026\nLH 16/60 4.33 m × 60: 1 corrida(s); primera ventana 21/11 pista 2"
+  ],
+  "errores_formulario": []
+ },
+ {
+  "id": "HU04",
+  "titulo": "Lista de pedidos filtrada por atrasados, con indicadores de cumplimiento",
+  "fase": "despues",
+  "url": "/pedidos/?atrasados=1",
+  "estado_http": null,
+  "captura": "despues_HU04.png",
+  "titulo_pagina": "Pedidos · Sistema de gestión",
+  "error_servidor": false,
+  "mensajes": [],
+  "errores_formulario": []
+ },
+ {
+  "id": "HU05-06",
+  "titulo": "Propuesta de programa: corte, secuencia EDD frente a agrupada y balance",
+  "fase": "despues",
+  "url": "/produccion/programas/propuesta/",
+  "estado_http": null,
+  "captura": "despues_HU05-06.png",
+  "titulo_pagina": "Propuesta de programa · Sistema de gestión",
+  "error_servidor": false,
+  "mensajes": [
+   "6 corrida(s) ocupan menos del 70 % de la hilera: conviene esperar más pedidos del mismo producto o combinar la pista con otro espesor antes de aprobarlas."
+  ],
+  "errores_formulario": []
+ },
+ {
+  "id": "HU07",
+  "titulo": "Programa aprobado por Gerencia",
+  "fase": "despues",
+  "url": "/produccion/programas/1/",
+  "estado_http": null,
+  "captura": "despues_HU07.png",
+  "titulo_pagina": "Programa de prueba · Sistema de gestión",
+  "error_servidor": false,
+  "mensajes": [
+   "Programa aprobado: los encargados de pista ya lo ven en el programa del día."
+  ],
+  "errores_formulario": []
+ },
+ {
+  "id": "HU16",
+  "titulo": "Programa del día con el patrón de corte de cada pista",
+  "fase": "despues",
+  "url": "/produccion/programa-del-dia/",
+  "estado_http": null,
+  "captura": "despues_HU16.png",
+  "titulo_pagina": "Programa del día · Sistema de gestión",
+  "error_servidor": false,
+  "mensajes": [],
+  "errores_formulario": []
+ },
+ {
+  "id": "HU10",
+  "titulo": "Corrida cerrada: consumo de materia prima por lote y piezas al patio",
+  "fase": "despues",
+  "url": "/produccion/corridas/537/",
+  "estado_http": null,
+  "captura": "despues_HU10.png",
+  "titulo_pagina": "Corrida EV-CIERRE · Sistema de gestión",
+  "error_servidor": false,
+  "mensajes": [
+   "Corrida cerrada: se descontó la materia prima y se ingresó el producto al patio."
+  ],
+  "errores_formulario": []
+ },
+ {
+  "id": "HU11",
+  "titulo": "Ensayo de 24 h registrado y evaluado contra la norma",
+  "fase": "despues",
+  "url": "/produccion/corridas/535/",
+  "estado_http": null,
+  "captura": "despues_HU11.png",
+  "titulo_pagina": "Corrida C261116-5 · Sistema de gestión",
+  "error_servidor": false,
+  "mensajes": [
+   "Ensayo 24 horas de 24.5 MPa: conforme."
+  ],
+  "errores_formulario": []
+ },
+ {
+  "id": "HU12",
+  "titulo": "Lista de ensayos con la marca «Bajo el mínimo»",
+  "fase": "despues",
+  "url": "/produccion/ensayos/",
+  "estado_http": null,
+  "captura": "despues_HU12.png",
+  "titulo_pagina": "Ensayos · Sistema de gestión",
+  "error_servidor": false,
+  "mensajes": [],
+  "errores_formulario": []
+ },
+ {
+  "id": "HU13",
+  "titulo": "Ingreso de cemento: lote nuevo y kárdex",
+  "fase": "despues",
+  "url": "/inventario/materia-prima/1/",
+  "estado_http": null,
+  "captura": "despues_HU13.png",
+  "titulo_pagina": "Cemento · Sistema de gestión",
+  "error_servidor": false,
+  "mensajes": [
+   "Ingreso registrado: lote CEM-261117-02, 27500 kg."
+  ],
+  "errores_formulario": []
+ },
+ {
+  "id": "HU14",
+  "titulo": "Conteo físico: el navegador y el servidor rechazan un saldo negativo",
+  "fase": "despues",
+  "url": "/inventario/ajuste/",
+  "estado_http": null,
+  "captura": "despues_HU14.png",
+  "titulo_pagina": "Conteo y ajuste · Sistema de gestión",
+  "error_servidor": false,
+  "mensajes": [],
+  "errores_formulario": []
+ },
+ {
+  "id": "HU15",
+  "titulo": "Saldos, stock de seguridad y punto de reorden por insumo",
+  "fase": "despues",
+  "url": "/inventario/materia-prima/",
+  "estado_http": null,
+  "captura": "despues_HU15.png",
+  "titulo_pagina": "Materia prima · Sistema de gestión",
+  "error_servidor": false,
+  "mensajes": [],
+  "errores_formulario": []
+ },
+ {
+  "id": "HU15-b",
+  "titulo": "Clasificación ABC y cálculo del ROP",
+  "fase": "despues",
+  "url": "/inventario/abc-reorden/",
+  "estado_http": null,
+  "captura": "despues_HU15-b.png",
+  "titulo_pagina": "ABC y punto de reorden · Sistema de gestión",
+  "error_servidor": false,
+  "mensajes": [],
+  "errores_formulario": []
+ },
+ {
+  "id": "HU08",
+  "titulo": "Órdenes de compra con el plazo real de reposición",
+  "fase": "despues",
+  "url": "/inventario/ordenes-compra/",
+  "estado_http": null,
+  "captura": "despues_HU08.png",
+  "titulo_pagina": "Órdenes de compra · Sistema de gestión",
+  "error_servidor": false,
+  "mensajes": [],
+  "errores_formulario": []
+ },
+ {
+  "id": "HU18",
+  "titulo": "Despacho registrado: fecha real y descuento del patio",
+  "fase": "despues",
+  "url": "/pedidos/143/",
+  "estado_http": null,
+  "captura": "despues_HU18.png",
+  "titulo_pagina": "SO990100 · Sistema de gestión",
+  "error_servidor": false,
+  "mensajes": [
+   "Despacho registrado (1 líneas)."
+  ],
+  "errores_formulario": []
+ },
+ {
+  "id": "HU09",
+  "titulo": "Tablero de indicadores con el registro real de 2025",
+  "fase": "despues",
+  "url": "/reportes/tablero/?anio=2025",
+  "estado_http": null,
+  "captura": "despues_HU09.png",
+  "titulo_pagina": "Tablero de indicadores · Sistema de gestión",
+  "error_servidor": false,
+  "mensajes": [],
+  "errores_formulario": []
+ },
+ {
+  "id": "HU22",
+  "titulo": "Trazabilidad corrida → lotes de materia prima → ensayos",
+  "fase": "despues",
+  "url": "/reportes/trazabilidad/?q=EV-CIERRE",
+  "estado_http": null,
+  "captura": "despues_HU22.png",
+  "titulo_pagina": "Trazabilidad · Sistema de gestión",
+  "error_servidor": false,
+  "mensajes": [],
+  "errores_formulario": []
+ },
+ {
+  "id": "HU23",
+  "titulo": "Índice de reportes PDF y Excel",
+  "fase": "despues",
+  "url": "/reportes/",
+  "estado_http": null,
+  "captura": "despues_HU23.png",
+  "titulo_pagina": "Reportes · Sistema de gestión",
+  "error_servidor": false,
+  "mensajes": [],
+  "errores_formulario": []
+ },
+ {
+  "id": "ALG-corte",
+  "titulo": "Optimizador de corte con el pedido real P96 y relleno con stock",
+  "fase": "despues",
+  "url": "/produccion/corte/?ejemplo=p96",
+  "estado_http": null,
+  "captura": "despues_ALG-corte.png",
+  "titulo_pagina": "Optimizador de corte · Sistema de gestión",
+  "error_servidor": false,
+  "mensajes": [],
+  "errores_formulario": []
+ },
+ {
+  "id": "HU17",
+  "titulo": "Cambio cronometrado (1,58 h) y cambios reales frente a mínimos de 2025",
+  "fase": "despues",
+  "url": "/produccion/cambios/?anio=2025",
+  "estado_http": null,
+  "captura": "despues_HU17.png",
+  "titulo_pagina": "Cambios de máquina y de molde · Sistema de gestión",
+  "error_servidor": false,
+  "mensajes": [
+   "Cambio registrado: 1.58 h."
+  ],
+  "errores_formulario": []
+ },
+ {
+  "id": "HU19",
+  "titulo": "Gerencia General: tablero en modo solo lectura",
+  "fase": "despues",
+  "url": "/reportes/tablero/?anio=2025",
+  "estado_http": null,
+  "captura": "despues_HU19.png",
+  "titulo_pagina": "Tablero de indicadores · Sistema de gestión",
+  "error_servidor": false,
+  "mensajes": [],
+  "errores_formulario": []
+ },
+ {
+  "id": "HU20",
+  "titulo": "Registro de auditoría: quién hizo qué y cuándo",
+  "fase": "despues",
+  "url": "/cuentas/auditoria/",
+  "estado_http": null,
+  "captura": "despues_HU20.png",
+  "titulo_pagina": "Auditoría · Sistema de gestión",
+  "error_servidor": false,
+  "mensajes": [],
+  "errores_formulario": []
+ },
+ {
+  "id": "BUG-11a",
+  "titulo": "Parámetros: guardar el nivel de servicio = 1,5",
+  "fase": "despues",
+  "url": "/catalogo/parametros/",
+  "estado_http": null,
+  "captura": "despues_BUG-11a.png",
+  "titulo_pagina": "Parámetros y catálogos · Sistema de gestión",
+  "error_servidor": false,
+  "mensajes": [
+   "Valor fuera de rango para «nivel-servicio»: debe ser al menos 0.5 y menor que 1.",
+   "Se actualizaron 0 parámetros."
+  ],
+  "errores_formulario": []
+ },
+ {
+  "id": "BUG-11",
+  "titulo": "Materia prima después de fijar el nivel de servicio en 1,5",
+  "fase": "despues",
+  "url": "/inventario/materia-prima/",
+  "estado_http": 200,
+  "captura": "despues_BUG-11.png",
+  "titulo_pagina": "Materia prima · Sistema de gestión",
+  "error_servidor": false,
+  "mensajes": [],
+  "errores_formulario": []
+ }
+]
