@@ -1,6 +1,7 @@
 from django import forms
+from django.utils import timezone
 
-from apps.catalogo.models import Insumo, Producto, Proveedor
+from apps.catalogo.models import Insumo, Producto, Proveedor, validar_longitud
 
 from .models import OrdenCompra
 
@@ -25,6 +26,8 @@ class IngresoForm(forms.Form):
             self.add_error("orden_compra", "La orden de compra es de otro insumo.")
         if oc and datos.get("fecha") and datos["fecha"] < oc.fecha_pedido:
             self.add_error("fecha", "La recepción no puede ser anterior al pedido.")
+        if datos.get("fecha") and datos["fecha"] > timezone.localdate():  # BUG-08
+            self.add_error("fecha", "No se puede registrar el ingreso de material que todavía no llegó (fecha futura).")
         return datos
 
 
@@ -41,6 +44,14 @@ class AjustePTForm(forms.Form):
     ubicacion = forms.ChoiceField(choices=[(f"F{i}", f"F{i}") for i in range(1, 7)], widget=forms.Select(attrs=S))
     conteo = forms.IntegerField(min_value=0, widget=forms.NumberInput(attrs=W))
 
+    def clean(self):
+        datos = super().clean()  # BUG-09: longitud negativa o fuera del rango del producto
+        if datos.get("producto") and datos.get("longitud") is not None:
+            error = validar_longitud(datos["producto"], datos["longitud"])
+            if error:
+                self.add_error("longitud", error)
+        return datos
+
 
 class OrdenCompraForm(forms.ModelForm):
     class Meta:
@@ -49,3 +60,15 @@ class OrdenCompraForm(forms.ModelForm):
         widgets = {"codigo": forms.TextInput(attrs=W), "insumo": forms.Select(attrs=S), "proveedor": forms.Select(attrs=S),
                    "cantidad": forms.NumberInput(attrs=W),
                    "fecha_pedido": forms.DateInput(attrs={**W, "type": "date"}, format="%Y-%m-%d")}
+
+    def clean_cantidad(self):  # BUG-03
+        cantidad = self.cleaned_data["cantidad"]
+        if cantidad is not None and cantidad <= 0:
+            raise forms.ValidationError("La cantidad debe ser mayor que cero.")
+        return cantidad
+
+    def clean_fecha_pedido(self):  # BUG-03
+        fecha = self.cleaned_data["fecha_pedido"]
+        if fecha and fecha > timezone.localdate():
+            raise forms.ValidationError("La fecha de pedido no puede ser futura: el plazo se mide desde un pedido real.")
+        return fecha

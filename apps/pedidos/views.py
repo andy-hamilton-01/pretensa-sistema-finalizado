@@ -148,8 +148,11 @@ def despachar(request, pk):
     if request.method == "POST":
         cantidades = {l.pk: request.POST.get(f"l_{l.pk}") or 0 for l in lineas}
         try:
-            fecha = request.POST.get("fecha")
-            fecha = timezone.datetime.fromisoformat(fecha).date() if fecha else None
+            texto = request.POST.get("fecha")
+            try:
+                fecha = timezone.datetime.fromisoformat(texto).date() if texto else None
+            except ValueError:
+                raise ValueError(f"La fecha de despacho «{texto}» no es válida.") from None
             d = servicios.registrar_despacho(pedido, cantidades, request.user, fecha, request.POST.get("guia", ""))
             pedido.refresh_from_db()
             aviso = " El pedido salió ATRASADO respecto de la fecha comprometida." if pedido.atrasado else ""

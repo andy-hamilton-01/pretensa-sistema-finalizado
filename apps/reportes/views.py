@@ -1,10 +1,11 @@
 from datetime import timedelta
 
+from django.contrib.auth.decorators import login_required
 from django.db.models import Q
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
 
-from apps.catalogo.models import Insumo
+from apps.catalogo.models import Insumo, def_entero
 from apps.cuentas import roles as R
 from apps.inventario import servicios as inv
 from apps.inventario.models import MovimientoInventario, MovimientoProductoTerminado
@@ -26,7 +27,7 @@ def prohibido(request, exception=None):
     return render(request, "403.html", {"mensaje": str(exception or "")}, status=403)
 
 
-@R.rol_requerido(R.TODOS)
+@login_required  # BUG-15: un usuario sin rol recibía 403 en su propio inicio (sin explicación)
 def inicio(request):
     hoy = timezone.localdate()
     u = request.user
@@ -48,7 +49,15 @@ def inicio(request):
         tarjetas.append(("Longitudes en stock de emergencia", sum(1 for p in inv.resumen_pt() if p["alerta"]), "inventario:pt", "grid-3x3", ""))
     if R.tiene_rol(u, R.REGISTRAR_DESPACHO):
         tarjetas.append(("Pedidos por despachar", Pedido.objects.filter(estado=Pedido.PRODUCIDO).count(), "pedidos:despachos", "truck", ""))
-    return render(request, "inicio.html", {"tarjetas": tarjetas, "hoy": hoy})
+    if R.tiene_rol(u, R.VER_TABLERO):  # BUG-15: Gerencia General no tenía ninguna tarjeta
+        from apps.pedidos import servicios as ped
+
+        cumplimiento = ped.indicadores_cumplimiento()["pct_comprometida"]
+        tarjetas.append(("Pedidos a tiempo (%)", "—" if cumplimiento is None else cumplimiento, "reportes:tablero", "speedometer2", ""))
+        tarjetas.append(("Corridas cerradas este mes", Corrida.objects.filter(estado=Corrida.CERRADA, fecha__year=hoy.year,
+                                                                               fecha__month=hoy.month).count(), "reportes:tablero", "bar-chart", ""))
+    sin_rol = not R.roles_de(u) and not u.is_superuser
+    return render(request, "inicio.html", {"tarjetas": tarjetas, "hoy": hoy, "sin_rol": sin_rol})
 
 
 # ---------------------------------------------------------------------------
@@ -62,7 +71,7 @@ def _anios():
 @R.rol_requerido(R.VER_TABLERO)
 def tablero(request):
     anios = _anios()
-    anio = int(request.GET.get("anio") or (2025 if 2025 in anios else anios[0]))
+    anio = def_entero(request.GET.get("anio"), 2025 if 2025 in anios else anios[0])  # BUG-04: año mal escrito
     datos = indicadores.tablero(anio)
     if request.GET.get("exportar") == "xlsx":
         return _tablero_excel(datos)

@@ -190,6 +190,22 @@ class Parametro(models.Model):
     def __str__(self):
         return f"{self.clave} = {self.valor} {self.unidad}"
 
+    def clean(self):
+        """Rango permitido de cada parámetro (corrección del defecto BUG-11).
+
+        Sin esta validación, un nivel de servicio de 1,5 hacía fallar todas las
+        pantallas que calculan el punto de reorden.
+        """
+        from django.core.exceptions import ValidationError
+
+        minimo, maximo, incluye_max = RANGOS_PARAMETROS.get(self.clave, (Decimal("0"), None, True))
+        if self.valor is None:
+            return
+        fuera = self.valor < minimo or (maximo is not None and (self.valor > maximo if incluye_max else self.valor >= maximo))
+        if fuera:
+            tope = "" if maximo is None else (f" y {'como máximo' if incluye_max else 'menor que'} {maximo}")
+            raise ValidationError({"valor": f"Valor fuera de rango para «{self.clave}»: debe ser al menos {minimo}{tope}."})
+
 
 # Valores por defecto de los parámetros (se usan si la tabla está vacía)
 PARAMETROS_DEFECTO = {
@@ -217,6 +233,76 @@ PARAMETROS_DEFECTO = {
     "ocupacion-minima-pct": ("70", "%", "Bajo esta ocupación de la hilera la propuesta sugiere esperar más pedidos o combinar la pista", "Supuesto editable"),
     "dias-demanda-rop": ("90", "días", "Ventana de días de consumo usada para d̄ y σd", "Supuesto editable"),
 }
+
+
+D = Decimal
+# (mínimo, máximo, ¿el máximo es admisible?). Los parámetros no listados solo exigen valor ≥ 0.
+RANGOS_PARAMETROS = {
+    "nivel-servicio": (D("0.5"), D("1"), False),
+    "abc-limite-a": (D("1"), D("100"), True),
+    "abc-limite-b": (D("1"), D("100"), True),
+    "ocupacion-minima-pct": (D("0"), D("100"), True),
+    "camada-piezas": (D("1"), None, True),
+    "dias-demanda-rop": (D("7"), D("365"), True),
+    "reposicion-objetivo-veces": (D("1"), D("10"), True),
+    "ciclo-pista-h": (D("1"), D("72"), True),
+    "rango-comercial-max-m": (D("0.5"), D("10"), True),
+    "rango-comercial-min-m": (D("0.5"), D("10"), True),
+}
+
+
+def longitud_maxima_fabricable(producto):
+    """Longitud útil más larga entre las pistas donde se fabrica la familia (pista − mínimo técnico)."""
+    pistas = list(producto.familia.pistas.values_list("longitud_m", flat=True))
+    if not pistas:
+        return None
+    return max(pistas) - producto.familia.minimo_tecnico_m
+
+
+def validar_longitud(producto, longitud):
+    """Mensaje de error si la longitud no se puede fabricar para el producto, o None si es válida."""
+    if longitud is None:
+        return None
+    if longitud <= 0:
+        return "La longitud debe ser mayor que cero."
+    if not producto.admite_longitud(longitud):
+        return f"{producto.codigo} se fabrica entre {producto.longitud_min_m or '—'} y {producto.longitud_max_m or '—'} m."
+    maxima = longitud_maxima_fabricable(producto)
+    if maxima is not None and longitud > maxima:
+        return f"Una pieza de {longitud} m no cabe en la pista: la longitud útil máxima para {producto.familia.codigo} es {maxima} m."
+    return None
+
+
+def entero_no_negativo(valor, etiqueta="La cantidad"):
+    """Convierte lo que escribió el usuario en un entero ≥ 0 o lanza ValueError con un mensaje en español."""
+    texto = str(valor if valor is not None else "").strip()
+    if texto == "":
+        return 0
+    try:
+        numero = int(texto)
+    except ValueError:
+        raise ValueError(f"{etiqueta} debe ser un número entero (se escribió «{texto}»).") from None
+    if numero < 0:
+        raise ValueError(f"{etiqueta} no puede ser negativa.")
+    return numero
+
+
+def def_entero(texto, defecto):
+    """Entero desde la URL; si no es válido, el valor por defecto (evita errores 500 por parámetros mal escritos)."""
+    try:
+        return int(texto)
+    except (TypeError, ValueError):
+        return defecto
+
+
+def def_fecha(texto, defecto):
+    """Fecha ISO desde la URL; si no es válida, el valor por defecto."""
+    from datetime import date
+
+    try:
+        return date.fromisoformat(texto) if texto else defecto
+    except ValueError:
+        return defecto
 
 
 def param(clave, defecto=None):

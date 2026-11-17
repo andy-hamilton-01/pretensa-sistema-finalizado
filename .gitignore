@@ -11,3 +11,4 @@ datos/*.xlsm
 datos/*.xlsx
 db.sqlite3.listo
 python.txt
+.coverage

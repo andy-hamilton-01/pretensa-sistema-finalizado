@@ -66,7 +66,7 @@ class FlujoCompletoTest(BaseTest):
 
         # 5) Despacho entrega el pedido completo
         self.entrar("despacho")
-        datos = {"fecha": self.dias(2).isoformat(), "guia": "ABC-123"}
+        datos = {"fecha": self.hoy.isoformat(), "guia": "ABC-123"}
         datos.update({f"l_{l.pk}": l.cantidad for l in pedido.lineas.all()})
         self.assertEqual(self.client.post(reverse("pedidos:despachar", args=[pedido.pk]), datos).status_code, 302)
         pedido.refresh_from_db()

@@ -8,7 +8,7 @@ from django.db.models import Q
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
 
-from apps.catalogo.models import Pista, Producto, param
+from apps.catalogo.models import Pista, Producto, def_entero, def_fecha, entero_no_negativo, param
 from apps.cuentas import roles as R
 from apps.inventario.servicios import SaldoInsuficiente
 from apps.optimizacion import corte
@@ -97,8 +97,7 @@ def programa(request, pk):
 
 @R.rol_requerido(R.VER_PROGRAMA)
 def programa_dia(request):
-    texto = request.GET.get("fecha")
-    fecha = timezone.datetime.fromisoformat(texto).date() if texto else timezone.localdate()
+    fecha = def_fecha(request.GET.get("fecha"), timezone.localdate())  # BUG-12: fecha mal escrita → hoy
     corridas = Corrida.objects.filter(fecha=fecha).exclude(estado=Corrida.ANULADA) \
         .select_related("pista", "producto", "programa").prefetch_related("piezas__linea_pedido__pedido")
     return render(request, "produccion/programa_dia.html", {
@@ -152,7 +151,7 @@ def corrida(request, pk):
             c.save(update_fields=["fin_vaciado"])
             messages.success(request, "Fin del vaciado registrado.")
         elif accion == "ensayo" and R.tiene_rol(request.user, R.REGISTRAR_ENSAYO):
-            ef = EnsayoForm(request.POST)
+            ef = EnsayoForm(request.POST, corrida=c)
             if ef.is_valid():
                 e = ef.save(commit=False)
                 e.corrida, e.registrado_por = c, request.user
@@ -160,7 +159,8 @@ def corrida(request, pk):
                 estado = {True: "conforme", False: "BAJO EL MÍNIMO DE LA NORMA", None: "registrado"}[e.conforme]
                 messages.success(request, f"Ensayo {e.get_edad_display()} de {e.resistencia_mpa} MPa: {estado}.")
             else:
-                messages.error(request, "Revise los datos del ensayo.")
+                errores = "; ".join(e for lista in ef.errors.values() for e in lista)
+                messages.error(request, f"Revise los datos del ensayo: {errores}")
         return redirect("produccion:corrida", pk=pk)
     consumo_teorico, m3 = servicios.consumo_de_corrida(c)
     return render(request, "produccion/corrida.html", {
@@ -183,7 +183,8 @@ def cerrar(request, pk):
     form = CierreCorridaForm(request.POST or None, initial={"remanente_por_hilera": c.remanente_esperado_m, "ubicacion": "F1"})
     if request.method == "POST" and form.is_valid():
         try:
-            cantidades = {p.pk: int(request.POST.get(f"p_{p.pk}", p.cantidad_plan) or 0) for p in piezas}
+            cantidades = {p.pk: entero_no_negativo(request.POST.get(f"p_{p.pk}", p.cantidad_plan),
+                                                   f"Las piezas cortadas de {p.longitud_m} m") for p in piezas}
             servicios.cerrar_corrida(c, cantidades, form.cleaned_data["remanente_por_hilera"], request.user,
                                      form.cleaned_data["ubicacion"], form.cleaned_data["ml_observados"])
             messages.success(request, "Corrida cerrada: se descontó la materia prima y se ingresó el producto al patio.")
@@ -233,7 +234,7 @@ def corte_view(request):
 @R.rol_requerido(R.VER_CORRIDAS)
 def cambios(request):
     anios = sorted({d.year for d in Corrida.objects.dates("fecha", "year")}, reverse=True)
-    anio = int(request.GET.get("anio") or (anios[0] if anios else timezone.localdate().year))
+    anio = def_entero(request.GET.get("anio"), anios[0] if anios else timezone.localdate().year)  # BUG-04
     form = EventoCambioForm(request.POST or None)
     puede = R.tiene_rol(request.user, R.REGISTRAR_PISTA)
     if request.method == "POST" and puede and form.is_valid():

@@ -134,8 +134,12 @@ def ajustar_por_conteo(insumo, saldo_fisico, usuario=None, observacion=""):
 
 
 def consumos_diarios(insumo, dias=90, hasta=None):
-    """Serie de consumo diario (incluye los días sin consumo) para d̄ y σd."""
-    hasta = hasta or timezone.localdate()
+    """Serie de consumo diario (incluye los días sin consumo) para d̄ y σd.
+
+    Solo cuenta días completos: hasta ayer. Antes se incluía el día en curso, que a
+    media jornada aparece con poco o ningún consumo y bajaba d̄ e inflaba σd (BUG-10).
+    """
+    hasta = hasta or (timezone.localdate() - timedelta(days=1))
     desde = hasta - timedelta(days=dias - 1)
     por_dia = defaultdict(Decimal)
     qs = insumo.movimientos.filter(tipo=MovimientoInventario.CONSUMO, fecha__date__gte=desde, fecha__date__lte=hasta)

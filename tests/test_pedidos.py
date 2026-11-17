@@ -67,10 +67,11 @@ class PedidosTest(BaseTest):
 
     def test_a_tiempo(self):
         cliente = Cliente.objects.create(codigo="CLI-3")
-        p = Pedido.objects.create(codigo="SO900301", cliente=cliente, fecha_solicitada=self.dias(2), fecha_comprometida=self.dias(2))
+        p = Pedido.objects.create(codigo="SO900301", cliente=cliente, fecha_confirmacion=self.dias(-3),
+                                  fecha_solicitada=self.dias(-1), fecha_comprometida=self.dias(-1))
         l = LineaPedido.objects.create(pedido=p, producto=self.prod["VP1"], longitud_m=Decimal("3.00"), cantidad=14)
         inv.entrada_pt(self.prod["VP1"], "3.00", 14, "F1")
-        ped.registrar_despacho(p, {l.pk: 14}, fecha=self.dias(1))
+        ped.registrar_despacho(p, {l.pk: 14}, fecha=self.dias(-2))  # no se admiten despachos con fecha futura
         p.refresh_from_db()
         self.assertFalse(p.atrasado)
         self.assertTrue(p.cumplio_comprometida)

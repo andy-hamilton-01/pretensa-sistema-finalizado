@@ -334,7 +334,7 @@ class Command(BaseCommand):
             if p.estado == Pedido.PRODUCIDO and p.fecha_comprometida < hoy:
                 try:
                     ped.registrar_despacho(p, {l.pk: l.cantidad for l in p.lineas.all()}, u["despacho"],
-                                           p.fecha_comprometida + timedelta(days=rnd.choice([0, 0, 3])), "Placa demo")
+                                           min(p.fecha_comprometida + timedelta(days=rnd.choice([0, 0, 3])), hoy), "Placa demo")
                 except Exception:
                     pass
 
@@ -384,7 +384,10 @@ class Command(BaseCommand):
             PiezaCorrida.objects.create(corrida=c, longitud_m=D(str(fila["longitud"])), piezas_por_hilera=fila["por_hilera"],
                                         cantidad_plan=fila["total"])
         # El remanente real se aparta un poco del esperado (como en planta)
-        real = max(float(producto.familia.minimo_tecnico_m), patron.remanente_por_hilera_m + rnd.choice([0, 0, 0.1, 0.2, -0.1]))
+        # El remanente medido puede ser algo menor que el teórico (ancho de los cortes), nunca mayor:
+        # piezas + remanente no pueden superar la pista.
+        real = max(float(producto.familia.minimo_tecnico_m), patron.remanente_por_hilera_m + rnd.choice([0, 0, 0, -0.05, -0.1]))
+        real = min(real, patron.remanente_por_hilera_m)
         if real > 6:  # la planta rellena el sobrante grande con piezas cortas a stock
             extra = int((real - float(producto.familia.minimo_tecnico_m)) // 2.5)
             if extra and producto.familia.es_vigueta:

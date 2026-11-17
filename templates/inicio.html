@@ -13,9 +13,10 @@
       </div></div>
     </a>
   </div>
-  {% empty %}
-  <div class="col"><div class="alert alert-info">Su usuario no tiene un rol asignado. Pida al Administrador que le asigne uno.</div></div>
   {% endfor %}
+  {% if sin_rol %}
+  <div class="col"><div class="alert alert-info">Su usuario no tiene un rol asignado. Pida al Administrador que le asigne uno.</div></div>
+  {% endif %}
 </div>
 <div class="card mt-4"><div class="card-body small text-muted">
   El sistema recibe el pedido ya confirmado en Odoo (código SO) y lo sigue hasta el despacho; la cotización y la facturación siguen en Odoo.

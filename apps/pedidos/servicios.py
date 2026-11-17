@@ -126,10 +126,19 @@ def comprometer(pedido):
 @transaction.atomic
 def registrar_despacho(pedido, cantidades, usuario=None, fecha=None, guia=""):
     """cantidades: {linea_id: piezas}. Descuenta el producto terminado del patio."""
-    cantidades = {k: int(v) for k, v in cantidades.items() if int(v or 0) > 0}
+    from apps.catalogo.models import entero_no_negativo
+
+    cantidades = {k: entero_no_negativo(v, "La cantidad a despachar") for k, v in cantidades.items()}
+    cantidades = {k: v for k, v in cantidades.items() if v > 0}
     if not cantidades:
         raise ValueError("Indique al menos una cantidad a despachar.")
-    despacho = Despacho.objects.create(pedido=pedido, fecha=fecha or timezone.localdate(), guia=guia, registrado_por=usuario)
+    fecha = fecha or timezone.localdate()
+    if fecha > timezone.localdate():
+        raise ValueError("La fecha de despacho no puede ser futura: registre lo que ya salió de la planta.")
+    if fecha < pedido.fecha_confirmacion:
+        raise ValueError(f"La fecha de despacho no puede ser anterior a la confirmación del pedido "
+                         f"({pedido.fecha_confirmacion:%d/%m/%Y}).")
+    despacho = Despacho.objects.create(pedido=pedido, fecha=fecha, guia=guia, registrado_por=usuario)
     for linea in pedido.lineas.select_related("producto"):
         cant = cantidades.get(linea.pk, 0)
         if not cant:

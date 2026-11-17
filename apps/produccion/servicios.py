@@ -18,6 +18,7 @@ from apps.optimizacion import corte, secuenciacion
 from .models import Corrida, PiezaCorrida, ProgramaProduccion
 
 Q3 = Decimal("0.001")
+TOLERANCIA_M_HILERA = Decimal("0.05")
 
 
 # ---------------------------------------------------------------------------
@@ -89,15 +90,26 @@ def cerrar_corrida(corrida, cantidades_reales, remanente_por_hilera, usuario=Non
         raise ValueError("El remanente no puede ser negativo.")
     piezas = list(corrida.piezas.all())
     ml = Decimal("0")
+    from apps.catalogo.models import entero_no_negativo
+
     for p in piezas:
-        p.cantidad_real = int(cantidades_reales.get(p.pk, p.cantidad_plan))
-        if p.cantidad_real < 0:
-            raise ValueError("Las cantidades no pueden ser negativas.")
+        p.cantidad_real = entero_no_negativo(cantidades_reales.get(p.pk, p.cantidad_plan),
+                                             f"Las piezas cortadas de {p.longitud_m} m")
         p.ubicacion = p.ubicacion or ubicacion
         p.save(update_fields=["cantidad_real", "ubicacion"])
         ml += p.longitud_m * p.cantidad_real
+    # BUG-06: lo cortado + el remanente + lo observado no puede superar lo vaciado (hileras × pista).
+    # Se tolera 5 cm por hilera por redondeos de la cinta métrica.
+    ml_observados = Decimal(str(ml_observados))
+    vaciado = corrida.hileras * corrida.longitud_pista_m
+    registrado = ml + rem * corrida.hileras + ml_observados
+    if registrado > vaciado + TOLERANCIA_M_HILERA * corrida.hileras:
+        raise ValueError(
+            f"Las piezas ({ml / corrida.hileras:.2f} m por hilera) más el remanente ({rem} m) suman "
+            f"{registrado / corrida.hileras:.2f} m por hilera y superan la pista de {corrida.longitud_pista_m} m. "
+            "Revise las cantidades cortadas o el remanente medido.")
     corrida.ml_efectivos = ml
-    corrida.ml_observados = Decimal(str(ml_observados))
+    corrida.ml_observados = ml_observados
     corrida.remanente_por_hilera_m = rem
     corrida.remanente_total_m = rem * corrida.hileras
     corrida.estado = Corrida.CERRADA

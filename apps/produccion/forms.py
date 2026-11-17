@@ -78,6 +78,28 @@ class CierreCorridaForm(forms.Form):
 
 
 class EnsayoForm(forms.ModelForm):
+    """Ensayo de resistencia ligado a su corrida (BUG-07: rango físico y fecha coherente)."""
+
+    MPA_MAXIMO = 100
+
+    def __init__(self, *args, corrida=None, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.corrida = corrida
+
+    def clean_resistencia_mpa(self):
+        mpa = self.cleaned_data["resistencia_mpa"]
+        if mpa is not None and not (0 < mpa <= self.MPA_MAXIMO):
+            raise forms.ValidationError(f"La resistencia debe ser mayor que 0 y como máximo {self.MPA_MAXIMO} MPa.")
+        return mpa
+
+    def clean_fecha(self):
+        fecha = self.cleaned_data["fecha"]
+        if fecha and self.corrida and fecha < self.corrida.fecha:
+            raise forms.ValidationError(f"El ensayo no puede ser anterior al vaciado de la corrida ({self.corrida.fecha:%d/%m/%Y}).")
+        if fecha and fecha > timezone.localdate():
+            raise forms.ValidationError("La fecha del ensayo no puede ser futura.")
+        return fecha
+
     class Meta:
         model = Ensayo
         fields = ["edad", "fecha", "resistencia_mpa"]
@@ -86,6 +108,8 @@ class EnsayoForm(forms.ModelForm):
 
 
 class EventoCambioForm(forms.ModelForm):
+    MAX_HORAS = 24
+
     class Meta:
         model = EventoCambio
         fields = ["pista", "tipo", "sentido", "inicio", "fin", "observacion"]
@@ -103,4 +127,6 @@ class EventoCambioForm(forms.ModelForm):
             self.add_error("fin", "El fin debe ser posterior al inicio.")
         if datos.get("fin") and datos["fin"] > timezone.now() + timezone.timedelta(minutes=5):
             self.add_error("fin", "No se pueden registrar cambios en el futuro.")
+        if datos.get("inicio") and datos.get("fin") and datos["fin"] - datos["inicio"] > timezone.timedelta(hours=self.MAX_HORAS):
+            self.add_error("fin", f"Un cambio no puede durar más de {self.MAX_HORAS} h; revise las fechas.")  # BUG-13
         return datos

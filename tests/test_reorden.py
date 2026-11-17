@@ -49,8 +49,8 @@ class ReordenSistemaTest(BaseTest):
         oc.refresh_from_db()
         self.assertEqual(oc.estado, OrdenCompra.RECIBIDA)
         self.assertEqual(oc.plazo_dias, 4)
-        for _ in range(3):
-            inv.consumir(cem, 5650)
+        for d in (3, 2, 1):  # días completos (el día en curso no cuenta: corrección BUG-10)
+            inv.consumir(cem, 5650, fecha=inv.momento(self.dias(-d), 10))
         datos = inv.punto_reorden_insumo(cem)
         self.assertAlmostEqual(datos["L"], 3.0)          # media de 2 y 4 días
         self.assertIn("órdenes de compra", datos["origen_L"])

@@ -1,7 +1,7 @@
 from django import forms
 from django.forms import inlineformset_factory
 
-from apps.catalogo.models import Producto
+from apps.catalogo.models import Producto, validar_longitud
 
 from .models import Cliente, LineaPedido, Pedido
 
@@ -59,8 +59,10 @@ class LineaPedidoForm(forms.ModelForm):
     def clean(self):
         datos = super().clean()
         producto, longitud = datos.get("producto"), datos.get("longitud_m")
-        if producto and longitud is not None and not producto.admite_longitud(longitud):
-            self.add_error("longitud_m", f"{producto.codigo} se fabrica entre {producto.longitud_min_m} y {producto.longitud_max_m} m.")
+        if producto and longitud is not None:
+            error = validar_longitud(producto, longitud)  # BUG-01: longitud ≤ 0 o mayor que la pista
+            if error:
+                self.add_error("longitud_m", error)
         if datos.get("cantidad") == 0:
             self.add_error("cantidad", "La cantidad debe ser mayor que cero.")
         return datos
@@ -75,3 +77,12 @@ class ConsultaCapacidadForm(forms.Form):
     producto = forms.ModelChoiceField(Producto.objects.filter(activo=True), widget=forms.Select(attrs={"class": "form-select"}))
     longitud = forms.DecimalField(max_digits=5, decimal_places=2, widget=forms.NumberInput(attrs={"class": "form-control", "step": "0.01"}))
     cantidad = forms.IntegerField(min_value=1, widget=forms.NumberInput(attrs={"class": "form-control"}))
+
+    def clean(self):
+        datos = super().clean()  # BUG-02: la consulta no validaba el rango del producto
+        producto, longitud = datos.get("producto"), datos.get("longitud")
+        if producto and longitud is not None:
+            error = validar_longitud(producto, longitud)
+            if error:
+                self.add_error("longitud", error)
+        return datos
