@@ -1,0 +1,1626 @@
+[
+ {
+  "prueba": "tests.test_cambios.AceptacionExcel2025Test.test_reproduce_el_registro_2025",
+  "doc": "",
+  "estado": "ok",
+  "detalle": "",
+  "segundos": 1.551
+ },
+ {
+  "prueba": "tests.test_cambios.CambiosSistemaTest.test_cambios_desde_corridas_registradas",
+  "doc": "",
+  "estado": "ok",
+  "detalle": "",
+  "segundos": 0.012
+ },
+ {
+  "prueba": "tests.test_datos_reales.DatosReales2025Test.test_01_reimportacion_idempotente",
+  "doc": "CP-REAL-01 | Integridad de datos | Integración\nReimportar el Excel no duplica registros\nEntrada: importar_produccion_2025 ejecutado dos veces\nEsperado: siguen siendo 468 registros, sin duplicar piezas ni ensayos",
+  "estado": "ok",
+  "detalle": "",
+  "segundos": 1.813
+ },
+ {
+  "prueba": "tests.test_datos_reales.DatosReales2025Test.test_02_tipos_y_rangos",
+  "doc": "CP-REAL-02 | Validación de entrada | Integración\nTipos y rangos de los 468 registros importados\nEntrada: registro de producción 2025\nEsperado: todas las fechas en 2025, pistas 1–7, hileras 2–14, ml y remanentes ≥ 0, longitudes de pieza 0,5–10 m",
+  "estado": "ok",
+  "detalle": "",
+  "segundos": 0.269
+ },
+ {
+  "prueba": "tests.test_datos_reales.DatosReales2025Test.test_03_cifras_de_aceptacion",
+  "doc": "CP-REAL-03 | Precisión del algoritmo | Integración\nCifras del diagnóstico reproducidas por el sistema\nEntrada: registro 2025 importado\nEsperado: 834.887,7 ml; 11.300,9 m (1,34 %); 2.137,7 m evitables con los mínimos técnicos de la Tabla 4.3\n(1,70; 3,75; 1,70; 5,67 y 6,50 m); cambios 83/33 y 76/32; 97 h evitables",
+  "estado": "ok",
+  "detalle": "",
+  "segundos": 0.602
+ },
+ {
+  "prueba": "tests.test_datos_reales.DatosReales2025Test.test_04_optimizador_sobre_corridas_reales",
+  "doc": "CP-REAL-04 | Precisión del algoritmo | Integración\nEl optimizador frente a los patrones reales de 2025\nEntrada: cada corrida real de un solo producto, con sus piezas como demanda (sin relleno)\nEsperado: el optimizador las corta en 1 corrida con remanente igual o menor que el real cuando el real respeta el mínimo técnico",
+  "estado": "ok",
+  "detalle": "",
+  "segundos": 0.12
+ },
+ {
+  "prueba": "tests.test_datos_reales.DatosReales2025Test.test_05_consistencia_por_hilera",
+  "doc": "CP-REAL-05 | Integridad de datos | Integración\nConsistencia física del registro 2025, por hilera y con tolerancia de 0,01 m\nEntrada: (ml efectivos + remanente total + observado no recuperado) / hileras frente a la longitud de pista\nEsperado: 439 exactos, 1 que excede (n.º 88, +0,375 m) y 28 que no llegan (26 combinadas; 342 y 371 no)",
+  "estado": "ok",
+  "detalle": "",
+  "segundos": 0.017
+ },
+ {
+  "prueba": "tests.test_flujo.FlujoCompletoTest.test_de_la_confirmacion_al_despacho",
+  "doc": "",
+  "estado": "ok",
+  "detalle": "",
+  "segundos": 1.898
+ },
+ {
+  "prueba": "tests.test_inventario.InventarioTest.test_abc_reproduce_tabla_4_5",
+  "doc": "",
+  "estado": "ok",
+  "detalle": "",
+  "segundos": 0.015
+ },
+ {
+  "prueba": "tests.test_inventario.InventarioTest.test_ajuste_por_conteo_es_la_unica_correccion",
+  "doc": "",
+  "estado": "ok",
+  "detalle": "",
+  "segundos": 0.011
+ },
+ {
+  "prueba": "tests.test_inventario.InventarioTest.test_cerrar_corrida_descuenta_segun_dosificacion",
+  "doc": "",
+  "estado": "ok",
+  "detalle": "",
+  "segundos": 0.047
+ },
+ {
+  "prueba": "tests.test_inventario.InventarioTest.test_consumo_fifo_por_lote",
+  "doc": "",
+  "estado": "ok",
+  "detalle": "",
+  "segundos": 0.011
+ },
+ {
+  "prueba": "tests.test_inventario.InventarioTest.test_despacho_descuenta_producto_terminado",
+  "doc": "",
+  "estado": "ok",
+  "detalle": "",
+  "segundos": 0.029
+ },
+ {
+  "prueba": "tests.test_inventario.InventarioTest.test_sin_saldo_no_se_cierra_ni_queda_negativo",
+  "doc": "",
+  "estado": "ok",
+  "detalle": "",
+  "segundos": 0.049
+ },
+ {
+  "prueba": "tests.test_inventario.InventarioTest.test_stock_de_emergencia_y_punto_de_reorden",
+  "doc": "",
+  "estado": "ok",
+  "detalle": "",
+  "segundos": 0.054
+ },
+ {
+  "prueba": "tests.test_matriz_control.HU09TableroTest.test_01_valor_evitable",
+  "doc": "CP-HU09-01 | Precisión del algoritmo | Integración\nPérdida evitable valorizada\nEntrada: corrida VP2 cerrada con 59,4 m/hilera de remanente (mínimo 1,70 m), 14 hileras\nEsperado: evitable = (59,4 − 1,7) × 14 = 807,8 m; valor = 807,8 × 13,58 = 10.969,92 Bs",
+  "estado": "ok",
+  "detalle": "",
+  "segundos": 0.154
+ },
+ {
+  "prueba": "tests.test_matriz_control.HU09TableroTest.test_02_exportar_excel",
+  "doc": "CP-HU09-02 | Comportamiento de la interfaz | Caja negra\nExportación de la línea base a Excel\nEntrada: botón «Exportar» de la pestaña Línea base 2025\nEsperado: archivo .xlsx con las hojas Remanente por familia, Remanente por mes, Cambios, Existencias y Valor",
+  "estado": "ok",
+  "detalle": "",
+  "segundos": 0.492
+ },
+ {
+  "prueba": "tests.test_matriz_control.HU09TableroTest.test_03_anio_sin_datos",
+  "doc": "CP-HU09-03 | Validación de entrada | Caja negra\nAño sin producción y año mal escrito\nEntrada: ?anio=2030 y ?anio=dosmil\nEsperado: el tablero se muestra vacío o con el año por defecto, sin error del servidor",
+  "estado": "ok",
+  "detalle": "",
+  "segundos": 0.526
+ },
+ {
+  "prueba": "tests.test_matriz_control.HU19ConsultaTest.test_01_solo_lectura",
+  "doc": "CP-HU19-01 | Validación de entrada | Caja negra\nGerencia General solo lee\nEntrada: usuario consulta abre el tablero y luego intenta registrar un pedido y un ingreso\nEsperado: tablero 200; pedido e ingreso 403",
+  "estado": "ok",
+  "detalle": "",
+  "segundos": 0.913
+ },
+ {
+  "prueba": "tests.test_matriz_control.HU19ConsultaTest.test_02_inicio_de_consulta",
+  "doc": "CP-HU19-02 | Comportamiento de la interfaz | Caja negra\nPantalla de inicio de Gerencia General\nEntrada: usuario consulta abre el inicio\nEsperado: ve sus indicadores de solo lectura y no el aviso «no tiene un rol asignado»",
+  "estado": "ok",
+  "detalle": "",
+  "segundos": 0.365
+ },
+ {
+  "prueba": "tests.test_matriz_control.HU19ConsultaTest.test_03_usuario_sin_rol",
+  "doc": "CP-HU19-03 | Comportamiento de la interfaz | Caja negra\nUsuario creado sin rol\nEntrada: usuario nuevo sin grupo abre el inicio\nEsperado: aviso «Su usuario no tiene un rol asignado» y ningún menú operativo",
+  "estado": "ok",
+  "detalle": "",
+  "segundos": 0.873
+ },
+ {
+  "prueba": "tests.test_matriz_control.HU20AdministracionTest.test_01_parametro_texto",
+  "doc": "CP-HU20-01 | Validación de entrada | Caja negra\nParámetro con texto\nEntrada: cambio-maquina-h = 'hora y media'\nEsperado: mensaje «Valor inválido»; el parámetro no cambia",
+  "estado": "ok",
+  "detalle": "",
+  "segundos": 0.366
+ },
+ {
+  "prueba": "tests.test_matriz_control.HU20AdministracionTest.test_02_parametro_negativo",
+  "doc": "CP-HU20-02 | Validación de entrada | Caja negra\nParámetro negativo\nEntrada: cambio-molde-h = −0,5\nEsperado: se rechaza; los tiempos y costos no pueden ser negativos",
+  "estado": "ok",
+  "detalle": "",
+  "segundos": 0.325
+ },
+ {
+  "prueba": "tests.test_matriz_control.HU20AdministracionTest.test_03_parametro_decimal_con_coma",
+  "doc": "CP-HU20-03 | Comportamiento de la interfaz | Caja negra\nSeparador decimal con coma\nEntrada: cambio-maquina-h = '1,75'\nEsperado: se guarda 1,75",
+  "estado": "ok",
+  "detalle": "",
+  "segundos": 0.258
+ },
+ {
+  "prueba": "tests.test_matriz_control.HU20AdministracionTest.test_04_gerencia_no_edita",
+  "doc": "CP-HU20-04 | Validación de entrada | Caja negra\nGerencia ve los parámetros pero no los modifica\nEntrada: usuario gerencia envía un cambio\nEsperado: el valor no cambia",
+  "estado": "ok",
+  "detalle": "",
+  "segundos": 0.371
+ },
+ {
+  "prueba": "tests.test_matriz_control.HU20AdministracionTest.test_05_auditoria",
+  "doc": "CP-HU20-05 | Integridad de datos | Integración\nRegistro de auditoría de un cambio de parámetro\nEntrada: el administrador cambia nivel-servicio a 0,90\nEsperado: la auditoría guarda usuario admin, acción «modificar» y el registro",
+  "estado": "ok",
+  "detalle": "",
+  "segundos": 0.372
+ },
+ {
+  "prueba": "tests.test_matriz_control.HU20AdministracionTest.test_06_parametros_mayores_que_mil",
+  "doc": "CP-HU20-06 | Comportamiento de la interfaz | Caja negra\nParámetros de mil o más (2.272,75 ml por corrida; 20.100 ml de stock de seguridad)\nEntrada: abrir la pantalla y guardar sin cambios; luego escribir «20.500» y «2.300,5»\nEsperado: los valores se muestran sin separador de miles y se guardan sin «Valor inválido»; 20.500 → 20500 y 2.300,5 → 2300,5",
+  "estado": "ok",
+  "detalle": "",
+  "segundos": 0.472
+ },
+ {
+  "prueba": "tests.test_matriz_control.HU21IngresoTest.test_01_credenciales_incorrectas",
+  "doc": "CP-HU21-01 | Validación de entrada | Caja negra\nContraseña incorrecta y usuario inexistente\nEntrada: gerencia / clave-mala; fantasma / pretensa2026\nEsperado: «Usuario o contraseña incorrectos»; no se inicia sesión",
+  "estado": "ok",
+  "detalle": "",
+  "segundos": 0.751
+ },
+ {
+  "prueba": "tests.test_matriz_control.HU21IngresoTest.test_02_cerrar_sesion",
+  "doc": "CP-HU21-02 | Comportamiento de la interfaz | Caja negra\nCerrar sesión\nEntrada: botón «Salir» y luego abrir la lista de pedidos\nEsperado: redirige al ingreso",
+  "estado": "ok",
+  "detalle": "",
+  "segundos": 0.32
+ },
+ {
+  "prueba": "tests.test_matriz_control.HU21IngresoTest.test_03_redireccion_segura",
+  "doc": "CP-HU21-03 | Validación de entrada | Caja negra\nRedirección externa tras el ingreso\nEntrada: ingresar con next=https://sitio-externo.com\nEsperado: el sistema ignora el destino externo y va al inicio",
+  "estado": "ok",
+  "detalle": "",
+  "segundos": 0.327
+ },
+ {
+  "prueba": "tests.test_matriz_control.HU22TrazabilidadTest.test_01_cadena_completa",
+  "doc": "CP-HU22-01 | Integridad de datos | Integración\nPedido → corrida → lotes → ensayo\nEntrada: buscar SO902200\nEsperado: muestra la corrida, los lotes de cemento, arena, grava y acero, y el ensayo de 24 MPa",
+  "estado": "ok",
+  "detalle": "",
+  "segundos": 0.538
+ },
+ {
+  "prueba": "tests.test_matriz_control.HU22TrazabilidadTest.test_02_busquedas_limite",
+  "doc": "CP-HU22-02 | Validación de entrada | Caja negra\nBúsquedas inexistentes, en minúsculas y con valores extremos\nEntrada: SO000000; código de corrida en minúsculas; 99999999999999999999; «'; DROP TABLE»\nEsperado: mensaje «No se encontró…» o el resultado correcto; nunca error del servidor",
+  "estado": "ok",
+  "detalle": "",
+  "segundos": 0.466
+ },
+ {
+  "prueba": "tests.test_matriz_control.HU22TrazabilidadTest.test_03_pdf",
+  "doc": "CP-HU22-03 | Comportamiento de la interfaz | Caja negra\nExportación de la trazabilidad a PDF\nEntrada: SO902200, formato PDF\nEsperado: archivo PDF válido",
+  "estado": "ok",
+  "detalle": "",
+  "segundos": 0.297
+ },
+ {
+  "prueba": "tests.test_matriz_control.HU23ReportesTest.test_01_formatos",
+  "doc": "CP-HU23-01 | Comportamiento de la interfaz | Caja negra\nFormatos de los seis reportes\nEntrada: programa, parte diario (PDF y Excel), kárdex de MP y de PT, pedidos\nEsperado: cada uno devuelve un PDF o un Excel válido",
+  "estado": "ok",
+  "detalle": "",
+  "segundos": 0.832
+ },
+ {
+  "prueba": "tests.test_matriz_control.HU23ReportesTest.test_02_parametros_invalidos",
+  "doc": "CP-HU23-02 | Validación de entrada | Caja negra\nFechas inválidas o invertidas en los reportes\nEntrada: parte diario con fecha='ayer'; programa con hasta anterior a desde\nEsperado: el reporte se genera (fecha por defecto o vacío) sin error del servidor",
+  "estado": "ok",
+  "detalle": "",
+  "segundos": 0.53
+ },
+ {
+  "prueba": "tests.test_matriz_control.HU23ReportesTest.test_03_parte_diario_contenido",
+  "doc": "CP-HU23-03 | Integridad de datos | Integración\nContenido del parte diario en Excel\nEntrada: parte del día con la corrida VP2 cerrada\nEsperado: la hoja Corridas tiene la corrida con 1.478,4 ml y 831,6 m de remanente",
+  "estado": "ok",
+  "detalle": "",
+  "segundos": 0.387
+ },
+ {
+  "prueba": "tests.test_matriz_inventario.HU08OrdenesCompraTest.test_01_orden_valida",
+  "doc": "CP-HU08-01 | Integridad de datos | Caja negra\nRegistro de una orden de compra\nEntrada: OC-T-001, cemento, SOBOCE, 27.500 kg, fecha de pedido hoy\nEsperado: queda pendiente con su fecha de pedido",
+  "estado": "ok",
+  "detalle": "",
+  "segundos": 0.279
+ },
+ {
+  "prueba": "tests.test_matriz_inventario.HU08OrdenesCompraTest.test_02_cantidad_no_positiva",
+  "doc": "CP-HU08-02 | Validación de entrada | Caja negra\nCantidad cero o negativa\nEntrada: cantidad 0 y −100\nEsperado: se rechazan",
+  "estado": "ok",
+  "detalle": "",
+  "segundos": 0.327
+ },
+ {
+  "prueba": "tests.test_matriz_inventario.HU08OrdenesCompraTest.test_03_codigo_duplicado",
+  "doc": "CP-HU08-03 | Integridad de datos | Caja negra\nCódigo de orden repetido\nEntrada: OC-T-001 dos veces\nEsperado: el segundo se rechaza",
+  "estado": "ok",
+  "detalle": "",
+  "segundos": 0.455
+ },
+ {
+  "prueba": "tests.test_matriz_inventario.HU08OrdenesCompraTest.test_04_fecha_futura",
+  "doc": "CP-HU08-04 | Validación de entrada | Caja negra\nFecha de pedido futura\nEntrada: fecha de pedido dentro de 5 días\nEsperado: se rechaza; el plazo de reposición se mide desde un pedido real",
+  "estado": "ok",
+  "detalle": "",
+  "segundos": 0.381
+ },
+ {
+  "prueba": "tests.test_matriz_inventario.HU08OrdenesCompraTest.test_05_plazo_real",
+  "doc": "CP-HU08-05 | Precisión del algoritmo | Integración\nPlazo de reposición medido\nEntrada: pedido hace 6 días; recepción hace 2 días\nEsperado: plazo = 4 días y la orden pasa a Recibida",
+  "estado": "ok",
+  "detalle": "",
+  "segundos": 0.252
+ },
+ {
+  "prueba": "tests.test_matriz_inventario.HU08OrdenesCompraTest.test_06_almacen_no_crea",
+  "doc": "CP-HU08-06 | Validación de entrada | Caja negra\nAlmacén intenta crear una orden (solo puede recibirla)\nEntrada: usuario almacen envía el formulario\nEsperado: no se crea la orden",
+  "estado": "ok",
+  "detalle": "",
+  "segundos": 0.795
+ },
+ {
+  "prueba": "tests.test_matriz_inventario.HU13IngresoTest.test_01_ingreso_valido",
+  "doc": "CP-HU13-01 | Integridad de datos | Caja negra\nIngreso de cemento\nEntrada: 1.000 kg, guía G-123, fecha hoy\nEsperado: se crea un lote con saldo 1.000 kg y un movimiento de ingreso",
+  "estado": "ok",
+  "detalle": "",
+  "segundos": 0.257
+ },
+ {
+  "prueba": "tests.test_matriz_inventario.HU13IngresoTest.test_02_cantidad_invalida",
+  "doc": "CP-HU13-02 | Validación de entrada | Caja negra\nCantidad cero, negativa o texto\nEntrada: 0; −50; 'mil'\nEsperado: se rechazan y no se crea ningún lote",
+  "estado": "ok",
+  "detalle": "",
+  "segundos": 0.45
+ },
+ {
+  "prueba": "tests.test_matriz_inventario.HU13IngresoTest.test_03_orden_de_otro_insumo",
+  "doc": "CP-HU13-03 | Validación de entrada | Caja negra\nIngreso de arena contra una orden de cemento\nEntrada: insumo arena, orden de compra de cemento\nEsperado: error «La orden de compra es de otro insumo»",
+  "estado": "ok",
+  "detalle": "",
+  "segundos": 0.42
+ },
+ {
+  "prueba": "tests.test_matriz_inventario.HU13IngresoTest.test_04_recepcion_antes_del_pedido",
+  "doc": "CP-HU13-04 | Validación de entrada | Caja negra\nRecepción anterior a la fecha de pedido\nEntrada: orden pedida hace 2 días; recepción con fecha de hace 5 días\nEsperado: error «La recepción no puede ser anterior al pedido»",
+  "estado": "ok",
+  "detalle": "",
+  "segundos": 0.296
+ },
+ {
+  "prueba": "tests.test_matriz_inventario.HU13IngresoTest.test_05_fecha_futura",
+  "doc": "CP-HU13-05 | Validación de entrada | Caja negra\nIngreso con fecha futura\nEntrada: fecha = dentro de 3 días\nEsperado: se rechaza; no se puede recibir material que aún no llegó",
+  "estado": "ok",
+  "detalle": "",
+  "segundos": 0.329
+ },
+ {
+  "prueba": "tests.test_matriz_inventario.HU13IngresoTest.test_06_precision_decimal",
+  "doc": "CP-HU13-06 | Precisión del algoritmo | Unitaria\nSin errores de redondeo en los saldos\nEntrada: ingreso de 1,00 m³ de arena y diez consumos de 0,10 m³\nEsperado: saldo exactamente 0,000 (aritmética decimal, no de coma flotante)",
+  "estado": "ok",
+  "detalle": "",
+  "segundos": 0.407
+ },
+ {
+  "prueba": "tests.test_matriz_inventario.HU13IngresoTest.test_07_fifo_tres_lotes",
+  "doc": "CP-HU13-07 | Precisión del algoritmo | Unitaria\nConsumo FIFO a través de tres lotes\nEntrada: lotes de 100, 200 y 300 kg (en ese orden); consumo de 350 kg\nEsperado: saldos 0, 0 y 250 kg; tres movimientos ligados a sus lotes",
+  "estado": "ok",
+  "detalle": "",
+  "segundos": 0.412
+ },
+ {
+  "prueba": "tests.test_matriz_inventario.HU14AjusteTest.test_01_ajustes",
+  "doc": "CP-HU14-01 | Precisión del algoritmo | Caja negra\nAjuste por conteo hacia abajo y hacia arriba\nEntrada: saldo 1.000; conteos 800 y luego 1.250,50\nEsperado: el saldo queda exactamente en 800 y luego en 1.250,50, con movimientos de ajuste y usuario",
+  "estado": "ok",
+  "detalle": "",
+  "segundos": 0.341
+ },
+ {
+  "prueba": "tests.test_matriz_inventario.HU14AjusteTest.test_02_conteo_negativo",
+  "doc": "CP-HU14-02 | Validación de entrada | Caja negra\nConteo físico negativo\nEntrada: saldo contado −10\nEsperado: se rechaza; el saldo sigue en 1.000",
+  "estado": "ok",
+  "detalle": "",
+  "segundos": 0.454
+ },
+ {
+  "prueba": "tests.test_matriz_inventario.HU14AjusteTest.test_03_pt_longitud_invalida",
+  "doc": "CP-HU14-03 | Validación de entrada | Caja negra\nConteo de producto terminado con longitud inválida\nEntrada: VP1 con longitud −3,00 m y con 9,00 m (fuera del rango 1,00–4,00)\nEsperado: se rechazan; no se crea existencia",
+  "estado": "ok",
+  "detalle": "",
+  "segundos": 0.405
+ },
+ {
+  "prueba": "tests.test_matriz_inventario.HU14AjusteTest.test_04_pt_valido",
+  "doc": "CP-HU14-04 | Integridad de datos | Caja negra\nConteo de producto terminado\nEntrada: VP1 3,00 m en F3, conteo 42\nEsperado: existencia 42 en F3",
+  "estado": "ok",
+  "detalle": "",
+  "segundos": 0.224
+ },
+ {
+  "prueba": "tests.test_matriz_inventario.HU15ReordenTest.test_01_limite_de_la_alerta",
+  "doc": "CP-HU15-01 | Precisión del algoritmo | Integración\nLímite exacto de la alerta de reorden\nEntrada: consumo diario 9.000 / 13.000 kg; saldo = ROP y saldo = ROP + 1 kg\nEsperado: con saldo = ROP hay alerta; con ROP + 1 no",
+  "estado": "ok",
+  "detalle": "",
+  "segundos": 0.04
+ },
+ {
+  "prueba": "tests.test_matriz_inventario.HU15ReordenTest.test_02_valor_manual",
+  "doc": "CP-HU15-02 | Precisión del algoritmo | Integración\nROP del sistema frente al cálculo manual con movimientos reales\nEntrada: 4 días de consumo (d̄ = 11.000 kg, σd = 2.000 kg), L supuesto = 2 días, 95 %\nEsperado: SS = 1,644854 × 2.000 × √2 = 4.652,35 kg; ROP = 22.000 + 4.652,35 = 26.652,35 kg",
+  "estado": "ok",
+  "detalle": "",
+  "segundos": 0.018
+ },
+ {
+  "prueba": "tests.test_matriz_inventario.HU15ReordenTest.test_03_sin_consumo",
+  "doc": "CP-HU15-03 | Precisión del algoritmo | Unitaria\nInsumo sin consumos registrados\nEntrada: grava sin movimientos de consumo\nEsperado: ROP = 0, sin alerta y sin división por cero en la cobertura",
+  "estado": "ok",
+  "detalle": "",
+  "segundos": 0.004
+ },
+ {
+  "prueba": "tests.test_matriz_inventario.HU15ReordenTest.test_04_nivel_servicio_invalido",
+  "doc": "CP-HU15-04 | Validación de entrada | Caja negra\nParámetro de nivel de servicio fuera de rango\nEntrada: el administrador escribe nivel de servicio = 1,5\nEsperado: se rechaza con un mensaje; las pantallas de inventario siguen funcionando",
+  "estado": "ok",
+  "detalle": "",
+  "segundos": 0.448
+ },
+ {
+  "prueba": "tests.test_matriz_inventario.HU15ReordenTest.test_05_pantalla_alerta",
+  "doc": "CP-HU15-05 | Comportamiento de la interfaz | Caja negra\nAlerta visible en la pantalla de materia prima\nEntrada: cemento con saldo bajo el ROP\nEsperado: la fila aparece resaltada con la etiqueta «Reponer»",
+  "estado": "ok",
+  "detalle": "",
+  "segundos": 0.402
+ },
+ {
+  "prueba": "tests.test_matriz_inventario_v52.HU30ModeloClaseATest.test_01_tabla_5_11_cemento",
+  "doc": "CP-HU30-01 | Precisión del algoritmo | Unitaria\nOráculo Tabla 5.11: cemento\nEntrada: D = 2.768.535 kg; 313 días; plazo 1; 1; 5; S = 100 Bs; H = 15 % × 1,93; almacén 40 t; lote 27.660\nEsperado: L 1,67 ± 0,67; EOQ 43.734; SS 9.729; ROP 24.471; máximo 37.389; 100 pedidos al año",
+  "estado": "ok",
+  "detalle": "",
+  "segundos": 0.001
+ },
+ {
+  "prueba": "tests.test_matriz_inventario_v52.HU30ModeloClaseATest.test_02_tabla_5_11_acero",
+  "doc": "CP-HU30-02 | Precisión del algoritmo | Unitaria\nOráculo Tabla 5.11: acero de pretensado\nEntrada: D = 447.262 kg; precio 11,94 Bs/kg; plazo 1; 1; 5; lote = lote económico\nEsperado: d 1.429; H 1,79; EOQ 7.067; SS 1.572; ROP 3.953; máximo 8.639; 63 pedidos al año",
+  "estado": "ok",
+  "detalle": "",
+  "segundos": 0.0
+ },
+ {
+  "prueba": "tests.test_matriz_inventario_v52.HU30ModeloClaseATest.test_03_tabla_5_12_sensibilidad",
+  "doc": "CP-HU30-03 | Precisión del algoritmo | Unitaria\nOráculo Tabla 5.12: sensibilidad del punto de reorden al plazo más probable\nEntrada: m = 1, 2 y 3 días hábiles; mínimo 1 y máximo 5; mismo stock de seguridad\nEsperado: cemento 24.471 / 30.368 / 36.265; acero 3.953 / 4.906 / 5.859",
+  "estado": "ok",
+  "detalle": "",
+  "segundos": 0.0
+ },
+ {
+  "prueba": "tests.test_matriz_inventario_v52.HU30ModeloClaseATest.test_04_politica_con_datos_sembrados",
+  "doc": "CP-HU30-04 | Integridad de datos | Integración\nLa política del sistema reproduce la Tabla 5.11 con el catálogo cargado\nEntrada: catálogo sembrado, sin consumo registrado ni corridas programadas\nEsperado: cemento clase A con SS 9.729, ROP 24.471, lote 27.660 (gerencia) y máximo 37.389; acero ROP 3.953",
+  "estado": "ok",
+  "detalle": "",
+  "segundos": 0.048
+ },
+ {
+  "prueba": "tests.test_matriz_inventario_v52.HU30ModeloClaseATest.test_05_rop_con_consumo_programado",
+  "doc": "CP-HU30-05 | Precisión del algoritmo | Integración\nEl punto de reorden se ajusta al consumo que prevé el programa\nEntrada: dos corridas de VP2 programadas en los próximos 2 días hábiles\nEsperado: d = consumo programado / 2; ROP = d·L + 1,65·d·σL; la alerta usa saldo + pedido sin recibir",
+  "estado": "ok",
+  "detalle": "",
+  "segundos": 0.087
+ },
+ {
+  "prueba": "tests.test_matriz_inventario_v52.HU30ModeloClaseATest.test_06_plazo_real_reemplaza_tres_puntos",
+  "doc": "CP-HU30-06 | Precisión del algoritmo | Integración\nCon N órdenes recibidas el plazo real reemplaza a la estimación\nEntrada: N = 3 (parámetro); 2 y luego 3 órdenes de acero recibidas en 2 días hábiles\nEsperado: con 2 sigue «tres puntos (gerencia)»; con 3, «3 órdenes registradas», L = 2 y σL = 0",
+  "estado": "ok",
+  "detalle": "",
+  "segundos": 0.018
+ },
+ {
+  "prueba": "tests.test_matriz_inventario_v52.HU30ModeloClaseATest.test_07_almacen",
+  "doc": "CP-HU30-07 | Precisión del algoritmo | Unitaria\nEl lote respeta el espacio del almacén\nEntrada: cemento sin lote fijado (EOQ 43.734) con almacén de 40.000 kg; luego lote fijado de 43.734\nEsperado: sin fijar, lote = 40.000 − SS ≈ 30.270; fijado, se avisa que SS + lote supera el almacén",
+  "estado": "ok",
+  "detalle": "",
+  "segundos": 0.0
+ },
+ {
+  "prueba": "tests.test_matriz_inventario_v52.HU30ModeloClaseATest.test_08_clases_b_y_c",
+  "doc": "CP-HU30-08 | Precisión del algoritmo | Integración\nPolítica de las clases B y C (Cuadro 5.2)\nEntrada: arena (B) con 59 m³ y grava (C) con 61 m³; umbrales de 60 m³\nEsperado: arena con revisión continua y alerta; grava con revisión semanal y sin alerta",
+  "estado": "ok",
+  "detalle": "",
+  "segundos": 0.024
+ },
+ {
+  "prueba": "tests.test_matriz_inventario_v52.HU30ModeloClaseATest.test_09_formulario_plazo",
+  "doc": "CP-HU30-09 | Validación de entrada | Caja negra\nLa gerencia edita los tres puntos y el lote\nEntrada: mínimo 3 > más probable 1; lote negativo; luego 1; 2; 5 y lote 25.000\nEsperado: los dos primeros se rechazan; el último se guarda y el ROP pasa a 30.368",
+  "estado": "ok",
+  "detalle": "",
+  "segundos": 0.72
+ },
+ {
+  "prueba": "tests.test_matriz_pedidos.HU01RegistrarPedidoTest.test_01_pedido_valido",
+  "doc": "CP-HU01-01 | Validación de entrada | Caja negra\nRegistro de un pedido confirmado válido\nEntrada: SO900500, CLI-0100, LH 16/60 de 4,33 m × 20 piezas\nEsperado: se guarda, redirige al detalle y el cliente queda solo con su código",
+  "estado": "ok",
+  "detalle": "",
+  "segundos": 0.619
+ },
+ {
+  "prueba": "tests.test_matriz_pedidos.HU01RegistrarPedidoTest.test_02_codigo_formato_invalido",
+  "doc": "CP-HU01-02 | Validación de entrada | Caja negra\nCódigo SO con formato distinto al de Odoo\nEntrada: codigo=ABC123\nEsperado: el formulario muestra el error de formato y no se crea el pedido",
+  "estado": "ok",
+  "detalle": "",
+  "segundos": 0.367
+ },
+ {
+  "prueba": "tests.test_matriz_pedidos.HU01RegistrarPedidoTest.test_03_codigo_duplicado",
+  "doc": "CP-HU01-03 | Integridad de datos | Caja negra\nCódigo SO repetido\nEntrada: registrar dos veces SO900500\nEsperado: el segundo registro se rechaza; queda un solo pedido",
+  "estado": "ok",
+  "detalle": "",
+  "segundos": 0.67
+ },
+ {
+  "prueba": "tests.test_matriz_pedidos.HU01RegistrarPedidoTest.test_04_codigo_minusculas",
+  "doc": "CP-HU01-04 | Validación de entrada | Caja negra\nCódigo SO escrito en minúsculas y con espacios\nEntrada: codigo=' so900501 '\nEsperado: se normaliza a SO900501 y se acepta",
+  "estado": "ok",
+  "detalle": "",
+  "segundos": 0.535
+ },
+ {
+  "prueba": "tests.test_matriz_pedidos.HU01RegistrarPedidoTest.test_05_longitud_fuera_de_rango",
+  "doc": "CP-HU01-05 | Validación de entrada | Caja negra\nLongitud fuera del rango del producto\nEntrada: VP2 (4,10–4,70 m) con longitud 5,00 m\nEsperado: error «VP2 se fabrica entre 4.10 y 4.70 m»; no se guarda",
+  "estado": "ok",
+  "detalle": "",
+  "segundos": 0.333
+ },
+ {
+  "prueba": "tests.test_matriz_pedidos.HU01RegistrarPedidoTest.test_06_longitud_negativa_o_cero",
+  "doc": "CP-HU01-06 | Validación de entrada | Caja negra\nLongitud negativa o cero en un producto sin rango (placa LAM)\nEntrada: LAM con −2,50 m y con 0,00 m\nEsperado: ambas se rechazan por longitud no positiva",
+  "estado": "ok",
+  "detalle": "",
+  "segundos": 0.369
+ },
+ {
+  "prueba": "tests.test_matriz_pedidos.HU01RegistrarPedidoTest.test_07_longitud_mayor_que_la_pista",
+  "doc": "CP-HU01-07 | Validación de entrada | Caja negra\nLongitud imposible de fabricar (mayor que la pista)\nEntrada: LAM de 200,00 m (la pista 7 mide 184,8 m)\nEsperado: se rechaza; no se puede prometer una fecha para algo que no cabe",
+  "estado": "ok",
+  "detalle": "",
+  "segundos": 0.405
+ },
+ {
+  "prueba": "tests.test_matriz_pedidos.HU01RegistrarPedidoTest.test_08_cantidad_cero_o_negativa",
+  "doc": "CP-HU01-08 | Validación de entrada | Caja negra\nCantidad de piezas cero o negativa\nEntrada: cantidad 0 y cantidad −5\nEsperado: se rechazan; no se crea el pedido",
+  "estado": "ok",
+  "detalle": "",
+  "segundos": 0.357
+ },
+ {
+  "prueba": "tests.test_matriz_pedidos.HU01RegistrarPedidoTest.test_09_tipos_invalidos",
+  "doc": "CP-HU01-09 | Validación de entrada | Caja negra\nTipos de dato incorrectos en longitud y cantidad\nEntrada: longitud='cuatro', cantidad='veinte'\nEsperado: mensajes «Introduzca un número»; no se guarda",
+  "estado": "ok",
+  "detalle": "",
+  "segundos": 0.326
+ },
+ {
+  "prueba": "tests.test_matriz_pedidos.HU01RegistrarPedidoTest.test_10_fecha_solicitada_anterior",
+  "doc": "CP-HU01-10 | Validación de entrada | Caja negra\nFecha solicitada anterior a la confirmación\nEntrada: confirmación hoy, solicitada ayer\nEsperado: error «no puede ser anterior a la confirmación»",
+  "estado": "ok",
+  "detalle": "",
+  "segundos": 0.304
+ },
+ {
+  "prueba": "tests.test_matriz_pedidos.HU01RegistrarPedidoTest.test_11_sin_lineas",
+  "doc": "CP-HU01-11 | Validación de entrada | Caja negra\nPedido sin líneas\nEntrada: cabecera completa y ninguna línea\nEsperado: se exige al menos una línea",
+  "estado": "ok",
+  "detalle": "",
+  "segundos": 0.385
+ },
+ {
+  "prueba": "tests.test_matriz_pedidos.HU01RegistrarPedidoTest.test_12_longitud_tres_decimales",
+  "doc": "CP-HU01-12 | Validación de entrada | Caja negra\nPrecisión de la longitud (centímetros)\nEntrada: longitud 4,333 m\nEsperado: se rechaza; la longitud admite como máximo 2 decimales",
+  "estado": "ok",
+  "detalle": "",
+  "segundos": 0.272
+ },
+ {
+  "prueba": "tests.test_matriz_pedidos.HU01RegistrarPedidoTest.test_13_fecha_invalida",
+  "doc": "CP-HU01-13 | Validación de entrada | Caja negra\nFecha con formato inválido\nEntrada: fecha_solicitada='31/02/2026'\nEsperado: error de fecha; no se guarda ni se produce un error del servidor",
+  "estado": "ok",
+  "detalle": "",
+  "segundos": 0.322
+ },
+ {
+  "prueba": "tests.test_matriz_pedidos.HU02PromesaEntregaTest.test_01_no_se_compromete_antes_de_lo_factible",
+  "doc": "CP-HU02-01 | Precisión del algoritmo | Caja negra\nFecha comprometida anterior a la factible\nEntrada: losa de 1 corrida; el usuario elige comprometer mañana (factible: vaciado + 3 días hábiles)\nEsperado: el sistema corrige a la fecha factible y lo advierte",
+  "estado": "ok",
+  "detalle": "",
+  "segundos": 0.419
+ },
+ {
+  "prueba": "tests.test_matriz_pedidos.HU02PromesaEntregaTest.test_02_se_respeta_fecha_posterior",
+  "doc": "CP-HU02-02 | Comportamiento de la interfaz | Caja negra\nEl usuario compromete una fecha posterior a la factible\nEntrada: factible a los 4 días hábiles; elegida dentro de 10 días\nEsperado: se guarda la fecha elegida",
+  "estado": "ok",
+  "detalle": "",
+  "segundos": 0.532
+ },
+ {
+  "prueba": "tests.test_matriz_pedidos.HU02PromesaEntregaTest.test_03_stock_justo",
+  "doc": "CP-HU02-03 | Precisión del algoritmo | Unitaria\nLímite del saldo disponible de vigueta\nEntrada: 140 piezas en el patio; pedidos de 140 y de 141 piezas\nEsperado: 140 → de stock en 24 h; 141 → a producción",
+  "estado": "ok",
+  "detalle": "",
+  "segundos": 0.117
+ },
+ {
+  "prueba": "tests.test_matriz_pedidos.HU02PromesaEntregaTest.test_04_stock_reservado",
+  "doc": "CP-HU02-04 | Precisión del algoritmo | Integración\nEl saldo ya prometido a otro pedido no se vuelve a prometer\nEntrada: 140 en patio; pedido A de 100 de stock; pedido B de 100\nEsperado: B no puede atenderse de stock (disponible 40)",
+  "estado": "ok",
+  "detalle": "",
+  "segundos": 0.109
+ },
+ {
+  "prueba": "tests.test_matriz_pedidos.HU02PromesaEntregaTest.test_05_varias_lineas_misma_longitud",
+  "doc": "CP-HU02-05 | Precisión del algoritmo | Unitaria\nDos líneas del mismo pedido compiten por el mismo saldo\nEntrada: 140 en patio; líneas de 100 y 100 de VP2 4,30 m\nEsperado: solo la primera se atiende de stock",
+  "estado": "ok",
+  "detalle": "",
+  "segundos": 0.039
+ },
+ {
+  "prueba": "tests.test_matriz_pedidos.HU03CapacidadTest.test_01_ocupacion_14_dias",
+  "doc": "CP-HU03-01 | Comportamiento de la interfaz | Caja negra\nTablero de ocupación de pistas\nEntrada: una corrida de VP1 mañana en la pista 5\nEsperado: la grilla muestra 7 pistas × 14 días y la celda ocupada con «VP1»",
+  "estado": "ok",
+  "detalle": "",
+  "segundos": 0.328
+ },
+ {
+  "prueba": "tests.test_matriz_pedidos.HU03CapacidadTest.test_02_consulta_valida",
+  "doc": "CP-HU03-02 | Precisión del algoritmo | Caja negra\nConsulta rápida de fecha factible\nEntrada: LH 16/60, 4,33 m × 40 piezas\nEsperado: muestra la fecha factible (vaciado mañana + 3 días hábiles) sin crear ningún pedido",
+  "estado": "ok",
+  "detalle": "",
+  "segundos": 0.427
+ },
+ {
+  "prueba": "tests.test_matriz_pedidos.HU03CapacidadTest.test_03_consulta_entradas_invalidas",
+  "doc": "CP-HU03-03 | Validación de entrada | Caja negra\nConsulta con datos inválidos\nEntrada: cantidad 0; longitud fuera de rango (VP2 de 6,00 m); longitud vacía\nEsperado: el formulario muestra el error y no calcula fecha",
+  "estado": "ok",
+  "detalle": "",
+  "segundos": 0.454
+ },
+ {
+  "prueba": "tests.test_matriz_pedidos.HU03CapacidadTest.test_04_consulta_no_reserva",
+  "doc": "CP-HU03-04 | Integridad de datos | Integración\nConsultar no consume capacidad\nEntrada: la misma consulta dos veces seguidas\nEsperado: ambas devuelven la misma fecha",
+  "estado": "ok",
+  "detalle": "",
+  "segundos": 0.504
+ },
+ {
+  "prueba": "tests.test_matriz_pedidos.HU04EstadoPedidosTest.test_01_limite_vencimiento",
+  "doc": "CP-HU04-01 | Precisión del algoritmo | Unitaria\nLímite del atraso de un pedido abierto\nEntrada: comprometido hoy; comprometido ayer\nEsperado: hoy → no atrasado; ayer → atrasado 1 día",
+  "estado": "ok",
+  "detalle": "",
+  "segundos": 0.008
+ },
+ {
+  "prueba": "tests.test_matriz_pedidos.HU04EstadoPedidosTest.test_02_limite_despacho",
+  "doc": "CP-HU04-02 | Precisión del algoritmo | Integración\nLímite del atraso al despachar\nEntrada: despacho el mismo día comprometido y despacho un día después\nEsperado: el primero a tiempo; el segundo atrasado 1 día",
+  "estado": "ok",
+  "detalle": "",
+  "segundos": 0.086
+ },
+ {
+  "prueba": "tests.test_matriz_pedidos.HU04EstadoPedidosTest.test_03_indicador_cumplimiento",
+  "doc": "CP-HU04-03 | Precisión del algoritmo | Unitaria\nPorcentaje de cumplimiento y atraso medio\nEntrada: 3 pedidos despachados: 2 a tiempo y 1 con 3 días de atraso\nEsperado: 66,7 % a tiempo; atraso medio 1,00 día",
+  "estado": "ok",
+  "detalle": "",
+  "segundos": 0.053
+ },
+ {
+  "prueba": "tests.test_matriz_pedidos.HU04EstadoPedidosTest.test_04_filtro_atrasados",
+  "doc": "CP-HU04-04 | Comportamiento de la interfaz | Caja negra\nFiltro «Solo atrasados» de la lista de pedidos\nEntrada: un pedido vencido y otro a tiempo; filtro activado\nEsperado: la lista muestra solo el vencido con la etiqueta «Atrasado»",
+  "estado": "ok",
+  "detalle": "",
+  "segundos": 0.3
+ },
+ {
+  "prueba": "tests.test_matriz_pedidos.HU04EstadoPedidosTest.test_05_busqueda",
+  "doc": "CP-HU04-05 | Comportamiento de la interfaz | Caja negra\nBúsqueda por código SO o cliente\nEntrada: q=900731\nEsperado: aparece solo el pedido buscado",
+  "estado": "ok",
+  "detalle": "",
+  "segundos": 0.458
+ },
+ {
+  "prueba": "tests.test_matriz_pedidos.HU18DespachoTest.test_01_mas_que_el_patio",
+  "doc": "CP-HU18-01 | Validación de entrada | Caja negra\nDespachar más de lo que hay en el patio\nEntrada: 25 piezas con 20 en el patio\nEsperado: mensaje «No hay suficiente…»; el saldo sigue en 20",
+  "estado": "ok",
+  "detalle": "",
+  "segundos": 0.414
+ },
+ {
+  "prueba": "tests.test_matriz_pedidos.HU18DespachoTest.test_02_mas_que_lo_pendiente",
+  "doc": "CP-HU18-02 | Validación de entrada | Caja negra\nDespachar más de lo pendiente del pedido\nEntrada: 30 piezas de una línea de 28 (con 40 en patio)\nEsperado: se rechaza; no se descuenta nada",
+  "estado": "ok",
+  "detalle": "",
+  "segundos": 0.525
+ },
+ {
+  "prueba": "tests.test_matriz_pedidos.HU18DespachoTest.test_03_texto_y_negativos",
+  "doc": "CP-HU18-03 | Validación de entrada | Caja negra\nCantidad con texto o negativa\nEntrada: 'diez' y −5\nEsperado: mensaje claro en español, sin error del servidor y sin despacho",
+  "estado": "ok",
+  "detalle": "",
+  "segundos": 0.408
+ },
+ {
+  "prueba": "tests.test_matriz_pedidos.HU18DespachoTest.test_04_todo_en_cero",
+  "doc": "CP-HU18-04 | Validación de entrada | Caja negra\nDespacho sin cantidades\nEntrada: 0 en todas las líneas\nEsperado: «Indique al menos una cantidad a despachar»",
+  "estado": "ok",
+  "detalle": "",
+  "segundos": 0.433
+ },
+ {
+  "prueba": "tests.test_matriz_pedidos.HU18DespachoTest.test_05_despacho_parcial",
+  "doc": "CP-HU18-05 | Integridad de datos | Integración\nDespacho parcial\nEntrada: 20 de 28 piezas\nEsperado: saldo del patio 0; pedido no despachado; pendiente 8",
+  "estado": "ok",
+  "detalle": "",
+  "segundos": 0.416
+ },
+ {
+  "prueba": "tests.test_matriz_pedidos.HU18DespachoTest.test_06_fecha_anterior_a_confirmacion",
+  "doc": "CP-HU18-06 | Validación de entrada | Caja negra\nFecha de despacho anterior a la confirmación del pedido\nEntrada: confirmado hace 3 días; despacho con fecha de hace 10 días\nEsperado: se rechaza la fecha; no se registra el despacho",
+  "estado": "ok",
+  "detalle": "",
+  "segundos": 0.426
+ },
+ {
+  "prueba": "tests.test_matriz_pedidos.HU18DespachoTest.test_07_fecha_futura",
+  "doc": "CP-HU18-07 | Validación de entrada | Caja negra\nFecha de despacho futura\nEntrada: fecha = mañana\nEsperado: se rechaza; solo se registra lo que ya salió",
+  "estado": "ok",
+  "detalle": "",
+  "segundos": 0.296
+ },
+ {
+  "prueba": "tests.test_matriz_pedidos.HU18DespachoTest.test_08_fecha_mal_formada",
+  "doc": "CP-HU18-08 | Validación de entrada | Caja negra\nFecha de despacho con formato inválido\nEntrada: fecha='ayer'\nEsperado: mensaje de fecha inválida, sin error del servidor",
+  "estado": "ok",
+  "detalle": "",
+  "segundos": 0.342
+ },
+ {
+  "prueba": "tests.test_matriz_plan_maestro.HU25PronosticoTest.test_01_tabla_5_2",
+  "doc": "CP-HU25-01 | Precisión del algoritmo | Unitaria\nOráculo Tabla 5.2: índices estacionales y pronóstico por descomposición\nEntrada: las doce ventas mensuales de vigueta de 2025\nEsperado: nivel 63.965 ml; índices, suavizados (3 decimales) y pronósticos (±1 ml) de la tabla; total 767.583",
+  "estado": "ok",
+  "detalle": "",
+  "segundos": 0.0
+ },
+ {
+  "prueba": "tests.test_matriz_plan_maestro.HU25PronosticoTest.test_02_tabla_5_1_y_stock_de_seguridad",
+  "doc": "CP-HU25-02 | Precisión del algoritmo | Unitaria\nOráculo Tabla 5.1 (promedio móvil de dos meses, abril a diciembre) y stock de seguridad\nEntrada: ventas 2025\nEsperado: MAD 10.799 ml, error 18,7 %, señal 0,28; RMSE 12.180; SS = 1,65 × 12.180 ≈ 20.100 ml",
+  "estado": "ok",
+  "detalle": "",
+  "segundos": 0.0
+ },
+ {
+  "prueba": "tests.test_matriz_plan_maestro.HU25PronosticoTest.test_03_senal_de_rastreo_septiembre_2026",
+  "doc": "CP-HU25-03 | Precisión del algoritmo | Integración\nSeñal de rastreo con el dato real de septiembre de 2026\nEntrada: venta registrada de septiembre de 2026 = 18.200 ml (8 corridas) frente a 51.446 pronosticados\nEsperado: error −33.246 ml; señal ≈ −4,09, fuera de ±4; aviso «revisar el nivel del pronóstico» a gerencia",
+  "estado": "ok",
+  "detalle": "",
+  "segundos": 0.565
+ },
+ {
+  "prueba": "tests.test_matriz_plan_maestro.HU25PronosticoTest.test_04_senal_dentro_del_limite",
+  "doc": "CP-HU25-04 | Precisión del algoritmo | Unitaria\nSeñal de rastreo sin desvío\nEntrada: venta registrada igual al pronóstico ± 5 %\nEsperado: la señal queda dentro de ±4 y no hay aviso",
+  "estado": "ok",
+  "detalle": "",
+  "segundos": 0.004
+ },
+ {
+  "prueba": "tests.test_matriz_plan_maestro.HU25PronosticoTest.test_05_ventas_incompletas_o_invalidas",
+  "doc": "CP-HU25-05 | Validación de entrada | Caja negra\nDatos de venta inválidos\nEntrada: mes 13; venta negativa; año base con un mes faltante\nEsperado: el formulario rechaza los dos primeros; sin los doce meses la página avisa sin error del servidor",
+  "estado": "ok",
+  "detalle": "",
+  "segundos": 0.465
+ },
+ {
+  "prueba": "tests.test_matriz_plan_maestro.HU25PronosticoTest.test_06_venta_desde_despachos",
+  "doc": "CP-HU25-06 | Integridad de datos | Integración\nLa venta del mes se calcula con los despachos de vigueta\nEntrada: 20 piezas de VP2 4,50 m despachadas este mes; registro sin metros\nEsperado: venta del mes = 90 ml con origen «Despachos del sistema»",
+  "estado": "ok",
+  "detalle": "",
+  "segundos": 0.319
+ },
+ {
+  "prueba": "tests.test_matriz_plan_maestro.HU26ProgramaMaestroTest.test_01_tabla_5_3",
+  "doc": "CP-HU26-01 | Precisión del algoritmo | Integración\nOráculo Tabla 5.3: programa maestro de enero de 2026 a marzo de 2027\nEntrada: pronóstico de la Tabla 5.2; 2.272,75 ml por corrida; 11 corridas de premoldeado; 3 corridas/día por máquina\nEsperado: días hábiles, corridas, producción (±1 ml) y utilizaciones de cada mes; 444 corridas, 390 días, 37,9/14,1/22,3 %",
+  "estado": "ok",
+  "detalle": "",
+  "segundos": 0.079
+ },
+ {
+  "prueba": "tests.test_matriz_plan_maestro.HU26ProgramaMaestroTest.test_02_tabla_5_4",
+  "doc": "CP-HU26-02 | Precisión del algoritmo | Integración\nOráculo Tabla 5.4: requerimiento bruto de materiales de la vigueta\nEntrada: 444 corridas; 16,7 m³ por corrida; 357 kg de cemento, 0,87 m³ de arena y 0,55 de grava por m³; 0,578 kg de acero por ml\nEsperado: enero 2026 601 m³, 214,6 t, 523 m³, 331 m³, 47,3 t; total 7.415 m³, 2.647,1 t, 6.451, 4.078 y 583,3 t",
+  "estado": "ok",
+  "detalle": "",
+  "segundos": 0.098
+ },
+ {
+  "prueba": "tests.test_matriz_plan_maestro.HU26ProgramaMaestroTest.test_03_capacidad_de_planta_1_por_dia",
+  "doc": "CP-HU26-03 | Precisión del algoritmo | Integración\nCapacidad parametrizada: una corrida por día de toda la planta\nEntrada: CapacidadPlanta con 1 corrida/día de planta desde enero de 2026\nEsperado: todos los meses quedan «sin capacidad» (p. ej. enero: 47 corridas > 27); la pantalla lo advierte",
+  "estado": "ok",
+  "detalle": "",
+  "segundos": 0.71
+ },
+ {
+  "prueba": "tests.test_matriz_plan_maestro.HU26ProgramaMaestroTest.test_04_escenario_sin_cambiar_parametros",
+  "doc": "CP-HU26-04 | Comportamiento de la interfaz | Caja negra\nEscenario de capacidad desde la pantalla\nEntrada: ?planta=1 con la capacidad vigente sin límite de planta; luego ?planta=abc\nEsperado: el escenario marca los meses sin capacidad sin modificar la capacidad guardada; el texto inválido se ignora",
+  "estado": "ok",
+  "detalle": "",
+  "segundos": 0.46
+ },
+ {
+  "prueba": "tests.test_matriz_plan_maestro.HU26ProgramaMaestroTest.test_05_registrar_capacidad",
+  "doc": "CP-HU26-05 | Integridad de datos | Caja negra\nRegistro de una nueva capacidad con vigencia\nEntrada: gerencia registra 1 corrida/día de planta desde el 01/12/2026; luego ambas máquinas en 0\nEsperado: la anterior se cierra el 30/11/2026 y rige la nueva; la segunda se rechaza",
+  "estado": "ok",
+  "detalle": "",
+  "segundos": 0.325
+ },
+ {
+  "prueba": "tests.test_matriz_plan_maestro.HU26ProgramaMaestroTest.test_06_capacidad_en_la_fecha_comprometida",
+  "doc": "CP-HU26-06 | Precisión del algoritmo | Integración\nEl límite de planta también rige la fecha comprometida\nEntrada: planta limitada a 1 corrida/día; una corrida de vigueta ya programada mañana; pedido de losa\nEsperado: la losa no puede vaciarse mañana: su vaciado pasa al día hábil siguiente",
+  "estado": "ok",
+  "detalle": "",
+  "segundos": 0.137
+ },
+ {
+  "prueba": "tests.test_matriz_plan_maestro.HU26ProgramaMaestroTest.test_07_rop_por_longitud",
+  "doc": "CP-HU30-10 | Precisión del algoritmo | Integración\nPunto de reorden de la vigueta por longitud (apartado 5.2.1.4 d)\nEntrada: ventas de 300 ml de VP2 4,30 m y 100 ml de VP1 2,50 m; SS 20.100 ml\nEsperado: participaciones 75 % y 25 %; ROP = ⌈(demanda de 2 días hábiles + parte del SS) / longitud⌉",
+  "estado": "ok",
+  "detalle": "",
+  "segundos": 0.04
+ },
+ {
+  "prueba": "tests.test_matriz_produccion.HU05ProgramaYCorteTest.test_01_programa_cubre_la_demanda",
+  "doc": "CP-HU05-01 | Precisión del algoritmo | Integración\nEl programa cubre exactamente cada línea de pedido\nEntrada: pedido P96 (LH 16/60, 63 piezas en 7 longitudes) y un pedido de LH 10/60\nEsperado: cada línea queda asignada con exactamente sus piezas",
+  "estado": "ok",
+  "detalle": "",
+  "segundos": 0.344
+ },
+ {
+  "prueba": "tests.test_matriz_produccion.HU05ProgramaYCorteTest.test_02_sin_demanda",
+  "doc": "CP-HU05-02 | Comportamiento de la interfaz | Caja negra\nGenerar un programa sin pedidos pendientes\nEntrada: base sin pedidos; clic en «Calcular propuesta»\nEsperado: mensaje «No hay demanda pendiente de programar»",
+  "estado": "ok",
+  "detalle": "",
+  "segundos": 0.273
+ },
+ {
+  "prueba": "tests.test_matriz_produccion.HU05ProgramaYCorteTest.test_03_corte_formulario_valido",
+  "doc": "CP-HU05-03 | Precisión del algoritmo | Caja negra\nOptimizador de corte con el pedido P96 real\nEntrada: LH 16/60, pista 1, demanda P96\nEsperado: 1 corrida; remanente 28,56 m por hilera; método Gilmore–Gomory",
+  "estado": "ok",
+  "detalle": "",
+  "segundos": 0.423
+ },
+ {
+  "prueba": "tests.test_matriz_produccion.HU05ProgramaYCorteTest.test_04_corte_entradas_invalidas",
+  "doc": "CP-HU05-04 | Validación de entrada | Caja negra\nDemanda de corte mal escrita\nEntrada: «4,33 por 26», «0 x 5», «4,33 x 0», «abc», vacío\nEsperado: cada caso muestra un mensaje de formato o de valor; ninguno produce error del servidor",
+  "estado": "ok",
+  "detalle": "",
+  "segundos": 0.308
+ },
+ {
+  "prueba": "tests.test_matriz_produccion.HU05ProgramaYCorteTest.test_05_corte_hileras_fuera_de_rango",
+  "doc": "CP-HU05-05 | Validación de entrada | Caja negra\nNúmero de hileras fuera de rango\nEntrada: hileras = 0 y hileras = 21\nEsperado: el formulario rechaza ambos valores (rango 1–20)",
+  "estado": "ok",
+  "detalle": "",
+  "segundos": 0.464
+ },
+ {
+  "prueba": "tests.test_matriz_produccion.HU05ProgramaYCorteTest.test_06_corte_pieza_mas_larga",
+  "doc": "CP-HU05-06 | Validación de entrada | Caja negra\nPieza más larga que la longitud útil de la hilera\nEntrada: LH 16/60 en pista de 165 m; pieza de 161,26 m (útil 165 − 3,75 = 161,25 m)\nEsperado: mensaje «no cabe en la longitud útil»",
+  "estado": "ok",
+  "detalle": "",
+  "segundos": 0.341
+ },
+ {
+  "prueba": "tests.test_matriz_produccion.HU05ProgramaYCorteTest.test_07_reposicion_de_stock",
+  "doc": "CP-HU05-07 | Precisión del algoritmo | Integración\nReposición automática de una longitud bajo su punto de reorden\nEntrada: VP2 4,30 m como única longitud vendida (todo el SS de 20.100 ml); 70 piezas; reposición activada\nEsperado: la propuesta incluye piezas de 4,30 m a stock hasta 2 × ROP − 70 o más",
+  "estado": "ok",
+  "detalle": "",
+  "segundos": 0.266
+ },
+ {
+  "prueba": "tests.test_matriz_produccion.HU05ProgramaYCorteTest.test_08_comercial_no_programa",
+  "doc": "CP-HU05-08 | Validación de entrada | Caja negra\nUn rol sin permiso intenta generar el programa\nEntrada: usuario comercial hace POST a /produccion/programas/\nEsperado: 403 Acceso denegado; no se crea propuesta",
+  "estado": "ok",
+  "detalle": "",
+  "segundos": 0.367
+ },
+ {
+  "prueba": "tests.test_matriz_produccion.HU06ReglasTest.test_01_propuesta_muestra_balance",
+  "doc": "CP-HU06-01 | Comportamiento de la interfaz | Caja negra\nComparación EDD frente a agrupamiento en pantalla\nEntrada: pedidos de LH 16/60 y LH 10/60 alternados; «Calcular propuesta»\nEsperado: la propuesta muestra ambas reglas, el balance (cambios evitados, horas, atraso) y el % de ocupación",
+  "estado": "ok",
+  "detalle": "",
+  "segundos": 0.346
+ },
+ {
+  "prueba": "tests.test_matriz_produccion.HU07AprobarTest.test_01_aprobar",
+  "doc": "CP-HU07-01 | Integridad de datos | Caja negra\nAprobación del programa por Gerencia\nEntrada: programa en borrador; clic en «Aprobar programa»\nEsperado: estado Aprobado, con usuario y fecha de aprobación",
+  "estado": "ok",
+  "detalle": "",
+  "segundos": 0.195
+ },
+ {
+  "prueba": "tests.test_matriz_produccion.HU07AprobarTest.test_02_pista_no_aprueba",
+  "doc": "CP-HU07-02 | Validación de entrada | Caja negra\nUn encargado de pista intenta aprobar\nEntrada: usuario pista envía «aprobar»\nEsperado: el programa sigue en borrador",
+  "estado": "ok",
+  "detalle": "",
+  "segundos": 0.273
+ },
+ {
+  "prueba": "tests.test_matriz_produccion.HU07AprobarTest.test_03_aviso_borrador",
+  "doc": "CP-HU07-03 | Comportamiento de la interfaz | Caja negra\nAviso de programa no aprobado en el programa del día\nEntrada: encargado de pista abre el programa de mañana\nEsperado: aviso «Programa en borrador: pendiente de aprobación»",
+  "estado": "ok",
+  "detalle": "",
+  "segundos": 0.242
+ },
+ {
+  "prueba": "tests.test_matriz_produccion.HU10CierreCorridaTest.test_01_cierre_valido",
+  "doc": "CP-HU10-01 | Integridad de datos | Caja negra\nCierre de corrida con datos válidos\nEntrada: 168 + 168 piezas, remanente 59,4 m por hilera, ubicación F2\nEsperado: corrida cerrada, consumo por lote, 168 piezas de cada longitud en F2",
+  "estado": "ok",
+  "detalle": "",
+  "segundos": 0.306
+ },
+ {
+  "prueba": "tests.test_matriz_produccion.HU10CierreCorridaTest.test_02_remanente_negativo",
+  "doc": "CP-HU10-02 | Validación de entrada | Caja negra\nRemanente negativo\nEntrada: remanente = −1\nEsperado: error del formulario; nada se guarda",
+  "estado": "ok",
+  "detalle": "",
+  "segundos": 0.215
+ },
+ {
+  "prueba": "tests.test_matriz_produccion.HU10CierreCorridaTest.test_03_cantidad_negativa",
+  "doc": "CP-HU10-03 | Validación de entrada | Caja negra\nCantidad cortada negativa\nEntrada: −5 piezas de 4,50 m\nEsperado: mensaje en español; no se descuenta materia prima ni entra producto",
+  "estado": "ok",
+  "detalle": "",
+  "segundos": 0.217
+ },
+ {
+  "prueba": "tests.test_matriz_produccion.HU10CierreCorridaTest.test_04_cantidad_texto",
+  "doc": "CP-HU10-04 | Validación de entrada | Caja negra\nCantidad cortada con texto\nEntrada: 'ciento sesenta' en piezas de 4,50 m\nEsperado: mensaje claro en español (no un error técnico en inglés); nada se guarda",
+  "estado": "ok",
+  "detalle": "",
+  "segundos": 0.219
+ },
+ {
+  "prueba": "tests.test_matriz_produccion.HU10CierreCorridaTest.test_05_excede_longitud_de_pista",
+  "doc": "CP-HU10-05 | Validación de entrada | Caja negra\nPiezas + remanente mayores que la longitud de la pista\nEntrada: piezas que ocupan 105,6 m por hilera y remanente 70 m (total 175,6 m en una pista de 165 m)\nEsperado: se rechaza por inconsistente (la pista no admite más de 165 m por hilera)",
+  "estado": "ok",
+  "detalle": "",
+  "segundos": 0.223
+ },
+ {
+  "prueba": "tests.test_matriz_produccion.HU10CierreCorridaTest.test_06_cierre_doble",
+  "doc": "CP-HU10-06 | Integridad de datos | Integración\nIntento de cerrar dos veces la misma corrida\nEntrada: cierre válido y luego un segundo cierre\nEsperado: el segundo se rechaza; el consumo y el producto no se duplican",
+  "estado": "ok",
+  "detalle": "",
+  "segundos": 0.304
+ },
+ {
+  "prueba": "tests.test_matriz_produccion.HU10CierreCorridaTest.test_07_remanente_evitable",
+  "doc": "CP-HU10-07 | Precisión del algoritmo | Unitaria\nCálculo del remanente evitable\nEntrada: mínimo técnico VP = 1,70 m (Tabla 4.3); remanentes 1,50 / 1,70 / 2,10 m por hilera, 14 hileras\nEsperado: 0,00 / 0,00 / 5,60 m evitables (la corrida n.º 130 de la Tabla 5.8)",
+  "estado": "ok",
+  "detalle": "",
+  "segundos": 0.204
+ },
+ {
+  "prueba": "tests.test_matriz_produccion.HU10CierreCorridaTest.test_08_tolerancia_por_hilera",
+  "doc": "CP-HU10-08 | Validación de entrada | Caja negra\nTolerancia de 0,01 m por hilera en el cierre\nEntrada: 105,6 m de piezas + remanente 59,42 m (excede 0,02 m) y luego 59,41 m (excede 0,01 m)\nEsperado: el primero se rechaza; el segundo se acepta",
+  "estado": "ok",
+  "detalle": "",
+  "segundos": 0.225
+ },
+ {
+  "prueba": "tests.test_matriz_produccion.HU11EnsayosTest.test_01_ensayo_valido",
+  "doc": "CP-HU11-01 | Integridad de datos | Caja negra\nRegistro de un ensayo de 24 h\nEntrada: 24 MPa, fecha = día siguiente a la corrida\nEsperado: el ensayo queda ligado a la corrida y se informa «conforme»",
+  "estado": "ok",
+  "detalle": "",
+  "segundos": 0.253
+ },
+ {
+  "prueba": "tests.test_matriz_produccion.HU11EnsayosTest.test_02_resistencia_fuera_de_rango",
+  "doc": "CP-HU11-02 | Validación de entrada | Caja negra\nResistencia negativa, cero o absurda\nEntrada: −5 MPa, 0 MPa y 500 MPa\nEsperado: los tres se rechazan (rango físico 0 < MPa ≤ 100)",
+  "estado": "ok",
+  "detalle": "",
+  "segundos": 0.268
+ },
+ {
+  "prueba": "tests.test_matriz_produccion.HU11EnsayosTest.test_03_fecha_anterior_a_la_corrida",
+  "doc": "CP-HU11-03 | Validación de entrada | Caja negra\nEnsayo con fecha anterior al vaciado\nEntrada: corrida de hace 2 días; ensayo con fecha de hace 5 días\nEsperado: se rechaza; un ensayo no puede ser anterior a su corrida",
+  "estado": "ok",
+  "detalle": "",
+  "segundos": 0.219
+ },
+ {
+  "prueba": "tests.test_matriz_produccion.HU11EnsayosTest.test_04_rol_sin_permiso",
+  "doc": "CP-HU11-04 | Validación de entrada | Caja negra\nUn rol distinto de Laboratorio intenta registrar un ensayo\nEntrada: usuario pista envía un ensayo\nEsperado: no se registra",
+  "estado": "ok",
+  "detalle": "",
+  "segundos": 0.38
+ },
+ {
+  "prueba": "tests.test_matriz_produccion.HU12NormaTest.test_01_limites_de_la_norma",
+  "doc": "CP-HU12-01 | Precisión del algoritmo | Unitaria\nLímites de conformidad de la vigueta\nEntrada: 24 h con 20,99 / 21,00 MPa; 28 d con 30,99 / 31,00 MPa\nEsperado: no conforme / conforme en cada par",
+  "estado": "ok",
+  "detalle": "",
+  "segundos": 0.007
+ },
+ {
+  "prueba": "tests.test_matriz_produccion.HU12NormaTest.test_02_sin_norma",
+  "doc": "CP-HU12-02 | Precisión del algoritmo | Unitaria\nCasos sin mínimo definido y ensayo de transferencia de premoldeados\nEntrada: vigueta a 7 días; losa hueca a 28 días; losa hueca a 24 h con 5 y 25 MPa (mínimo para destensar 21)\nEsperado: «—» sin evaluación (no un falso «no conforme»); a 24 h la losa se evalúa contra la resistencia de transferencia",
+  "estado": "ok",
+  "detalle": "",
+  "segundos": 0.007
+ },
+ {
+  "prueba": "tests.test_matriz_produccion.HU12NormaTest.test_03_marca_en_pantalla",
+  "doc": "CP-HU12-03 | Comportamiento de la interfaz | Caja negra\nMarca visual de ensayos bajo el mínimo\nEntrada: un ensayo de 18 MPa a 24 h\nEsperado: la lista de ensayos muestra «Bajo el mínimo» y el porcentaje",
+  "estado": "ok",
+  "detalle": "",
+  "segundos": 0.206
+ },
+ {
+  "prueba": "tests.test_matriz_produccion.HU16ProgramaDiaTest.test_01_patron_visible",
+  "doc": "CP-HU16-01 | Comportamiento de la interfaz | Caja negra\nPatrón de corte en el programa del día\nEntrada: corrida de VP2 hoy con 12 × 4,50 m y 12 × 4,30 m por hilera\nEsperado: se ven las longitudes, las piezas por hilera y el total (168)",
+  "estado": "ok",
+  "detalle": "",
+  "segundos": 0.218
+ },
+ {
+  "prueba": "tests.test_matriz_produccion.HU16ProgramaDiaTest.test_02_fecha_invalida_en_url",
+  "doc": "CP-HU16-02 | Validación de entrada | Caja negra\nFecha mal escrita en la dirección\nEntrada: /produccion/programa-del-dia/?fecha=mañana\nEsperado: muestra el programa de hoy, sin error del servidor",
+  "estado": "ok",
+  "detalle": "",
+  "segundos": 0.207
+ },
+ {
+  "prueba": "tests.test_matriz_produccion.HU17VaciadoYCambiosTest.test_01_cambio_valido",
+  "doc": "CP-HU17-01 | Precisión del algoritmo | Caja negra\nCronometraje de un cambio de máquina\nEntrada: inicio 08:00, fin 09:30 de hoy\nEsperado: se registra con duración 1,5 h",
+  "estado": "ok",
+  "detalle": "",
+  "segundos": 0.204
+ },
+ {
+  "prueba": "tests.test_matriz_produccion.HU17VaciadoYCambiosTest.test_02_fin_antes_del_inicio",
+  "doc": "CP-HU17-02 | Validación de entrada | Caja negra\nFin anterior o igual al inicio\nEntrada: inicio 10:00, fin 09:00\nEsperado: error «El fin debe ser posterior al inicio»",
+  "estado": "ok",
+  "detalle": "",
+  "segundos": 0.222
+ },
+ {
+  "prueba": "tests.test_matriz_produccion.HU17VaciadoYCambiosTest.test_03_fin_futuro",
+  "doc": "CP-HU17-03 | Validación de entrada | Caja negra\nCambio registrado en el futuro\nEntrada: fin = mañana\nEsperado: error «No se pueden registrar cambios en el futuro»",
+  "estado": "ok",
+  "detalle": "",
+  "segundos": 0.251
+ },
+ {
+  "prueba": "tests.test_matriz_produccion.HU17VaciadoYCambiosTest.test_04_duracion_absurda",
+  "doc": "CP-HU17-04 | Validación de entrada | Caja negra\nDuración imposible para un cambio\nEntrada: inicio hace 3 días y fin hoy (≈ 72 h)\nEsperado: se rechaza (máximo 24 h); evita distorsionar el tiempo estándar",
+  "estado": "ok",
+  "detalle": "",
+  "segundos": 0.205
+ },
+ {
+  "prueba": "tests.test_matriz_produccion.HU17VaciadoYCambiosTest.test_05_iniciar_dos_veces",
+  "doc": "CP-HU17-05 | Integridad de datos | Integración\nIniciar el vaciado de una corrida ya iniciada\nEntrada: «Iniciar vaciado» dos veces\nEsperado: el segundo intento muestra «Solo se puede iniciar una corrida programada»",
+  "estado": "ok",
+  "detalle": "",
+  "segundos": 0.216
+ },
+ {
+  "prueba": "tests.test_matriz_produccion.HU17VaciadoYCambiosTest.test_06_anio_mal_escrito",
+  "doc": "CP-HU17-06 | Validación de entrada | Caja negra\nAño mal escrito en la pantalla de cambios\nEntrada: /produccion/cambios/?anio=veinticinco\nEsperado: muestra el año por defecto, sin error del servidor",
+  "estado": "ok",
+  "detalle": "",
+  "segundos": 0.209
+ },
+ {
+  "prueba": "tests.test_matriz_secuencia_regla.HU27SecuenciacionQuincenalTest.test_02_ventana_desde_el_lunes",
+  "doc": "CP-HU27-02 | Precisión del algoritmo | Unitaria\nLa quincena son dos semanas que empiezan en lunes\nEntrada: 30/12/2024 (lunes), 12/01/2025 (domingo), 13/01/2025 (lunes); ventana 7 y 30\nEsperado: las dos primeras en la misma quincena y la tercera en la siguiente; 7 = semana ISO; 30 = mes",
+  "estado": "ok",
+  "detalle": "",
+  "segundos": 0.0
+ },
+ {
+  "prueba": "tests.test_matriz_secuencia_regla.HU27SecuenciacionQuincenalTest.test_03_paso1_ventana",
+  "doc": "CP-HU27-03 | Precisión del algoritmo | Integración\nPaso 1: solo entran los premoldeados con fecha dentro de la quincena\nEntrada: losa comprometida a 5 días y placa comprometida a 20 días; ventana de 14 días\nEsperado: la propuesta programa la losa; la placa queda «para la quincena siguiente»; con ventana de 30 entran ambas",
+  "estado": "ok",
+  "detalle": "",
+  "segundos": 0.156
+ },
+ {
+  "prueba": "tests.test_matriz_secuencia_regla.HU27SecuenciacionQuincenalTest.test_04_pasos_3_y_4_agrupan",
+  "doc": "CP-HU27-04 | Precisión del algoritmo | Unitaria\nPasos 3 y 4: grupos por máquina y molde, ordenados por la fecha más temprana\nEntrada: extrusora con moldes A (días 3 y 5) y B (día 4) en una pista; molde montado C\nEsperado: secuencia A, A, B (2 cambios de molde frente a 3 en EDD) sin atrasos",
+  "estado": "ok",
+  "detalle": "",
+  "segundos": 0.0
+ },
+ {
+  "prueba": "tests.test_matriz_secuencia_regla.HU27SecuenciacionQuincenalTest.test_05_paso5_excepcion",
+  "doc": "CP-HU27-05 | Precisión del algoritmo | Integración\nPaso 5: un pedido que no admite espera se adelanta y la excepción se registra con su motivo\nEntrada: grupo A con fechas holgadas que la regla pone primero (molde montado) y un pedido B comprometido mañana\nEsperado: B se adelanta aunque genere un cambio; al guardar la regla quincenal queda una ExcepcionSecuencia",
+  "estado": "ok",
+  "detalle": "",
+  "segundos": 0.204
+ },
+ {
+  "prueba": "tests.test_matriz_secuencia_regla.HU27SecuenciacionQuincenalTest.test_06_paso6_un_dia_de_anticipacion",
+  "doc": "CP-HU27-06 | Validación de entrada | Caja negra\nPaso 6: el programa se aprueba al menos un día antes de su primera corrida\nEntrada: programa con una corrida hoy; otro con su primera corrida mañana\nEsperado: el primero no se aprueba y se informa el motivo; el segundo se aprueba",
+  "estado": "ok",
+  "detalle": "",
+  "segundos": 0.261
+ },
+ {
+  "prueba": "tests.test_matriz_secuencia_regla.HU28CambioEstandarizadoTest.test_01_checklist_obligatoria",
+  "doc": "CP-HU28-01 | Validación de entrada | Caja negra\nLa lista de verificación previa es obligatoria para registrar el fin del cambio\nEntrada: cambio viguetera → extrusora sin marcar «ganchos colocados»\nEsperado: se rechaza con el mensaje de la lista de verificación; no se guarda",
+  "estado": "ok",
+  "detalle": "",
+  "segundos": 0.205
+ },
+ {
+  "prueba": "tests.test_matriz_secuencia_regla.HU28CambioEstandarizadoTest.test_02_registro_valido",
+  "doc": "CP-HU28-02 | Integridad de datos | Caja negra\nRegistro del cambio con el tipo E→V / V→E / molde\nEntrada: viguetera → extrusora de 33 min con la lista completa\nEsperado: se guarda como cambio de máquina, 33,0 min, meta 33,0 min (Tabla 5.6); la pantalla muestra la media",
+  "estado": "ok",
+  "detalle": "",
+  "segundos": 0.21
+ },
+ {
+  "prueba": "tests.test_matriz_secuencia_regla.HU28CambioEstandarizadoTest.test_03_aviso_un_dia_antes",
+  "doc": "CP-HU28-03 | Comportamiento de la interfaz | Caja negra\nAviso del cambio un día antes con la reserva del cargador\nEntrada: pista 1 con vigueta ayer y una corrida de losa programada mañana\nEsperado: el programa de hoy avisa «Viguetera → extrusora en la pista 1» y «reserve el cargador»",
+  "estado": "ok",
+  "detalle": "",
+  "segundos": 0.21
+ },
+ {
+  "prueba": "tests.test_matriz_secuencia_regla.HU28CambioEstandarizadoTest.test_04_muestreo_cuadrilla",
+  "doc": "CP-HU28-04 | Validación de entrada | Caja negra\nOcupación de la cuadrilla por muestreo trimestral\nEntrada: 115 de 210 minutos-hombre; luego 250 de 210\nEsperado: el primero se guarda con 54,8 %; el segundo se rechaza",
+  "estado": "ok",
+  "detalle": "",
+  "segundos": 0.22
+ },
+ {
+  "prueba": "tests.test_matriz_secuencia_regla.HU29ReglaCombinacionTest.test_05_tabla_5_8_unitaria",
+  "doc": "CP-HU29-04 | Precisión del algoritmo | Unitaria\nOráculo Tabla 5.8 con la función de la regla\nEntrada: patrón de la corrida n.º 130 en pista de 165 m, mínimo 1,70 m, 14 hileras\nEsperado: 5,20 pasa de 12 a 13 piezas y 4,80 de 1 a 0; remanente 2,10 → 1,70 m; 5,60 m recuperados",
+  "estado": "ok",
+  "detalle": "",
+  "segundos": 0.0
+ },
+ {
+  "prueba": "tests.test_matriz_secuencia_regla.HU29ReglaCombinacionTest.test_06_agrega_con_corte",
+  "doc": "CP-HU29-05 | Precisión del algoritmo | Unitaria\nAgregar una pieza de stock más su corte de 1,5 cm\nEntrada: sobrante de 2,60 m; alta rotación con 2,50 m\nEsperado: con 4,20 m libres se agrega la de 3,10 m (4,30 + corte no cabe); con 2,60 m, una de 2,50 m (2,515 m con\nel corte) y el sobrante queda en 0,085 m",
+  "estado": "ok",
+  "detalle": "",
+  "segundos": 0.0
+ },
+ {
+  "prueba": "tests.test_matriz_secuencia_regla.HU29ReglaCombinacionTest.test_07_alta_rotacion_y_tope",
+  "doc": "CP-HU29-06 | Precisión del algoritmo | Unitaria\nSolo longitudes de alta rotación y tope anual del 5 % por longitud\nEntrada: corrida n.º 130 sin 5,20 entre las de alta rotación; luego con cupo 0 para 5,20 y 5,50\nEsperado: elige otra longitud que absorbe los 40 cm; si ninguna tiene cupo, no ajusta",
+  "estado": "ok",
+  "detalle": "",
+  "segundos": 0.0
+ },
+ {
+  "prueba": "tests.test_matriz_secuencia_regla.HU29ReglaCombinacionTest.test_08_premoldeado_no_modifica_medidas",
+  "doc": "CP-HU29-07 | Precisión del algoritmo | Unitaria\nPremoldeados: nunca se modifican las medidas del pedido\nEntrada: losa (mínimo 3,75 m) con 4,33 × 30 y sobrante de 31,35 m; sin medidas estándar y luego con 3,00 m estándar\nEsperado: sin estándar no hay ajuste; con estándar se agregan piezas de 3,00 m y las de 4,33 no cambian",
+  "estado": "ok",
+  "detalle": "",
+  "segundos": 0.0
+ },
+ {
+  "prueba": "tests.test_matriz_secuencia_regla.HU29ReglaCombinacionTest.test_09_programa_registra_el_ajuste",
+  "doc": "CP-HU29-08 | Integridad de datos | Integración\nEl programa usa la regla por defecto y registra lo ajustado para el tope anual\nEntrada: producción de 2025 de VP2 4,30 y 4,50 m (> 500 piezas); reposición de 4,30 m bajo su punto de reorden\nEsperado: la propuesta informa el ajuste; al guardarla, las piezas llevan ajuste_regla y el cupo del año baja",
+  "estado": "ok",
+  "detalle": "",
+  "segundos": 0.194
+ },
+ {
+  "prueba": "tests.test_matriz_secuencia_regla.OraculosRegistro2025Test.test_01_tabla_5_5",
+  "doc": "CP-HU27-01 | Precisión del algoritmo | Integración\nOráculo Tabla 5.5: cambios según la ventana de agrupamiento (registro 2025)\nEntrada: 468 registros de 2025; ventanas semanal, quincenal (dos semanas desde el lunes) y mensual\nEsperado: actual 83/76 (159); semanal 67/59 (−20,8 %, 6 d); quincenal 55/47 (−35,8 %, 12 d); mensual 33/32 (−59,1 %, 26 d, no respeta)",
+  "estado": "ok",
+  "detalle": "",
+  "segundos": 0.053
+ },
+ {
+  "prueba": "tests.test_matriz_secuencia_regla.OraculosRegistro2025Test.test_02_tabla_5_8_en_el_registro",
+  "doc": "CP-HU29-01 | Precisión del algoritmo | Integración\nOráculo Tabla 5.8: corrida n.º 130 (VP 4, pista 4, 14 hileras, 22/03/2025)\nEntrada: 5,30 × 6; 5,20 × 12; 5,10 × 12; 4,80 × 1; 2,70 × 1 por hilera; remanente 2,10 m; mínimo 1,70 m\nEsperado: alargar la pieza de 4,80 a 5,20 m; piezas 162,90 → 163,30 m; remanente 2,10 → 1,70; recupera 5,60 m",
+  "estado": "ok",
+  "detalle": "",
+  "segundos": 0.026
+ },
+ {
+  "prueba": "tests.test_matriz_secuencia_regla.OraculosRegistro2025Test.test_03_tabla_5_9_poblacion",
+  "doc": "CP-HU29-02 | Precisión del algoritmo | Integración\nRegla aplicada a todas las corridas de 2025 (la Tabla 5.9 usa una muestra de 211 que no se publica)\nEntrada: corridas cerradas de 2025 con el tope del 5 % por longitud\nEsperado: la vigueta recupera más del 95 % de su evitable (tabla: 99,1 %); los premoldeados entre un quinto y un\ntercio aprox. (tabla: 18,5–33,7 %); el total entre el 75 y el 90 % (tabla: 83,8 %)",
+  "estado": "ok",
+  "detalle": "",
+  "segundos": 0.267
+ },
+ {
+  "prueba": "tests.test_matriz_secuencia_regla.OraculosRegistro2025Test.test_04_pantalla_regla",
+  "doc": "CP-HU29-03 | Comportamiento de la interfaz | Caja negra\nPantalla de la regla con el ejemplo de la Tabla 5.8\nEntrada: gerencia aplica la regla al patrón de la corrida n.º 130 con el remanente registrado\nEsperado: muestra «Alargar 1 pieza de 4,80 m a 5,20 m» y 5,60 m recuperados; la simulación por muestra acepta los números",
+  "estado": "ok",
+  "detalle": "",
+  "segundos": 0.483
+ },
+ {
+  "prueba": "tests.test_matriz_seguimiento.HU02ReglaFechaComprometidaTest.test_06_regla1_vigueta_con_existencia",
+  "doc": "CP-HU02-06 | Precisión del algoritmo | Caja negra\nRegla 1: vigueta con existencia de todas sus longitudes\nEntrada: 140 piezas de VP2 4,30 m y 70 de VP1 3,00 m en el patio; pedido de 100 y 50\nEsperado: fecha = día hábil siguiente; el pedido pasa de Confirmado a Reservado sin programarse",
+  "estado": "ok",
+  "detalle": "",
+  "segundos": 0.281
+ },
+ {
+  "prueba": "tests.test_matriz_seguimiento.HU02ReglaFechaComprometidaTest.test_07_regla2_corrida_programada",
+  "doc": "CP-HU02-07 | Precisión del algoritmo | Unitaria\nRegla 2: vigueta sin existencia de una longitud, con corrida programada del mismo tipo\nEntrada: VP2 4,30 m con stock y 4,50 m sin stock; corrida de VP2 programada a 3 días\nEsperado: fecha = día hábil siguiente al corte (vaciado + 1 día hábil de corte + 1)",
+  "estado": "ok",
+  "detalle": "",
+  "segundos": 0.038
+ },
+ {
+  "prueba": "tests.test_matriz_seguimiento.HU02ReglaFechaComprometidaTest.test_08_regla2_sin_corrida_programada",
+  "doc": "CP-HU02-08 | Precisión del algoritmo | Unitaria\nRegla 2 sin corrida programada del tipo\nEntrada: VP3 de 4,90 m sin existencia ni corrida; pistas de vigueta libres\nEsperado: primera ventana de la viguetera (mañana hábil) + corte + 1 día hábil",
+  "estado": "ok",
+  "detalle": "",
+  "segundos": 0.03
+ },
+ {
+  "prueba": "tests.test_matriz_seguimiento.HU02ReglaFechaComprometidaTest.test_09_regla3_premoldeado_y_margen_editable",
+  "doc": "CP-HU02-09 | Precisión del algoritmo | Unitaria\nRegla 3: premoldeado con pista y extrusora libres y materia prima cubierta\nEntrada: LH 16/60 4,33 m × 40; luego el margen editado de 2 a 0 días hábiles\nEsperado: vaciado + 1 + 2 días hábiles; con margen 0, vaciado + 1",
+  "estado": "ok",
+  "detalle": "",
+  "segundos": 0.093
+ },
+ {
+  "prueba": "tests.test_matriz_seguimiento.HU02ReglaFechaComprometidaTest.test_10_regla3_materia_prima_no_cubierta",
+  "doc": "CP-HU02-10 | Precisión del algoritmo | Integración\nRegla 3 con la materia prima no cubierta\nEntrada: sin cemento en almacén; orden de compra pendiente con entrega esperada a 5 días\nEsperado: el vaciado se corre a la entrega esperada; fecha = entrega + 3 días hábiles",
+  "estado": "ok",
+  "detalle": "",
+  "segundos": 0.066
+ },
+ {
+  "prueba": "tests.test_matriz_seguimiento.HU02ReglaFechaComprometidaTest.test_11_regla4_aviso_al_cliente",
+  "doc": "CP-HU02-11 | Comportamiento de la interfaz | Caja negra\nRegla 4: la fecha calculada supera la solicitada\nEntrada: losa de 1 corrida solicitada para mañana\nEsperado: la pantalla avisa «Informe la fecha al cliente antes de aceptar»",
+  "estado": "ok",
+  "detalle": "",
+  "segundos": 0.327
+ },
+ {
+  "prueba": "tests.test_matriz_seguimiento.HU02ReglaFechaComprometidaTest.test_12_dias_habiles",
+  "doc": "CP-HU02-12 | Precisión del algoritmo | Unitaria\nLa fecha se cuenta en días hábiles (lunes a sábado, 313 al año)\nEntrada: confirmación un sábado; vigueta con existencia\nEsperado: se compromete el lunes siguiente, no el domingo",
+  "estado": "ok",
+  "detalle": "",
+  "segundos": 0.03
+ },
+ {
+  "prueba": "tests.test_matriz_seguimiento.HU04CicloEstadosTest.test_06_premoldeado_seis_estados",
+  "doc": "CP-HU04-06 | Integridad de datos | Integración\nUn premoldeado recorre los seis estados del Cuadro 5.3\nEntrada: LH 16/60 4,33 m × 20; corrida asignada, iniciada, cerrada con ensayo conforme, reservada y despachada\nEsperado: Confirmado → Programado → En producción → En patio → Reservado → Despachado, con responsable",
+  "estado": "ok",
+  "detalle": "",
+  "segundos": 0.122
+ },
+ {
+  "prueba": "tests.test_matriz_seguimiento.HU04CicloEstadosTest.test_07_en_patio_exige_ensayo_conforme",
+  "doc": "CP-HU04-07 | Integridad de datos | Integración\nEn patio exige el ensayo de transferencia conforme\nEntrada: corrida cerrada sin ensayo; luego ensayo de 24 h de 25 MPa registrado por laboratorio\nEsperado: sigue En producción hasta el ensayo; con el ensayo conforme pasa a En patio",
+  "estado": "ok",
+  "detalle": "",
+  "segundos": 0.301
+ },
+ {
+  "prueba": "tests.test_matriz_seguimiento.HU04CicloEstadosTest.test_08_ensayo_no_conforme_impide_cortar",
+  "doc": "CP-HU04-08 | Validación de entrada | Integración\nEnsayo de transferencia bajo el mínimo para destensar\nEntrada: cierre con 15 MPa (mínimo de la vigueta 21 MPa)\nEsperado: se rechaza el corte; la corrida no se cierra ni descuenta materia prima",
+  "estado": "ok",
+  "detalle": "",
+  "segundos": 0.018
+ },
+ {
+  "prueba": "tests.test_matriz_seguimiento.HU04CicloEstadosTest.test_09_reserva_sin_piezas",
+  "doc": "CP-HU04-09 | Validación de entrada | Integración\nReservar sin piezas libres en el patio\nEntrada: pedido En patio cuyas piezas fueron apartadas por otro pedido de stock\nEsperado: la reserva se rechaza con un mensaje que indica las piezas libres",
+  "estado": "ok",
+  "detalle": "",
+  "segundos": 0.111
+ },
+ {
+  "prueba": "tests.test_matriz_seguimiento.HU04CicloEstadosTest.test_10_solo_reservado_se_despacha",
+  "doc": "CP-HU18-09 | Integridad de datos | Caja negra\nSolo un pedido Reservado puede despacharse\nEntrada: pedido En patio (sin reserva) y el mismo pedido ya Reservado\nEsperado: el despacho se rechaza En patio y se acepta Reservado",
+  "estado": "ok",
+  "detalle": "",
+  "segundos": 0.345
+ },
+ {
+  "prueba": "tests.test_matriz_seguimiento.HU04CicloEstadosTest.test_11_migracion_producido",
+  "doc": "CP-HU04-10 | Integridad de datos | Unitaria\nMigración del estado «Producido»\nEntrada: un pedido guardado con el estado anterior «producido»\nEsperado: la migración lo deja «En patio»",
+  "estado": "ok",
+  "detalle": "",
+  "segundos": 0.006
+ },
+ {
+  "prueba": "tests.test_matriz_seguimiento.HU24CambiosYAlertasTest.test_01_cambio_sin_motivo",
+  "doc": "CP-HU24-01 | Validación de entrada | Caja negra\nCambio de fecha comprometida sin motivo\nEntrada: nueva fecha a 10 días y motivo vacío\nEsperado: «Indique el motivo»; la fecha no cambia y no se registra nada",
+  "estado": "ok",
+  "detalle": "",
+  "segundos": 0.358
+ },
+ {
+  "prueba": "tests.test_matriz_seguimiento.HU24CambiosYAlertasTest.test_02_otro_sin_detalle",
+  "doc": "CP-HU24-02 | Validación de entrada | Unitaria\nMotivo «Otro» sin descripción y motivo fuera de la lista\nEntrada: motivo='otro' con detalle vacío; motivo='lluvia'\nEsperado: ambos se rechazan",
+  "estado": "ok",
+  "detalle": "",
+  "segundos": 0.065
+ },
+ {
+  "prueba": "tests.test_matriz_seguimiento.HU24CambiosYAlertasTest.test_03_cambio_valido",
+  "doc": "CP-HU24-03 | Integridad de datos | Caja negra\nCambio de fecha con motivo de la lista\nEntrada: nueva fecha a 12 días, motivo «Materia prima no cubierta»\nEsperado: se guarda fecha anterior, nueva, motivo, usuario y fecha-hora; el pedido toma la nueva fecha",
+  "estado": "ok",
+  "detalle": "",
+  "segundos": 0.251
+ },
+ {
+  "prueba": "tests.test_matriz_seguimiento.HU24CambiosYAlertasTest.test_04_alerta_materia_prima",
+  "doc": "CP-HU24-04 | Precisión del algoritmo | Integración\nAlerta: el requerimiento de materiales de la corrida no está cubierto\nEntrada: corrida programada del pedido que consume más cemento del que hay y sin órdenes pendientes\nEsperado: alerta de tipo «mp» para el área comercial",
+  "estado": "ok",
+  "detalle": "",
+  "segundos": 0.105
+ },
+ {
+  "prueba": "tests.test_matriz_seguimiento.HU24CambiosYAlertasTest.test_05_alerta_corrida_no_iniciada",
+  "doc": "CP-HU24-05 | Precisión del algoritmo | Integración\nAlerta: la corrida no se inició en la fecha prevista\nEntrada: corrida del pedido programada para ayer y aún «Programada»\nEsperado: alerta de tipo «corrida»; la página de alertas la muestra al área comercial",
+  "estado": "ok",
+  "detalle": "",
+  "segundos": 0.39
+ },
+ {
+  "prueba": "tests.test_matriz_seguimiento.HU24CambiosYAlertasTest.test_06_alerta_ensayo",
+  "doc": "CP-HU24-06 | Precisión del algoritmo | Integración\nAlerta: el ensayo de transferencia no alcanza la resistencia para destensar\nEntrada: corrida del pedido en proceso con ensayo de 24 h de 12 MPa\nEsperado: alerta de tipo «ensayo»",
+  "estado": "ok",
+  "detalle": "",
+  "segundos": 0.084
+ },
+ {
+  "prueba": "tests.test_matriz_seguimiento.HU24CambiosYAlertasTest.test_07_indicadores_tabla_5_13",
+  "doc": "CP-HU24-07 | Precisión del algoritmo | Unitaria\nIndicadores de cumplimiento por familia (Tabla 5.13)\nEntrada: 2 pedidos de vigueta (1 a tiempo) y 1 de premoldeado a tiempo; 1 pedido sin fecha\nEsperado: vigueta 50 %, premoldeado 100 %, con fecha comprometida 75 %",
+  "estado": "ok",
+  "detalle": "",
+  "segundos": 0.11
+ },
+ {
+  "prueba": "tests.test_matriz_tablero.HU31TableroTest.test_01_trece_indicadores",
+  "doc": "CP-HU31-01 | Comportamiento de la interfaz | Caja negra\nLos 13 indicadores de la Tabla 5.14 con su línea base, meta y frecuencia\nEntrada: gerencia abre el tablero\nEsperado: 13 indicadores en 6 componentes; p. ej. aprovechamiento 98,7 → 98,9 % mensual y cambios 40,9 → 63,7 % quincenal",
+  "estado": "ok",
+  "detalle": "",
+  "segundos": 0.446
+ },
+ {
+  "prueba": "tests.test_matriz_tablero.HU31TableroTest.test_02_semaforo",
+  "doc": "CP-HU31-02 | Precisión del algoritmo | Unitaria\nRegla del semáforo\nEntrada: cumplimiento de la vigueta (meta 95 %) con 96, 86 y 85; fracción evitable (meta ≤ 3,6 %) con 3,9 y 4,0;\nseñal de rastreo 3,9 y −4,1; utilización 47 % y 105 %\nEsperado: verde/amarillo/rojo; amarillo/rojo; verde/rojo; control/rojo; sin dato en gris",
+  "estado": "ok",
+  "detalle": "",
+  "segundos": 0.0
+ },
+ {
+  "prueba": "tests.test_matriz_tablero.HU31TableroTest.test_03_indicadores_de_produccion",
+  "doc": "CP-HU31-03 | Precisión del algoritmo | Integración\nIndicadores 1, 2, 4, 5 y 6 con registros del mes\nEntrada: VP2 cerrada (105,6 m/hilera, remanente 59,4 m, mínimo 1,70); cambio de máquina de 30 min; muestreo 115/210\nEsperado: aprovechamiento 1478,4/(1478,4+831,6) = 64,0 %; evitable 807,8/831,6 = 97,1 %; 30 min; 54,8 %;\nutilización = 1 / (días hábiles × 3)",
+  "estado": "ok",
+  "detalle": "",
+  "segundos": 0.071
+ },
+ {
+  "prueba": "tests.test_matriz_tablero.HU31TableroTest.test_04_alerta_senal_y_cobertura",
+  "doc": "CP-HU31-04 | Precisión del algoritmo | Integración\nIndicadores de alerta: señal de rastreo y cobertura de cemento y acero\nEntrada: venta de septiembre de 2026 = 18.200 ml; cemento con saldo de un día de consumo programado\nEsperado: en septiembre de 2026 la señal (−4,09) aparece en rojo con aviso; la cobertura menor que el plazo, en rojo",
+  "estado": "ok",
+  "detalle": "",
+  "segundos": 0.567
+ },
+ {
+  "prueba": "tests.test_matriz_tablero.HU31TableroTest.test_05_indicadores_de_pedidos_e_inventario",
+  "doc": "CP-HU31-05 | Precisión del algoritmo | Integración\nIndicadores 9 a 12\nEntrada: conteo de cemento 980 con 1.000 en el sistema; vigueta despachada a tiempo y premoldeado atrasado;\nun pedido sin fecha comprometida de tres\nEsperado: diferencia 2,0 % (verde); vigueta 100 %; premoldeados 0 %; con fecha 66,7 %",
+  "estado": "ok",
+  "detalle": "",
+  "segundos": 0.09
+ },
+ {
+  "prueba": "tests.test_matriz_tablero.HU31TableroTest.test_06_transcripcion_manual",
+  "doc": "CP-HU31-06 | Precisión del algoritmo | Unitaria\nIndicador 13: horas de transcripción\nEntrada: año con corridas registradas en el sistema (origen «sistema»)\nEsperado: 0 h (registro en origen); un año importado del Excel equivale a 104 h",
+  "estado": "ok",
+  "detalle": "",
+  "segundos": 0.056
+ },
+ {
+  "prueba": "tests.test_matriz_tablero.HU31TableroTest.test_07_vista_por_area",
+  "doc": "CP-HU31-07 | Validación de entrada | Caja negra\nCada área ve sus indicadores; gerencia y consulta, el tablero completo\nEntrada: comercial, almacén y pista abren el tablero; pista intenta abrir la línea base\nEsperado: comercial 10–12; almacén 8–9; pista 3–5; la línea base es 403 para pista",
+  "estado": "ok",
+  "detalle": "",
+  "segundos": 2.045
+ },
+ {
+  "prueba": "tests.test_matriz_tablero.HU31TableroTest.test_08_evolucion_y_exportacion",
+  "doc": "CP-HU31-08 | Comportamiento de la interfaz | Caja negra\nEvolución de 12 meses y reporte mensual exportable\nEntrada: mes 2026-09; exportar; luego un mes mal escrito\nEsperado: 12 etiquetas (Oct 25 … Sep 26); el .xlsx trae los 13 indicadores con sus 12 meses; el mes inválido no rompe la página",
+  "estado": "ok",
+  "detalle": "",
+  "segundos": 0.932
+ },
+ {
+  "prueba": "tests.test_pedidos.PedidosTest.test_a_tiempo",
+  "doc": "",
+  "estado": "ok",
+  "detalle": "",
+  "segundos": 0.021
+ },
+ {
+  "prueba": "tests.test_pedidos.PedidosTest.test_atrasado_si_se_despacha_despues_de_lo_comprometido",
+  "doc": "",
+  "estado": "ok",
+  "detalle": "",
+  "segundos": 0.019
+ },
+ {
+  "prueba": "tests.test_pedidos.PedidosTest.test_estados_del_pedido",
+  "doc": "",
+  "estado": "ok",
+  "detalle": "",
+  "segundos": 0.081
+ },
+ {
+  "prueba": "tests.test_pedidos.PedidosTest.test_pedidos_comprometidos_reservan_capacidad",
+  "doc": "",
+  "estado": "ok",
+  "detalle": "",
+  "segundos": 0.196
+ },
+ {
+  "prueba": "tests.test_pedidos.PedidosTest.test_promesa_respeta_capacidad_de_la_maquina",
+  "doc": "",
+  "estado": "ok",
+  "detalle": "",
+  "segundos": 0.063
+ },
+ {
+  "prueba": "tests.test_pedidos.PedidosTest.test_promesa_respeta_capacidad_de_pistas",
+  "doc": "",
+  "estado": "ok",
+  "detalle": "",
+  "segundos": 0.173
+ },
+ {
+  "prueba": "tests.test_pedidos.PedidosTest.test_vigueta_con_stock_se_promete_en_24_h",
+  "doc": "",
+  "estado": "ok",
+  "detalle": "",
+  "segundos": 0.06
+ },
+ {
+  "prueba": "tests.test_reorden.ReordenSistemaTest.test_plazo_sale_de_las_ordenes_de_compra",
+  "doc": "",
+  "estado": "ok",
+  "detalle": "",
+  "segundos": 0.033
+ },
+ {
+  "prueba": "tests.test_roles.RolesTest.test_administrador_ve_todo",
+  "doc": "",
+  "estado": "ok",
+  "detalle": "",
+  "segundos": 0.482
+ },
+ {
+  "prueba": "tests.test_roles.RolesTest.test_anonimo_va_al_login",
+  "doc": "",
+  "estado": "ok",
+  "detalle": "",
+  "segundos": 0.001
+ },
+ {
+  "prueba": "tests.test_roles.RolesTest.test_auditoria_registra_usuario",
+  "doc": "",
+  "estado": "ok",
+  "detalle": "",
+  "segundos": 0.311
+ },
+ {
+  "prueba": "tests.test_roles.RolesTest.test_menu_filtrado",
+  "doc": "",
+  "estado": "ok",
+  "detalle": "",
+  "segundos": 0.42
+ },
+ {
+  "prueba": "tests.test_roles.RolesTest.test_permitido_y_prohibido_por_rol",
+  "doc": "",
+  "estado": "ok",
+  "detalle": "",
+  "segundos": 1.645
+ },
+ {
+  "prueba": "tests.test_cambios.CambiosEjemploTest.test_minimo_por_programacion_dinamica",
+  "doc": "",
+  "estado": "ok",
+  "detalle": "",
+  "segundos": 0.0
+ },
+ {
+  "prueba": "tests.test_cambios.CambiosEjemploTest.test_secuencia_de_ejemplo",
+  "doc": "",
+  "estado": "ok",
+  "detalle": "",
+  "segundos": 0.0
+ },
+ {
+  "prueba": "tests.test_cambios.CambiosEjemploTest.test_secuenciacion_agrupa_sin_atrasar",
+  "doc": "",
+  "estado": "ok",
+  "detalle": "",
+  "segundos": 0.0
+ },
+ {
+  "prueba": "tests.test_corte.CorteTest.test_caso_donde_gilmore_gomory_gana",
+  "doc": "",
+  "estado": "ok",
+  "detalle": "",
+  "segundos": 0.037
+ },
+ {
+  "prueba": "tests.test_corte.CorteTest.test_heuristica_sin_solver",
+  "doc": "",
+  "estado": "ok",
+  "detalle": "",
+  "segundos": 0.0
+ },
+ {
+  "prueba": "tests.test_corte.CorteTest.test_p96_no_peor_que_ffd_y_nunca_negativo",
+  "doc": "",
+  "estado": "ok",
+  "detalle": "",
+  "segundos": 0.02
+ },
+ {
+  "prueba": "tests.test_corte.CorteTest.test_pieza_mas_larga_que_la_hilera",
+  "doc": "",
+  "estado": "ok",
+  "detalle": "",
+  "segundos": 0.0
+ },
+ {
+  "prueba": "tests.test_corte.CorteTest.test_relleno_reduce_el_remanente",
+  "doc": "",
+  "estado": "ok",
+  "detalle": "",
+  "segundos": 0.04
+ },
+ {
+  "prueba": "tests.test_corte.CorteTest.test_varias_corridas_optimo_no_peor_que_ffd",
+  "doc": "",
+  "estado": "ok",
+  "detalle": "",
+  "segundos": 1.033
+ },
+ {
+  "prueba": "tests.test_matriz_algoritmos.CambiosAlgoritmoTest.test_01_minimo_por_fuerza_bruta",
+  "doc": "CP-ALG-05 | Precisión del algoritmo | Unitaria\nMínimo de cambios: programación dinámica frente a fuerza bruta\nEntrada: 300 secuencias aleatorias de 1 a 4 meses con 1 a 4 grupos por mes\nEsperado: la programación dinámica da el mismo mínimo que probar todos los órdenes posibles",
+  "estado": "ok",
+  "detalle": "",
+  "segundos": 1.972
+ },
+ {
+  "prueba": "tests.test_matriz_algoritmos.CambiosAlgoritmoTest.test_02_reales_nunca_menores_que_minimos",
+  "doc": "CP-ALG-06 | Precisión del algoritmo | Unitaria\nCoherencia entre cambios reales y mínimos\nEntrada: 100 historiales aleatorios de 1 a 3 pistas y 5 a 60 corridas\nEsperado: en cada pista mínimos ≤ reales, y ambos ≥ 0",
+  "estado": "ok",
+  "detalle": "",
+  "segundos": 0.059
+ },
+ {
+  "prueba": "tests.test_matriz_algoritmos.CorteAlgoritmoTest.test_01_optimo_exacto",
+  "doc": "CP-ALG-01 | Precisión del algoritmo | Unitaria\nGilmore–Gomory frente a la solución exacta por fuerza bruta\nEntrada: 150 instancias aleatorias (semilla 2026) de 5 a 10 piezas, barra útil 10–20 m\nEsperado: el método del sistema usa el mínimo número de corridas en todas las instancias",
+  "estado": "ok",
+  "detalle": "",
+  "segundos": 5.803
+ },
+ {
+  "prueba": "tests.test_matriz_algoritmos.CorteAlgoritmoTest.test_02_invariantes_del_corte",
+  "doc": "CP-ALG-02 | Precisión del algoritmo | Unitaria\nInvariantes del corte en 200 casos realistas de vigueta y losa\nEntrada: 200 demandas aleatorias (1–12 longitudes de 1,00 a 7,60 m, 1–400 piezas), pistas de 165 m\nEsperado: demanda cubierta, nada más que el redondeo a hileras sobra, remanente ≥ mínimo técnico, óptimo ≤ FFD",
+  "estado": "ok",
+  "detalle": "",
+  "segundos": 179.336
+ },
+ {
+  "prueba": "tests.test_matriz_algoritmos.CorteAlgoritmoTest.test_03_pieza_exacta",
+  "doc": "CP-ALG-03 | Precisión del algoritmo | Unitaria\nPieza que ocupa exactamente la longitud útil y pieza 1 cm mayor\nEntrada: pista 165 m, mínimo 4,00 m; piezas de 161,00 m y de 161,01 m\nEsperado: 161,00 m cabe con remanente 4,00 m; 161,01 m se rechaza",
+  "estado": "ok",
+  "detalle": "",
+  "segundos": 0.015
+ },
+ {
+  "prueba": "tests.test_matriz_algoritmos.CorteAlgoritmoTest.test_04_relleno",
+  "doc": "CP-ALG-04 | Precisión del algoritmo | Unitaria\nRelleno con stock: óptimo frente a fuerza bruta\nEntrada: 300 sobrantes aleatorios de 0 a 30 m; longitudes de relleno 2,50 / 3,00 / 3,50 / 4,00 m\nEsperado: el relleno nunca excede el sobrante y aprovecha lo máximo posible",
+  "estado": "ok",
+  "detalle": "",
+  "segundos": 1.588
+ },
+ {
+  "prueba": "tests.test_matriz_algoritmos.InventarioAlgoritmoTest.test_01_rop_formula",
+  "doc": "CP-ALG-09 | Precisión del algoritmo | Unitaria\nROP y SS frente al cálculo directo de la fórmula\nEntrada: 200 series aleatorias de consumo (5–90 días), plazos 1–10 días, niveles de servicio 0,80–0,99\nEsperado: ROP = d̄·L + z·σd·√L con error < 10⁻⁶",
+  "estado": "ok",
+  "detalle": "",
+  "segundos": 0.079
+ },
+ {
+  "prueba": "tests.test_matriz_algoritmos.InventarioAlgoritmoTest.test_02_nivel_servicio_invalido",
+  "doc": "CP-ALG-10 | Validación de entrada | Unitaria\nNivel de servicio fuera de rango en la fórmula\nEntrada: 0,3 y 1,0\nEsperado: ValueError «El nivel de servicio debe estar entre 0,5 y 1»",
+  "estado": "ok",
+  "detalle": "",
+  "segundos": 0.0
+ },
+ {
+  "prueba": "tests.test_matriz_algoritmos.InventarioAlgoritmoTest.test_03_abc_limites",
+  "doc": "CP-ALG-11 | Precisión del algoritmo | Unitaria\nLímites de la clasificación ABC\nEntrada: valores 80, 15 y 5 (acumulados previos 0 %, 80 %, 95 %); un insumo sin precio\nEsperado: A, B, C y C",
+  "estado": "ok",
+  "detalle": "",
+  "segundos": 0.0
+ },
+ {
+  "prueba": "tests.test_matriz_algoritmos.InventarioAlgoritmoTest.test_04_stock_emergencia_limites",
+  "doc": "CP-ALG-12 | Precisión del algoritmo | Unitaria\nLímites del stock de emergencia de vigueta\nEntrada: longitudes 3,49 / 3,50 / 5,00 / 5,01 m\nEsperado: 0 / 140 / 140 / 70 piezas",
+  "estado": "ok",
+  "detalle": "",
+  "segundos": 0.0
+ },
+ {
+  "prueba": "tests.test_matriz_algoritmos.SecuenciacionAlgoritmoTest.test_01_capacidad_respetada",
+  "doc": "CP-ALG-07 | Precisión del algoritmo | Unitaria\nRestricciones de capacidad del programa\nEntrada: 100 conjuntos aleatorios de 5 a 40 corridas de vigueta y premoldeado, con las tres reglas (EDD, agrupada y quincenal)\nEsperado: nunca dos corridas en la misma pista y día; nunca más corridas que la capacidad diaria de cada máquina; solo pistas permitidas",
+  "estado": "ok",
+  "detalle": "",
+  "segundos": 0.521
+ },
+ {
+  "prueba": "tests.test_matriz_algoritmos.SecuenciacionAlgoritmoTest.test_02_agrupar_no_atrasa",
+  "doc": "CP-ALG-08 | Precisión del algoritmo | Unitaria\nEl agrupamiento nunca empeora el cumplimiento\nEntrada: 100 conjuntos aleatorios de corridas de extrusora con 3 moldes\nEsperado: corridas atrasadas y atraso total con agrupamiento ≤ que con EDD",
+  "estado": "ok",
+  "detalle": "",
+  "segundos": 0.454
+ },
+ {
+  "prueba": "tests.test_reorden.ReordenFormulaTest.test_plazo_constante",
+  "doc": "",
+  "estado": "ok",
+  "detalle": "",
+  "segundos": 0.0
+ },
+ {
+  "prueba": "tests.test_reorden.ReordenFormulaTest.test_plazo_variable",
+  "doc": "",
+  "estado": "ok",
+  "detalle": "",
+  "segundos": 0.0
+ }
+]

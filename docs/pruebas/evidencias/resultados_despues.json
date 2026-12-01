@@ -6,6 +6,7 @@
   "url": "/",
   "estado_http": null,
   "captura": "despues_BUG-15.png",
+  "fuente": "Datos de demostración generados por el sistema; no corresponden a resultados de la empresa.",
   "titulo_pagina": "Inicio · Sistema de gestión",
   "error_servidor": false,
   "mensajes": [],
@@ -18,6 +19,7 @@
   "url": "/pedidos/nuevo/",
   "estado_http": null,
   "captura": "despues_BUG-01.png",
+  "fuente": "Datos de demostración generados por el sistema; no corresponden a resultados de la empresa.",
   "titulo_pagina": "Pedido confirmado · Sistema de gestión",
   "error_servidor": false,
   "mensajes": [],
@@ -32,6 +34,7 @@
   "url": "/inventario/ordenes-compra/",
   "estado_http": null,
   "captura": "despues_BUG-03.png",
+  "fuente": "Datos de demostración generados por el sistema; no corresponden a resultados de la empresa.",
   "titulo_pagina": "Órdenes de compra · Sistema de gestión",
   "error_servidor": false,
   "mensajes": [],
@@ -44,9 +47,10 @@
   "id": "BUG-04",
   "titulo": "Tablero con el año escrito como texto (?anio=dosmil)",
   "fase": "despues",
-  "url": "/reportes/tablero/?anio=dosmil",
+  "url": "/reportes/tablero/linea-base/?anio=dosmil",
   "estado_http": 200,
   "captura": "despues_BUG-04.png",
+  "fuente": "Datos de demostración generados por el sistema; no corresponden a resultados de la empresa.",
   "titulo_pagina": "Tablero de indicadores · Sistema de gestión",
   "error_servidor": false,
   "mensajes": [],
@@ -56,13 +60,14 @@
   "id": "BUG-06",
   "titulo": "Cierre con piezas (105,6 m) + remanente (70 m) mayores que la pista de 165 m",
   "fase": "despues",
-  "url": "/produccion/corridas/537/cerrar/",
+  "url": "/produccion/corridas/541/cerrar/",
   "estado_http": null,
   "captura": "despues_BUG-06.png",
+  "fuente": "Datos de demostración generados por el sistema; no corresponden a resultados de la empresa.",
   "titulo_pagina": "Cerrar corrida · Sistema de gestión",
   "error_servidor": false,
   "mensajes": [
-   "Las piezas (105.60 m por hilera) más el remanente (70 m) suman 175.60 m por hilera y superan la pista de 165.00 m. Revise las cantidades cortadas o el remanente medido."
+   "Las piezas (105.60 m por hilera) más el remanente (70 m) suman 175.60 m por hilera y superan la pista de 165.00 m (tolerancia 0.01 m). Revise las cantidades cortadas o el remanente medido."
   ],
   "errores_formulario": []
  },
@@ -70,10 +75,11 @@
   "id": "BUG-07",
   "titulo": "Ensayo de resistencia con −5 MPa",
   "fase": "despues",
-  "url": "/produccion/corridas/535/",
+  "url": "/produccion/corridas/538/",
   "estado_http": null,
   "captura": "despues_BUG-07.png",
-  "titulo_pagina": "Corrida C261116-5 · Sistema de gestión",
+  "fuente": "Datos de demostración generados por el sistema; no corresponden a resultados de la empresa.",
+  "titulo_pagina": "Corrida C261128-5 · Sistema de gestión",
   "error_servidor": false,
   "mensajes": [
    "Revise los datos del ensayo: La resistencia debe ser mayor que 0 y como máximo 100 MPa."
@@ -87,6 +93,7 @@
   "url": "/inventario/ingreso/",
   "estado_http": null,
   "captura": "despues_BUG-08.png",
+  "fuente": "Datos de demostración generados por el sistema; no corresponden a resultados de la empresa.",
   "titulo_pagina": "Ingreso de materia prima · Sistema de gestión",
   "error_servidor": false,
   "mensajes": [],
@@ -101,9 +108,12 @@
   "url": "/produccion/programa-del-dia/?fecha=ma%C3%B1ana",
   "estado_http": 200,
   "captura": "despues_BUG-12.png",
+  "fuente": "Datos de demostración generados por el sistema; no corresponden a resultados de la empresa.",
   "titulo_pagina": "Programa del día · Sistema de gestión",
   "error_servidor": false,
-  "mensajes": [],
+  "mensajes": [
+   "Aviso para mañana (01/12): reserve el cargador.\nExtrusora → viguetera en la pista 1 — meta 26,2 min con el método estandarizado (Tabla 5.6). Adelante hoy los pasos externos: molde, ganchos y lista de verificación."
+  ],
   "errores_formulario": []
  },
  {
@@ -113,6 +123,7 @@
   "url": "/produccion/cambios/",
   "estado_http": null,
   "captura": "despues_BUG-13.png",
+  "fuente": "Datos de demostración generados por el sistema; no corresponden a resultados de la empresa.",
   "titulo_pagina": "Cambios de máquina y de molde · Sistema de gestión",
   "error_servidor": false,
   "mensajes": [],
@@ -124,14 +135,245 @@
   "id": "BUG-14",
   "titulo": "Despacho con la cantidad escrita como texto (validación del navegador desactivada)",
   "fase": "despues",
-  "url": "/pedidos/143/despachar/",
+  "url": "/pedidos/142/despachar/",
   "estado_http": null,
   "captura": "despues_BUG-14.png",
+  "fuente": "Datos de demostración generados por el sistema; no corresponden a resultados de la empresa.",
   "titulo_pagina": "Despachar SO990100 · Sistema de gestión",
   "error_servidor": false,
   "mensajes": [
    "La cantidad a despachar debe ser un número entero (se escribió «diez»)."
   ],
+  "errores_formulario": []
+ },
+ {
+  "id": "V52-01",
+  "titulo": "Regla 3 y 4: premoldeado solicitado para mañana; aviso «Informe la fecha al cliente antes de aceptar»",
+  "fase": "despues",
+  "url": "/pedidos/nuevo/",
+  "estado_http": null,
+  "captura": "despues_V52-01.png",
+  "fuente": "Datos de demostración generados por el sistema; no corresponden a resultados de la empresa.",
+  "titulo_pagina": "Pedido confirmado · Sistema de gestión",
+  "error_servidor": false,
+  "mensajes": [
+   "Informe la fecha al cliente antes de aceptar: la fecha calculada (05/12/2026) es posterior a la que solicita el cliente (01/12/2026)."
+  ],
+  "errores_formulario": []
+ },
+ {
+  "id": "V52-02",
+  "titulo": "Regla 1: vigueta con existencia → día hábil siguiente y de Confirmado a Reservado (Cuadro 5.3)",
+  "fase": "despues",
+  "url": "/pedidos/143/",
+  "estado_http": null,
+  "captura": "despues_V52-02.png",
+  "fuente": "Datos de demostración generados por el sistema; no corresponden a resultados de la empresa.",
+  "titulo_pagina": "SO990301<div class=\"card mt-3\"><div class=\"card-header\">Cambios de la fecha comprometida</div><div class=\"card-body\"> <p class=\"small text-muted\">Sin cambios: se mantiene la fecha comprometida al confirmar.</p> <form method=\"post\" class=\"row g-2 align-items-end\"><input type=\"hidden\" name=\"csrfmiddlewaretoken\" value=\"w3LtpRrCqkNrb8HGeckIQLWk9AFQO7GCltVCr2Jrf5t8wgltvS3tim6FhBX1nCkY\"> <div class=\"col-auto\"><label class=\"form-label small mb-0\">Nueva fecha comprometida</label><input type=\"date\" name=\"fecha_nueva\" class=\"form-control form-control-sm\" required id=\"id_fecha_nueva\"></div> <div class=\"col-auto\"><label class=\"form-label small mb-0\">Motivo</label><select name=\"motivo\" class=\"form-select form-select-sm\" required id=\"id_motivo\"> <option value=\"\" selected>— elija el motivo —</option> <option value=\"mp\">Materia prima no cubierta</option> <option value=\"corrida\">Corrida no iniciada en la fecha prevista</option> <option value=\"ensayo\">Ensayo de transferencia no conforme</option> <option value=\"urgente\">Se adelantó un pedido urgente</option> <option value=\"cliente\">Solicitud del cliente</option> <option value=\"equipo\">Falla de equipo</option> <option value=\"otro\">Otro (describir)</option> </select></div> <div class=\"col\"><label class=\"form-label small mb-0\">Detalle</label><input type=\"text\" name=\"detalle\" class=\"form-control form-control-sm\" placeholder=\"Obligatorio si el motivo es «Otro»\" maxlength=\"200\" id=\"id_detalle\"></div> <div class=\"col-auto\"><button name=\"cambiar_fecha\" value=\"1\" class=\"btn btn-outline-primary btn-sm\"><i class=\"bi bi-calendar2-week\"></i> Registrar cambio</button></div> </form> </div></div> · Sistema de gestión",
+  "error_servidor": false,
+  "mensajes": [
+   "Pedido SO990301 registrado. Fecha comprometida: 01/12/2026."
+  ],
+  "errores_formulario": []
+ },
+ {
+  "id": "V52-03",
+  "titulo": "Pedido con alerta de riesgo: el cambio de fecha sin motivo se rechaza",
+  "fase": "despues",
+  "url": "/pedidos/141/",
+  "estado_http": null,
+  "captura": "despues_V52-03.png",
+  "fuente": "Datos de demostración generados por el sistema; no corresponden a resultados de la empresa.",
+  "titulo_pagina": "SO132692<div class=\"card mt-3\"><div class=\"card-header\">Cambios de la fecha comprometida</div><div class=\"card-body\"> <table class=\"table table-sm small\"><thead><tr><th>Registrado</th><th>Anterior</th><th>Nueva</th><th>Motivo</th><th>Detalle</th><th>Usuario</th></tr></thead><tbody> <tr><td>30/11/2026 21:23</td><td>25/11/2026</td><td>03/12/2026</td><td>Corrida no iniciada en la fecha prevista</td><td>Demostración: la corrida programada no se inició</td><td>comercial</td></tr></tbody></table> <form method=\"post\" class=\"row g-2 align-items-end\"><input type=\"hidden\" name=\"csrfmiddlewaretoken\" value=\"5uGN3jSecfg8C7b2Ei3LQrTLseuWb3YgxuVqwynauBQXwLOiBytVbHBgOC4KSDD2\"> <div class=\"col-auto\"><label class=\"form-label small mb-0\">Nueva fecha comprometida</label><input type=\"date\" name=\"fecha_nueva\" value=\"2026-12-06\" class=\"form-control form-control-sm\" required id=\"id_fecha_nueva\"></div> <div class=\"col-auto\"><label class=\"form-label small mb-0\">Motivo</label><select name=\"motivo\" class=\"form-select form-select-sm\" required aria-invalid=\"true\" aria-describedby=\"id_motivo_error\" id=\"id_motivo\"> <option value=\"\" selected>— elija el motivo —</option> <option value=\"mp\">Materia prima no cubierta</option> <option value=\"corrida\">Corrida no iniciada en la fecha prevista</option> <option value=\"ensayo\">Ensayo de transferencia no conforme</option> <option value=\"urgente\">Se adelantó un pedido urgente</option> <option value=\"cliente\">Solicitud del cliente</option> <option value=\"equipo\">Falla de equipo</option> <option value=\"otro\">Otro (describir)</option> </select></div> <div class=\"col\"><label class=\"form-label small mb-0\">Detalle</label><input type=\"text\" name=\"detalle\" class=\"form-control form-control-sm\" placeholder=\"Obligatorio si el motivo es «Otro»\" maxlength=\"200\" id=\"id_detalle\"></div> <div class=\"col-auto\"><button name=\"cambiar_fecha\" value=\"1\" class=\"btn btn-outline-primary btn-sm\"><i class=\"bi bi-calendar2-week\"></i> Registrar cambio</button></div> <div class=\"col-12 form-text\">Con el programa y las existencias de hoy, la regla daría el 05/12/2026.</div> </form> </div></div> · Sistema de gestión",
+  "error_servidor": false,
+  "mensajes": [
+   "Revise el cambio de fecha: Indique el motivo del cambio de fecha.",
+   "Alerta de riesgo: La corrida C261129-2 (pista 2) debía iniciarse el 29/11/2026 y no se inició. Avise al cliente y registre la nueva fecha."
+  ],
+  "errores_formulario": []
+ },
+ {
+  "id": "V52-04",
+  "titulo": "Alertas de riesgo del día para el área comercial y cambios de fecha con su motivo",
+  "fase": "despues",
+  "url": "/pedidos/alertas/",
+  "estado_http": null,
+  "captura": "despues_V52-04.png",
+  "fuente": "Datos de demostración generados por el sistema; no corresponden a resultados de la empresa.",
+  "titulo_pagina": "Alertas de pedidos · Sistema de gestión",
+  "error_servidor": false,
+  "mensajes": [],
+  "errores_formulario": []
+ },
+ {
+  "id": "V52-05",
+  "titulo": "Pronóstico por descomposición (Tabla 5.2) y señal de rastreo fuera de ±4",
+  "fase": "despues",
+  "url": "/produccion/plan-maestro/?desde=2026-01",
+  "estado_http": null,
+  "captura": "despues_V52-05.png",
+  "fuente": "Ventas de 2025 y de septiembre de 2026: datos de la empresa (Tabla 3.9 y apartado 3.3.4); el resto, datos de demostración.",
+  "titulo_pagina": "Plan maestro · Sistema de gestión",
+  "error_servidor": false,
+  "mensajes": [
+   "Señal de rastreo -4,09 en Septiembre 2026: sale del límite de ±4. Revise el nivel del pronóstico (aviso a la Gerencia de Producción y Logística)."
+  ],
+  "errores_formulario": []
+ },
+ {
+  "id": "V52-06",
+  "titulo": "Programa maestro de enero de 2026 a marzo de 2027 con la utilización de cada recurso (Tabla 5.3)",
+  "fase": "despues",
+  "url": "/produccion/plan-maestro/?desde=2026-01",
+  "estado_http": null,
+  "captura": "despues_V52-06.png",
+  "fuente": "Pronóstico con las ventas de 2025 de la empresa; capacidad parametrizada.",
+  "titulo_pagina": "Plan maestro · Sistema de gestión",
+  "error_servidor": false,
+  "mensajes": [
+   "Señal de rastreo -4,09 en Septiembre 2026: sale del límite de ±4. Revise el nivel del pronóstico (aviso a la Gerencia de Producción y Logística)."
+  ],
+  "errores_formulario": []
+ },
+ {
+  "id": "V52-07",
+  "titulo": "Escenario de una corrida por día de planta: todos los meses quedan sin capacidad",
+  "fase": "despues",
+  "url": "/produccion/plan-maestro/?desde=2026-01&planta=1",
+  "estado_http": null,
+  "captura": "despues_V52-07.png",
+  "fuente": "Pronóstico con las ventas de 2025 de la empresa; escenario de capacidad.",
+  "titulo_pagina": "Plan maestro · Sistema de gestión",
+  "error_servidor": false,
+  "mensajes": [
+   "Señal de rastreo -4,09 en Septiembre 2026: sale del límite de ±4. Revise el nivel del pronóstico (aviso a la Gerencia de Producción y Logística).",
+   "15 mes(es) sin capacidad: la carga supera la capacidad de algún recurso con 1 corrida(s) por día de planta."
+  ],
+  "errores_formulario": []
+ },
+ {
+  "id": "V52-08",
+  "titulo": "Requerimiento bruto de materiales de la vigueta (Tabla 5.4) y de los premoldeados por pedido",
+  "fase": "despues",
+  "url": "/produccion/plan-maestro/?desde=2026-01",
+  "estado_http": null,
+  "captura": "despues_V52-08.png",
+  "fuente": "Vigueta: pronóstico con las ventas de 2025; premoldeados: pedidos de demostración.",
+  "titulo_pagina": "Plan maestro · Sistema de gestión",
+  "error_servidor": false,
+  "mensajes": [
+   "Señal de rastreo -4,09 en Septiembre 2026: sale del límite de ±4. Revise el nivel del pronóstico (aviso a la Gerencia de Producción y Logística)."
+  ],
+  "errores_formulario": []
+ },
+ {
+  "id": "V52-09",
+  "titulo": "Política de inventario por clase (Cuadro 5.2): punto de reorden, lote y cobertura",
+  "fase": "despues",
+  "url": "/inventario/materia-prima/",
+  "estado_http": null,
+  "captura": "despues_V52-09.png",
+  "fuente": "Datos de demostración generados por el sistema; no corresponden a resultados de la empresa.",
+  "titulo_pagina": "Materia prima · Sistema de gestión",
+  "error_servidor": false,
+  "mensajes": [],
+  "errores_formulario": []
+ },
+ {
+  "id": "V52-10",
+  "titulo": "Cemento: plazo por tres puntos, SS = 1,65·d·σL, ROP, lote limitado por el almacén y sensibilidad (Tablas 5.11 y 5.12)",
+  "fase": "despues",
+  "url": "/inventario/materia-prima/1/",
+  "estado_http": null,
+  "captura": "despues_V52-10.png",
+  "fuente": "Datos de demostración generados por el sistema; no corresponden a resultados de la empresa.",
+  "titulo_pagina": "Cemento · Sistema de gestión",
+  "error_servidor": false,
+  "mensajes": [],
+  "errores_formulario": []
+ },
+ {
+  "id": "V52-11",
+  "titulo": "Vigueta: punto de reorden por longitud con el stock de seguridad de 20.100 ml repartido según las ventas",
+  "fase": "despues",
+  "url": "/inventario/producto-terminado/",
+  "estado_http": null,
+  "captura": "despues_V52-11.png",
+  "fuente": "Datos de demostración generados por el sistema; no corresponden a resultados de la empresa.",
+  "titulo_pagina": "Producto terminado · Sistema de gestión",
+  "error_servidor": false,
+  "mensajes": [],
+  "errores_formulario": []
+ },
+ {
+  "id": "V52-12",
+  "titulo": "Regla de combinación aplicada a la corrida n.º 130 (Tabla 5.8) y simulación sobre el registro 2025",
+  "fase": "despues",
+  "url": "/produccion/regla-de-combinacion/?ejemplo=130&anio=2025",
+  "estado_http": null,
+  "captura": "despues_V52-12.png",
+  "fuente": "Registro de producción 2025 de la empresa (datos reales).",
+  "titulo_pagina": "Regla de combinación · Sistema de gestión",
+  "error_servidor": false,
+  "mensajes": [],
+  "errores_formulario": []
+ },
+ {
+  "id": "V52-13",
+  "titulo": "Cambio sin la lista de verificación completa: se rechaza (método estandarizado)",
+  "fase": "despues",
+  "url": "/produccion/cambios/?anio=2025&ventana=14",
+  "estado_http": null,
+  "captura": "despues_V52-13.png",
+  "fuente": "Cambios de 2025: registro de producción de la empresa; cambio intentado: dato de demostración.",
+  "titulo_pagina": "Cambios de máquina y de molde · Sistema de gestión",
+  "error_servidor": false,
+  "mensajes": [
+   "Complete la lista de verificación previa al montaje (pista limpia, molde correcto y ganchos colocados) para registrar el fin del cambio."
+  ],
+  "errores_formulario": []
+ },
+ {
+  "id": "V52-14",
+  "titulo": "Programa del día: aviso del cambio de mañana con la reserva del cargador",
+  "fase": "despues",
+  "url": "/produccion/programa-del-dia/",
+  "estado_http": null,
+  "captura": "despues_V52-14.png",
+  "fuente": "Datos de demostración generados por el sistema; no corresponden a resultados de la empresa.",
+  "titulo_pagina": "Programa del día · Sistema de gestión",
+  "error_servidor": false,
+  "mensajes": [
+   "Aviso para mañana (01/12): reserve el cargador.\nExtrusora → viguetera en la pista 1 — meta 26,2 min con el método estandarizado (Tabla 5.6). Adelante hoy los pasos externos: molde, ganchos y lista de verificación."
+  ],
+  "errores_formulario": []
+ },
+ {
+  "id": "V52-15",
+  "titulo": "Tablero de los 13 indicadores (Tabla 5.14) con semáforo y evolución de 12 meses",
+  "fase": "despues",
+  "url": "/reportes/tablero/",
+  "estado_http": null,
+  "captura": "despues_V52-15.png",
+  "fuente": "Datos de demostración generados por el sistema; no corresponden a resultados de la empresa.",
+  "titulo_pagina": "Tablero de indicadores · Sistema de gestión",
+  "error_servidor": false,
+  "mensajes": [
+   "Señal de rastreo del pronóstico fuera de su límite (-4,09). Si sale de ±4, revise el nivel del pronóstico."
+  ],
+  "errores_formulario": []
+ },
+ {
+  "id": "V52-16",
+  "titulo": "Área comercial: ve solo sus indicadores (cumplimiento y fecha comprometida)",
+  "fase": "despues",
+  "url": "/reportes/tablero/",
+  "estado_http": null,
+  "captura": "despues_V52-16.png",
+  "fuente": "Datos de demostración generados por el sistema; no corresponden a resultados de la empresa.",
+  "titulo_pagina": "Tablero de indicadores · Sistema de gestión",
+  "error_servidor": false,
+  "mensajes": [],
   "errores_formulario": []
  },
  {
@@ -141,6 +383,7 @@
   "url": "/cuentas/ingresar/",
   "estado_http": null,
   "captura": "despues_HU21-a.png",
+  "fuente": "Datos de demostración generados por el sistema; no corresponden a resultados de la empresa.",
   "titulo_pagina": "Ingresar · Sistema de gestión",
   "error_servidor": false,
   "mensajes": [],
@@ -153,6 +396,7 @@
   "url": "/inventario/materia-prima/",
   "estado_http": 403,
   "captura": "despues_HU21-b.png",
+  "fuente": "Datos de demostración generados por el sistema; no corresponden a resultados de la empresa.",
   "titulo_pagina": "Acceso denegado · Sistema de gestión",
   "error_servidor": false,
   "mensajes": [],
@@ -165,6 +409,7 @@
   "url": "/pedidos/nuevo/",
   "estado_http": null,
   "captura": "despues_HU02.png",
+  "fuente": "Datos de demostración generados por el sistema; no corresponden a resultados de la empresa.",
   "titulo_pagina": "Pedido confirmado · Sistema de gestión",
   "error_servidor": false,
   "mensajes": [],
@@ -177,10 +422,11 @@
   "url": "/pedidos/144/",
   "estado_http": null,
   "captura": "despues_HU01.png",
-  "titulo_pagina": "SO990200 · Sistema de gestión",
+  "fuente": "Datos de demostración generados por el sistema; no corresponden a resultados de la empresa.",
+  "titulo_pagina": "SO990200<div class=\"card mt-3\"><div class=\"card-header\">Cambios de la fecha comprometida</div><div class=\"card-body\"> <p class=\"small text-muted\">Sin cambios: se mantiene la fecha comprometida al confirmar.</p> <form method=\"post\" class=\"row g-2 align-items-end\"><input type=\"hidden\" name=\"csrfmiddlewaretoken\" value=\"oia5yqVBWGkhQo1Gz894ABuUJSFEw9Rc6h4aGBnriwBQfrynVtAta8FWRCASSyAU\"> <div class=\"col-auto\"><label class=\"form-label small mb-0\">Nueva fecha comprometida</label><input type=\"date\" name=\"fecha_nueva\" class=\"form-control form-control-sm\" required id=\"id_fecha_nueva\"></div> <div class=\"col-auto\"><label class=\"form-label small mb-0\">Motivo</label><select name=\"motivo\" class=\"form-select form-select-sm\" required id=\"id_motivo\"> <option value=\"\" selected>— elija el motivo —</option> <option value=\"mp\">Materia prima no cubierta</option> <option value=\"corrida\">Corrida no iniciada en la fecha prevista</option> <option value=\"ensayo\">Ensayo de transferencia no conforme</option> <option value=\"urgente\">Se adelantó un pedido urgente</option> <option value=\"cliente\">Solicitud del cliente</option> <option value=\"equipo\">Falla de equipo</option> <option value=\"otro\">Otro (describir)</option> </select></div> <div class=\"col\"><label class=\"form-label small mb-0\">Detalle</label><input type=\"text\" name=\"detalle\" class=\"form-control form-control-sm\" placeholder=\"Obligatorio si el motivo es «Otro»\" maxlength=\"200\" id=\"id_detalle\"></div> <div class=\"col-auto\"><button name=\"cambiar_fecha\" value=\"1\" class=\"btn btn-outline-primary btn-sm\"><i class=\"bi bi-calendar2-week\"></i> Registrar cambio</button></div> <div class=\"col-12 form-text\">Con el programa y las existencias de hoy, la regla daría el 05/12/2026.</div> </form> </div></div> · Sistema de gestión",
   "error_servidor": false,
   "mensajes": [
-   "Pedido SO990200 registrado. Fecha comprometida: 22/11/2026."
+   "Pedido SO990200 registrado. Fecha comprometida: 05/12/2026."
   ],
   "errores_formulario": []
  },
@@ -191,6 +437,7 @@
   "url": "/pedidos/nuevo/",
   "estado_http": null,
   "captura": "despues_HU01-val.png",
+  "fuente": "Datos de demostración generados por el sistema; no corresponden a resultados de la empresa.",
   "titulo_pagina": "Pedido confirmado · Sistema de gestión",
   "error_servidor": false,
   "mensajes": [],
@@ -207,10 +454,11 @@
   "url": "/pedidos/capacidad/",
   "estado_http": null,
   "captura": "despues_HU03.png",
+  "fuente": "Datos de demostración generados por el sistema; no corresponden a resultados de la empresa.",
   "titulo_pagina": "Capacidad y stock · Sistema de gestión",
   "error_servidor": false,
   "mensajes": [
-   "Fecha factible\ndomingo 22/11/2026\nLH 16/60 4.33 m × 60: 1 corrida(s); primera ventana 21/11 pista 2"
+   "Fecha factible\nlunes 07/12/2026\nLH 16/60 4.33 m × 60: 1 corrida(s); pista 1 y extrusora libres el 03/12; último vaciado 03/12 + 1 día hábil de curado y corte + 2 de margen"
   ],
   "errores_formulario": []
  },
@@ -221,6 +469,7 @@
   "url": "/pedidos/?atrasados=1",
   "estado_http": null,
   "captura": "despues_HU04.png",
+  "fuente": "Datos de demostración generados por el sistema; no corresponden a resultados de la empresa.",
   "titulo_pagina": "Pedidos · Sistema de gestión",
   "error_servidor": false,
   "mensajes": [],
@@ -233,10 +482,11 @@
   "url": "/produccion/programas/propuesta/",
   "estado_http": null,
   "captura": "despues_HU05-06.png",
+  "fuente": "Datos de demostración generados por el sistema; no corresponden a resultados de la empresa.",
   "titulo_pagina": "Propuesta de programa · Sistema de gestión",
   "error_servidor": false,
   "mensajes": [
-   "6 corrida(s) ocupan menos del 70 % de la hilera: conviene esperar más pedidos del mismo producto o combinar la pista con otro espesor antes de aprobarlas."
+   "10 corrida(s) ocupan menos del 70 % de la hilera: conviene esperar más pedidos del mismo producto o combinar la pista con otro espesor antes de aprobarlas."
   ],
   "errores_formulario": []
  },
@@ -247,10 +497,11 @@
   "url": "/produccion/programas/1/",
   "estado_http": null,
   "captura": "despues_HU07.png",
+  "fuente": "Datos de demostración generados por el sistema; no corresponden a resultados de la empresa.",
   "titulo_pagina": "Programa de prueba · Sistema de gestión",
   "error_servidor": false,
   "mensajes": [
-   "Programa aprobado: los encargados de pista ya lo ven en el programa del día."
+   "Programa aprobado: los encargados de pista ya lo ven en el programa del día, con el aviso de cada cambio un día antes."
   ],
   "errores_formulario": []
  },
@@ -261,18 +512,22 @@
   "url": "/produccion/programa-del-dia/",
   "estado_http": null,
   "captura": "despues_HU16.png",
+  "fuente": "Datos de demostración generados por el sistema; no corresponden a resultados de la empresa.",
   "titulo_pagina": "Programa del día · Sistema de gestión",
   "error_servidor": false,
-  "mensajes": [],
+  "mensajes": [
+   "Aviso para mañana (01/12): reserve el cargador.\nViguetera → extrusora en la pista 3 — meta 33,0 min con el método estandarizado (Tabla 5.6). Adelante hoy los pasos externos: molde, ganchos y lista de verificación.\nExtrusora → viguetera en la pista 1 — meta 26,2 min con el método estandarizado (Tabla 5.6). Adelante hoy los pasos externos: molde, ganchos y lista de verificación.\nCambio de molde LH 13/60 → LH 10/60 (pista 2) — meta 17,0 min con el método estandarizado (Tabla 5.6). Adelante hoy los pasos externos: molde, ganchos y lista de verificación.\nCambio de molde LH 10/60 → LH 16/60 (pista 3) — meta 17,0 min con el método estandarizado (Tabla 5.6). Adelante hoy los pasos externos: molde, ganchos y lista de verificación."
+  ],
   "errores_formulario": []
  },
  {
   "id": "HU10",
   "titulo": "Corrida cerrada: consumo de materia prima por lote y piezas al patio",
   "fase": "despues",
-  "url": "/produccion/corridas/537/",
+  "url": "/produccion/corridas/541/",
   "estado_http": null,
   "captura": "despues_HU10.png",
+  "fuente": "Datos de demostración generados por el sistema; no corresponden a resultados de la empresa.",
   "titulo_pagina": "Corrida EV-CIERRE · Sistema de gestión",
   "error_servidor": false,
   "mensajes": [
@@ -284,10 +539,11 @@
   "id": "HU11",
   "titulo": "Ensayo de 24 h registrado y evaluado contra la norma",
   "fase": "despues",
-  "url": "/produccion/corridas/535/",
+  "url": "/produccion/corridas/538/",
   "estado_http": null,
   "captura": "despues_HU11.png",
-  "titulo_pagina": "Corrida C261116-5 · Sistema de gestión",
+  "fuente": "Datos de demostración generados por el sistema; no corresponden a resultados de la empresa.",
+  "titulo_pagina": "Corrida C261128-5 · Sistema de gestión",
   "error_servidor": false,
   "mensajes": [
    "Ensayo 24 horas de 24.5 MPa: conforme."
@@ -301,6 +557,7 @@
   "url": "/produccion/ensayos/",
   "estado_http": null,
   "captura": "despues_HU12.png",
+  "fuente": "Datos de demostración generados por el sistema; no corresponden a resultados de la empresa.",
   "titulo_pagina": "Ensayos · Sistema de gestión",
   "error_servidor": false,
   "mensajes": [],
@@ -313,10 +570,11 @@
   "url": "/inventario/materia-prima/1/",
   "estado_http": null,
   "captura": "despues_HU13.png",
+  "fuente": "Datos de demostración generados por el sistema; no corresponden a resultados de la empresa.",
   "titulo_pagina": "Cemento · Sistema de gestión",
   "error_servidor": false,
   "mensajes": [
-   "Ingreso registrado: lote CEM-261117-02, 27500 kg."
+   "Ingreso registrado: lote CEM-261130-02, 27500 kg."
   ],
   "errores_formulario": []
  },
@@ -327,6 +585,7 @@
   "url": "/inventario/ajuste/",
   "estado_http": null,
   "captura": "despues_HU14.png",
+  "fuente": "Datos de demostración generados por el sistema; no corresponden a resultados de la empresa.",
   "titulo_pagina": "Conteo y ajuste · Sistema de gestión",
   "error_servidor": false,
   "mensajes": [],
@@ -339,6 +598,7 @@
   "url": "/inventario/materia-prima/",
   "estado_http": null,
   "captura": "despues_HU15.png",
+  "fuente": "Datos de demostración generados por el sistema; no corresponden a resultados de la empresa.",
   "titulo_pagina": "Materia prima · Sistema de gestión",
   "error_servidor": false,
   "mensajes": [],
@@ -351,6 +611,7 @@
   "url": "/inventario/abc-reorden/",
   "estado_http": null,
   "captura": "despues_HU15-b.png",
+  "fuente": "Datos de demostración generados por el sistema; no corresponden a resultados de la empresa.",
   "titulo_pagina": "ABC y punto de reorden · Sistema de gestión",
   "error_servidor": false,
   "mensajes": [],
@@ -363,6 +624,7 @@
   "url": "/inventario/ordenes-compra/",
   "estado_http": null,
   "captura": "despues_HU08.png",
+  "fuente": "Datos de demostración generados por el sistema; no corresponden a resultados de la empresa.",
   "titulo_pagina": "Órdenes de compra · Sistema de gestión",
   "error_servidor": false,
   "mensajes": [],
@@ -372,10 +634,11 @@
   "id": "HU18",
   "titulo": "Despacho registrado: fecha real y descuento del patio",
   "fase": "despues",
-  "url": "/pedidos/143/",
+  "url": "/pedidos/142/",
   "estado_http": null,
   "captura": "despues_HU18.png",
-  "titulo_pagina": "SO990100 · Sistema de gestión",
+  "fuente": "Datos de demostración generados por el sistema; no corresponden a resultados de la empresa.",
+  "titulo_pagina": "SO990100<div class=\"card mt-3\"><div class=\"card-header\">Cambios de la fecha comprometida</div><div class=\"card-body\"> <p class=\"small text-muted\">Sin cambios: se mantiene la fecha comprometida al confirmar.</p> </div></div> · Sistema de gestión",
   "error_servidor": false,
   "mensajes": [
    "Despacho registrado (1 líneas)."
@@ -384,11 +647,12 @@
  },
  {
   "id": "HU09",
-  "titulo": "Tablero de indicadores con el registro real de 2025",
+  "titulo": "Línea base 2025: diagnóstico con el registro real de 2025",
   "fase": "despues",
-  "url": "/reportes/tablero/?anio=2025",
+  "url": "/reportes/tablero/linea-base/?anio=2025",
   "estado_http": null,
   "captura": "despues_HU09.png",
+  "fuente": "Registro de producción 2025 de la empresa (datos reales).",
   "titulo_pagina": "Tablero de indicadores · Sistema de gestión",
   "error_servidor": false,
   "mensajes": [],
@@ -401,6 +665,7 @@
   "url": "/reportes/trazabilidad/?q=EV-CIERRE",
   "estado_http": null,
   "captura": "despues_HU22.png",
+  "fuente": "Datos de demostración generados por el sistema; no corresponden a resultados de la empresa.",
   "titulo_pagina": "Trazabilidad · Sistema de gestión",
   "error_servidor": false,
   "mensajes": [],
@@ -413,6 +678,7 @@
   "url": "/reportes/",
   "estado_http": null,
   "captura": "despues_HU23.png",
+  "fuente": "Datos de demostración generados por el sistema; no corresponden a resultados de la empresa.",
   "titulo_pagina": "Reportes · Sistema de gestión",
   "error_servidor": false,
   "mensajes": [],
@@ -425,6 +691,7 @@
   "url": "/produccion/corte/?ejemplo=p96",
   "estado_http": null,
   "captura": "despues_ALG-corte.png",
+  "fuente": "Datos de demostración generados por el sistema; no corresponden a resultados de la empresa.",
   "titulo_pagina": "Optimizador de corte · Sistema de gestión",
   "error_servidor": false,
   "mensajes": [],
@@ -432,28 +699,32 @@
  },
  {
   "id": "HU17",
-  "titulo": "Cambio cronometrado (1,58 h) y cambios reales frente a mínimos de 2025",
+  "titulo": "Cambio registrado con el método estandarizado (33 min) y cambios de 2025 por ventana (Tabla 5.5)",
   "fase": "despues",
   "url": "/produccion/cambios/?anio=2025",
   "estado_http": null,
   "captura": "despues_HU17.png",
+  "fuente": "Cambios de 2025: registro de producción de la empresa; cambio registrado: dato de demostración.",
   "titulo_pagina": "Cambios de máquina y de molde · Sistema de gestión",
   "error_servidor": false,
   "mensajes": [
-   "Cambio registrado: 1.58 h."
+   "Cambio registrado: 33.0 min (meta 33.0 min)."
   ],
   "errores_formulario": []
  },
  {
   "id": "HU19",
-  "titulo": "Gerencia General: tablero en modo solo lectura",
+  "titulo": "Gerencia General: tablero de los 13 indicadores en modo solo lectura",
   "fase": "despues",
-  "url": "/reportes/tablero/?anio=2025",
+  "url": "/reportes/tablero/",
   "estado_http": null,
   "captura": "despues_HU19.png",
+  "fuente": "Datos de demostración generados por el sistema; no corresponden a resultados de la empresa.",
   "titulo_pagina": "Tablero de indicadores · Sistema de gestión",
   "error_servidor": false,
-  "mensajes": [],
+  "mensajes": [
+   "Señal de rastreo del pronóstico fuera de su límite (-4,09). Si sale de ±4, revise el nivel del pronóstico."
+  ],
   "errores_formulario": []
  },
  {
@@ -463,6 +734,7 @@
   "url": "/cuentas/auditoria/",
   "estado_http": null,
   "captura": "despues_HU20.png",
+  "fuente": "Datos de demostración generados por el sistema; no corresponden a resultados de la empresa.",
   "titulo_pagina": "Auditoría · Sistema de gestión",
   "error_servidor": false,
   "mensajes": [],
@@ -475,6 +747,7 @@
   "url": "/catalogo/parametros/",
   "estado_http": null,
   "captura": "despues_BUG-11a.png",
+  "fuente": "Datos de demostración generados por el sistema; no corresponden a resultados de la empresa.",
   "titulo_pagina": "Parámetros y catálogos · Sistema de gestión",
   "error_servidor": false,
   "mensajes": [
@@ -490,6 +763,7 @@
   "url": "/inventario/materia-prima/",
   "estado_http": 200,
   "captura": "despues_BUG-11.png",
+  "fuente": "Datos de demostración generados por el sistema; no corresponden a resultados de la empresa.",
   "titulo_pagina": "Materia prima · Sistema de gestión",
   "error_servidor": false,
   "mensajes": [],
