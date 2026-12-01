@@ -275,7 +275,8 @@ PARAMETROS_DEFECTO = {
     "cambio-maquina-h": ("1.5", "h", "Duración del cambio de máquina en una pista", "Gerencia de Producción (sin cronometrar)"),
     "cambio-molde-h": ("0.5", "h", "Duración del cambio de molde de la extrusora", "Gerencia de Producción (sin cronometrar)"),
     "ciclo-pista-h": ("24", "h", "Ocupación de la pista por corrida hasta el destensado y corte", "Brief del sistema"),
-    "ancho-corte-m": ("0", "m", "Ancho de cada corte (incluido en el mínimo técnico hasta medirlo)", "Pendiente de campo"),
+    "ancho-corte-m": ("0", "m", "Ancho de cada corte del optimizador (incluido en el mínimo técnico hasta medirlo)", "Pendiente de campo"),
+    "ancho-corte-regla-m": ("0.015", "m", "Ancho de corte de cada pieza que agrega la regla de combinación", "Capítulo V, 5.2.1.3"),
     "muestra-laboratorio-m": ("0", "m", "Longitud de muestra para laboratorio (incluida en el mínimo técnico)", "Pendiente de campo"),
     "nivel-servicio": ("0.95", "", "Nivel de servicio para el stock de seguridad", "Supuesto editable"),
     "camada-piezas": ("14", "piezas", "Piezas por camada de vigueta (hileras de la pista)", "Capítulo III"),
@@ -308,6 +309,9 @@ PARAMETROS_DEFECTO = {
     "corridas-premoldeado-mes": ("11", "corridas", "Corridas de premoldeado reservadas por mes (promedio 2025)", "Capítulo V, Tabla 5.3"),
     "ss-vigueta-ml": ("20100", "ml", "Stock de seguridad de vigueta (1,65 × RMSE del promedio móvil de dos meses)", "Capítulo V, 5.2.1.1"),
     "dias-reposicion-pt": ("2", "días hábiles", "Días de demanda que cubre el punto de reorden de cada longitud (producir y cortar)", "Capítulo V, 5.2.1.4 d"),
+    "ventana-secuenciacion-d": ("14", "días", "Ventana de agrupamiento de la regla de secuenciación (dos semanas)", "Capítulo V, Tabla 5.5"),
+    "unidades-alta-rotacion": ("500", "piezas", "Una longitud es de alta rotación si se produjeron más piezas que esto en el año base", "Capítulo V, 5.2.1.3"),
+    "tope-ajuste-longitud-pct": ("5", "%", "Lo máximo que la regla de combinación puede cambiar en el año la producción de una longitud", "Capítulo V, 5.2.1.3"),
     "dias-demanda-rop": ("90", "días", "Ventana de días de consumo usada para d̄ y σd", "Supuesto editable"),
 }
 
@@ -330,6 +334,8 @@ RANGOS_PARAMETROS = {
     "tasa-mantener-anual": (D("0.01"), D("1"), True),
     "anio-base-pronostico": (D("2000"), D("2100"), True),
     "horizonte-pronostico-meses": (D("1"), D("36"), True),
+    "ventana-secuenciacion-d": (D("1"), D("31"), True),
+    "tope-ajuste-longitud-pct": (D("0"), D("100"), True),
     "ml-por-corrida-vigueta": (D("1"), None, True),
     "m3-por-corrida-vigueta": (D("0.1"), None, True),
     "dias-habiles-anio": (D("250"), D("365"), True),

@@ -148,12 +148,76 @@ def orden_agrupado(trabajos, estado, desde, **kw):
     return secuencia
 
 
-def comparar_reglas(trabajos, estado, desde, horas_maquina=1.5, horas_molde=0.5):
-    """Programa con ambas reglas y devuelve el balance cambios frente a atraso."""
+def _grupo(t):
+    return (t.maquina, t.molde if t.maquina == "extrusora" else "VP")
+
+
+def orden_quincenal(trabajos, estado, desde, siguiente_grupo=None, **kw):
+    """Regla de secuenciación del Capítulo V (apartado 5.2.1.2 a), pasos 3 a 5.
+
+    3. Agrupa las corridas por máquina y, en la extrusora, por molde.
+    4. Ordena los grupos por la fecha comprometida más temprana de sus pedidos; el grupo que inicia la
+       quincena siguiente (``siguiente_grupo``) va al final cuando no aumenta los atrasos. Un grupo igual
+       al molde montado en la extrusora va primero si tampoco aumenta los atrasos.
+    5. Si un pedido no admite la espera de su grupo, se adelanta aunque genere un cambio adicional y la
+       excepción se registra con su motivo.
+
+    Devuelve (secuencia, excepciones) con excepciones = [(trabajo, motivo)].
+    """
+    grupos = defaultdict(list)
+    for t in orden_edd(trabajos):
+        grupos[_grupo(t)].append(t)
+    orden = sorted(grupos, key=lambda g: (min(t.fecha_compromiso for t in grupos[g]), g))
+
+    def plano(o):
+        return [t for g in o for t in grupos[g]]
+
+    def costo(o):
+        r = simular(plano(o), estado, desde, **kw)[1]
+        return (r["atrasadas"], r["atraso_total_dias"])
+
+    base = costo(orden)
+    montado = ("extrusora", estado.ultimo_molde)
+    if montado in orden and orden[0] != montado:
+        alt = [montado] + [g for g in orden if g != montado]
+        if costo(alt) <= base:
+            orden = alt
+    if siguiente_grupo in orden and orden[-1] != siguiente_grupo and len(orden) > 1:
+        alt = [g for g in orden if g != siguiente_grupo] + [siguiente_grupo]
+        if costo(alt) <= costo(orden):
+            orden = alt
+    secuencia = plano(orden)
+    excepciones = []
+    for _ in range(len(secuencia)):
+        asig, _r = simular(secuencia, estado, desde, **kw)
+        atrasado = next((a.trabajo for a in asig if a.atraso_dias > 0 and a.trabajo not in [e[0] for e in excepciones]), None)
+        if atrasado is None:
+            break
+        pos = secuencia.index(atrasado)
+        destino = next((i for i, t in enumerate(secuencia) if t.maquina == atrasado.maquina), pos)
+        if destino >= pos:
+            excepciones.append((atrasado, "Ya está al frente de su máquina: el atraso no se evita reordenando."))
+            continue
+        antes = simular(secuencia, estado, desde, **kw)[1]
+        prueba = secuencia[:destino] + [atrasado] + [t for t in secuencia[destino:] if t is not atrasado]
+        despues = simular(prueba, estado, desde, **kw)[1]
+        if (despues["atrasadas"], despues["atraso_total_dias"]) < (antes["atrasadas"], antes["atraso_total_dias"]):
+            secuencia = prueba
+            excepciones.append((atrasado, f"Fecha comprometida {atrasado.fecha_compromiso:%d/%m/%Y} no admite la espera "
+                                          f"de su grupo: se adelanta aunque genere un cambio adicional."))
+        else:
+            excepciones.append((atrasado, "No admite espera, pero adelantarlo no reduce el atraso."))
+    return secuencia, excepciones
+
+
+def comparar_reglas(trabajos, estado, desde, horas_maquina=1.5, horas_molde=0.5, siguiente_grupo=None):
+    """Programa con las tres reglas y devuelve el balance cambios frente a atraso."""
     kw = {"horas_maquina": horas_maquina, "horas_molde": horas_molde}
     edd = simular(orden_edd(trabajos), estado, desde, **kw)
     agr = simular(orden_agrupado(trabajos, estado, desde, **kw), estado, desde, **kw)
-    return {"edd": edd, "agrupado": agr}
+    sec, excepciones = orden_quincenal(trabajos, estado, desde, siguiente_grupo, **kw)
+    quin = simular(sec, estado, desde, **kw)
+    return {"edd": edd, "agrupado": agr, "quincenal": quin, "excepciones": excepciones}
 
 
 # ---------------------------------------------------------------------------

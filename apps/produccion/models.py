@@ -15,12 +15,13 @@ class ProgramaProduccion(models.Model):
     BORRADOR = "borrador"
     APROBADO = "aprobado"
     ESTADOS = [(BORRADOR, "Borrador"), (APROBADO, "Aprobado")]
-    REGLAS = [("edd", "EDD (fecha comprometida)"), ("agrupado", "EDD con agrupamiento por familia y molde")]
+    REGLAS = [("edd", "EDD (fecha comprometida)"), ("agrupado", "EDD con agrupamiento por familia y molde"),
+              ("quincenal", "Regla quincenal: grupos por máquina y molde (Capítulo V)")]
 
     nombre = models.CharField(max_length=80)
     fecha_inicio = models.DateField()
     fecha_fin = models.DateField(null=True, blank=True)
-    regla = models.CharField(max_length=10, choices=REGLAS, default="agrupado")
+    regla = models.CharField(max_length=10, choices=REGLAS, default="quincenal")
     estado = models.CharField(max_length=10, choices=ESTADOS, default=BORRADOR)
     resumen = models.JSONField(default=dict, blank=True, help_text="Comparación de reglas al generar el programa.")
     creado_por = models.ForeignKey(settings.AUTH_USER_MODEL, null=True, blank=True, on_delete=models.SET_NULL, related_name="+")
@@ -146,6 +147,8 @@ class PiezaCorrida(models.Model):
         "pedidos.LineaPedido", null=True, blank=True, on_delete=models.SET_NULL, related_name="piezas_corrida"
     )
     es_relleno = models.BooleanField(default=False, help_text="Pieza de relleno destinada a stock.")
+    ajuste_regla = models.IntegerField(
+        default=0, help_text="Piezas que la regla de combinación sumó (+) o restó (−) a esta longitud (tope anual del 5 %).")
     ubicacion = models.CharField(max_length=3, choices=UBICACIONES, blank=True)
 
     class Meta:
@@ -156,14 +159,45 @@ class PiezaCorrida(models.Model):
         return f"{self.longitud_m} m × {self.cantidad_plan} ({destino})"
 
 
+class ExcepcionSecuencia(models.Model):
+    """Paso 5 de la regla quincenal: un pedido que no admite espera se adelanta y se registra el motivo."""
+
+    programa = models.ForeignKey(ProgramaProduccion, on_delete=models.CASCADE, related_name="excepciones")
+    corrida = models.ForeignKey("Corrida", null=True, blank=True, on_delete=models.SET_NULL, related_name="+")
+    pedidos = models.CharField(max_length=120, blank=True)
+    motivo = models.CharField(max_length=250)
+    registrado_por = models.ForeignKey(settings.AUTH_USER_MODEL, null=True, blank=True, on_delete=models.SET_NULL)
+    registrado_en = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["registrado_en", "id"]
+        verbose_name = "excepción de la secuencia"
+        verbose_name_plural = "excepciones de la secuencia"
+
+    def __str__(self):
+        return f"{self.programa}: {self.motivo}"
+
+
 class EventoCambio(models.Model):
+    """Registro del cambio de máquina o de molde con el método estandarizado (apartado 5.2.1.2 b)."""
+
     MAQUINA = "maquina"
     MOLDE = "molde"
     TIPOS = [(MAQUINA, "Cambio de máquina"), (MOLDE, "Cambio de molde")]
+    E_A_V = "e_v"
+    V_A_E = "v_e"
+    DE_MOLDE = "molde"
+    TIPOS_CAMBIO = [(E_A_V, "Extrusora → viguetera"), (V_A_E, "Viguetera → extrusora"), (DE_MOLDE, "Cambio de molde")]
+    META_MIN = {E_A_V: 26.2, V_A_E: 33.0, DE_MOLDE: 17.0}  # duración propuesta, Tabla 5.6
 
     pista = models.ForeignKey(Pista, on_delete=models.PROTECT)
     tipo = models.CharField(max_length=10, choices=TIPOS)
     sentido = models.CharField(max_length=40, blank=True, help_text="p. ej. viguetera → extrusora, LH 16 → LH 10")
+    tipo_cambio = models.CharField("tipo de cambio", max_length=6, choices=TIPOS_CAMBIO, blank=True)
+    pista_limpia = models.BooleanField("pista limpia y lavada", default=False)
+    molde_correcto = models.BooleanField("molde correcto verificado", default=False)
+    ganchos_colocados = models.BooleanField("ganchos colocados", default=False)
+    cargador_reservado = models.BooleanField("cargador reservado el día anterior", default=False)
     corrida = models.ForeignKey(Corrida, null=True, blank=True, on_delete=models.SET_NULL, related_name="cambios")
     inicio = models.DateTimeField()
     fin = models.DateTimeField()
@@ -177,6 +211,14 @@ class EventoCambio(models.Model):
 
     def __str__(self):
         return f"{self.get_tipo_display()} {self.pista} {self.inicio:%d/%m/%Y %H:%M}"
+
+    @property
+    def checklist_completa(self):
+        return self.pista_limpia and self.molde_correcto and self.ganchos_colocados
+
+    @property
+    def duracion_min(self):
+        return round((self.fin - self.inicio).total_seconds() / 60, 1)
 
     @property
     def duracion_h(self):
@@ -248,3 +290,33 @@ class VentaMensual(models.Model):
             raise ValidationError("El mes debe estar entre 1 y 12.")
         if self.ml is not None and self.ml < 0:
             raise ValidationError("La venta no puede ser negativa.")
+
+
+class MuestreoCuadrilla(models.Model):
+    """Ocupación de la cuadrilla en el cambio, por muestreo trimestral (indicador 5 del tablero, captura manual)."""
+
+    fecha = models.DateField()
+    minutos_operacion = models.DecimalField("minutos-hombre en operación y transporte", max_digits=7, decimal_places=1)
+    minutos_totales = models.DecimalField("minutos-hombre totales", max_digits=7, decimal_places=1)
+    observacion = models.CharField("observación", max_length=200, blank=True)
+    registrado_por = models.ForeignKey(settings.AUTH_USER_MODEL, null=True, blank=True, on_delete=models.SET_NULL)
+
+    class Meta:
+        ordering = ["-fecha", "-id"]
+        verbose_name = "muestreo de la cuadrilla"
+        verbose_name_plural = "muestreos de la cuadrilla"
+
+    def __str__(self):
+        return f"Muestreo {self.fecha:%d/%m/%Y}: {self.ocupacion:.1f} %"
+
+    @property
+    def ocupacion(self):
+        return float(100 * self.minutos_operacion / self.minutos_totales) if self.minutos_totales else 0.0
+
+    def clean(self):
+        from django.core.exceptions import ValidationError
+
+        if self.minutos_totales is not None and self.minutos_totales <= 0:
+            raise ValidationError("Los minutos-hombre totales deben ser mayores que cero.")
+        if None not in (self.minutos_operacion, self.minutos_totales) and not 0 <= self.minutos_operacion <= self.minutos_totales:
+            raise ValidationError("Los minutos en operación deben estar entre cero y los totales.")

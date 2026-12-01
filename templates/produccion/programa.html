@@ -10,8 +10,11 @@
   </div>
 </div>
 {% if programa.resumen %}<div class="row g-2 mb-3">{% for regla, r in programa.resumen.items %}
-  <div class="col-md-6"><div class="card"><div class="card-body py-2 small"><strong>{% if regla == "edd" %}EDD{% else %}Agrupado{% endif %}{% if regla == programa.regla %} (elegida){% endif %}:</strong>
+  <div class="col-md-4"><div class="card"><div class="card-body py-2 small"><strong>{% if regla == "edd" %}EDD{% elif regla == "quincenal" %}Regla quincenal{% else %}Agrupado por holgura{% endif %}{% if regla == programa.regla %} (elegida){% endif %}:</strong>
   {{ r.cambios_maquina }} cambios de máquina, {{ r.cambios_molde }} de molde, {{ r.horas_preparacion }} h de preparación, {{ r.atrasadas }} corridas atrasadas ({{ r.atraso_total_dias }} d).</div></div></div>{% endfor %}</div>{% endif %}
+{% if excepciones %}<div class="card mb-3 border-warning"><div class="card-header">Excepciones registradas (paso 5 de la regla)</div><ul class="list-group list-group-flush small">
+  {% for e in excepciones %}<li class="list-group-item">{% if e.corrida %}{{ e.corrida.codigo }} · {% endif %}{{ e.pedidos }}: {{ e.motivo }} <span class="text-muted">({{ e.registrado_por|default:"—" }}, {{ e.registrado_en|date:"d/m/Y H:i" }})</span></li>{% endfor %}</ul></div>{% endif %}
+{% if programa.estado == "borrador" %}<div class="small text-muted mb-2">Paso 6: el programa debe aprobarse al menos un día antes de su primera corrida, para que la cuadrilla conozca cada cambio antes de que ocurra.</div>{% endif %}
 {% for dia, corridas in por_dia %}
 <div class="card mb-3"><div class="card-header">{{ dia|date:"l d/m/Y" }}</div><div class="table-responsive"><table class="table table-sm mb-0">
   <thead><tr><th>Corrida</th><th>Pista</th><th>Producto</th><th class="num">Hileras</th><th>Patrón de corte</th><th class="num">Rem. esperado</th><th>Estado</th></tr></thead>

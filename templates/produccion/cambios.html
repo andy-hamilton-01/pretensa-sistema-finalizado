@@ -3,9 +3,15 @@
 {% block contenido %}
 <div class="d-flex justify-content-between align-items-center mb-2">
   <h1 class="h4 m-0">Cambios de máquina y de molde — {{ anio|stringformat:'d' }}</h1>
-  <form><select class="form-select form-select-sm" name="anio" onchange="this.form.submit()">{% for a in anios %}<option value="{{ a|stringformat:'d' }}" {% if a == anio %}selected{% endif %}>{{ a|stringformat:'d' }}</option>{% endfor %}</select></form>
+  <form class="d-flex gap-2"><select class="form-select form-select-sm" name="anio" onchange="this.form.submit()">{% for a in anios %}<option value="{{ a|stringformat:'d' }}" {% if a == anio %}selected{% endif %}>{{ a|stringformat:'d' }}</option>{% endfor %}</select>
+    <select class="form-select form-select-sm" name="ventana" onchange="this.form.submit()"><option value="30" {% if ventana == 30 %}selected{% endif %}>Mínimo por mes</option><option value="14" {% if ventana == 14 %}selected{% endif %}>Mínimo por quincena</option><option value="7" {% if ventana == 7 %}selected{% endif %}>Mínimo por semana</option></select></form>
 </div>
-<p class="text-muted small">Reales: se reconstruyen de la secuencia de corridas de cada pista (máquina) y de la extrusora (molde). Mínimos: agrupando dentro de cada mes las corridas de la misma máquina o molde (programación dinámica entre meses). Duraciones: {{ h_maquina|floatformat:'-2' }} h por cambio de máquina, {{ h_molde|floatformat:'-2' }} h por cambio de molde.</p>
+<p class="text-muted small">Reales: se reconstruyen de la secuencia de corridas de cada pista (máquina) y de la extrusora (molde). Mínimos: agrupando dentro de cada ventana (mes, quincena de dos semanas o semana, desde el lunes) las corridas de la misma máquina o molde (programación dinámica entre meses). Duraciones: {{ h_maquina|floatformat:'-2' }} h por cambio de máquina, {{ h_molde|floatformat:'-2' }} h por cambio de molde.</p>
+<div class="card mb-3"><div class="card-header">Cambios proyectados según la ventana de agrupamiento (Tabla 5.5)</div><div class="table-responsive"><table class="table table-sm mb-0">
+  <thead><tr><th>Ventana</th><th class="num">Cambios de máquina</th><th class="num">Cambios de molde</th><th class="num">Total</th><th class="num">Reducción</th><th class="num">Espera máxima (días hábiles)</th><th>¿Respeta 15 días hábiles?</th></tr></thead>
+  <tbody>{% for v in ventanas %}<tr class="{% if v.ventana == 14 %}table-success{% endif %}"><td>{{ v.nombre }}</td><td class="num">{{ v.maquina }}</td><td class="num">{{ v.molde }}</td><td class="num">{{ v.total }}</td>
+    <td class="num">{% if v.reduccion is not None %}{{ v.reduccion|floatformat:1 }} %{% else %}—{% endif %}</td><td class="num">{{ v.espera|default:"—" }}</td>
+    <td>{% if v.respeta is None %}—{% elif v.respeta %}Sí{% else %}<span class="text-danger">No</span>{% endif %}</td></tr>{% endfor %}</tbody></table></div></div>
 <div class="row g-3">
   <div class="col-lg-7"><div class="card"><div class="table-responsive"><table class="table table-sm mb-0">
     <thead><tr><th>Recurso</th><th class="num">Corridas</th><th class="num">Reales</th><th class="num">Mínimos</th><th class="num">Evitables</th><th class="num">Horas evitables</th></tr></thead>
@@ -15,12 +21,28 @@
       <tr class="fw-bold"><td>Total</td><td></td><td class="num">{{ analisis.maquina.reales|add:analisis.molde.reales }}</td><td class="num">{{ analisis.maquina.minimos|add:analisis.molde.minimos }}</td><td class="num">{{ analisis.maquina.evitables|add:analisis.molde.evitables }}</td><td class="num">{{ analisis.horas_evitables|floatformat:1 }}</td></tr>
     </tbody></table></div><div class="card-body py-2 small text-muted">Horas consumidas en cambios: {{ analisis.horas_totales|floatformat:1 }} h. Los cambios de molde excluyen {{ analisis.molde.combinadas_excluidas }} pistas combinadas.</div></div></div>
   <div class="col-lg-5">
-    {% if puede_registrar %}<div class="card mb-3"><div class="card-header"><i class="bi bi-stopwatch"></i> Registrar un cambio (cronometraje)</div><div class="card-body">
-      <form method="post" class="row g-2">{% csrf_token %}{% for f in form %}<div class="col-6"><label class="form-label small mb-0">{{ f.label }}</label>{{ f }}{% for e in f.errors %}<div class="text-danger small">{{ e }}</div>{% endfor %}</div>{% endfor %}
-        <div class="col-12"><button class="btn btn-primary btn-sm">Registrar</button></div></form></div></div>{% endif %}
-    <div class="card"><div class="card-header">Tiempos registrados (base del tiempo estándar)</div><div class="card-body">
-      {% for e in estadistica %}<div class="mb-1"><strong>{{ e.tipo }}</strong>: {{ e.n }} observaciones · media {{ e.media }} h · desviación {{ e.desv }} h</div>{% empty %}<div class="text-muted small">Todavía no se cronometró ningún cambio. El valor de {{ h_maquina|floatformat:'-2' }} h es el que declara la Gerencia.</div>{% endfor %}
-      <table class="table table-sm mt-2 mb-0"><tbody>{% for e in eventos %}<tr><td class="small">{{ e.inicio|date:"d/m H:i" }}</td><td>{{ e.pista }}</td><td class="small">{{ e.get_tipo_display }} {{ e.sentido }}</td><td class="num">{{ e.duracion_h }} h</td></tr>{% endfor %}</tbody></table>
+    {% if puede_registrar %}<div class="card mb-3"><div class="card-header"><i class="bi bi-stopwatch"></i> Registrar un cambio (método estandarizado)</div><div class="card-body">
+      <form method="post" class="row g-2">{% csrf_token %}
+        {% for e in form.non_field_errors %}<div class="col-12 text-danger small">{{ e }}</div>{% endfor %}
+        <div class="col-6"><label class="form-label small mb-0">{{ form.pista.label|capfirst }}</label>{{ form.pista }}</div>
+        <div class="col-6"><label class="form-label small mb-0">{{ form.tipo_cambio.label|capfirst }}</label>{{ form.tipo_cambio }}</div>
+        <div class="col-6"><label class="form-label small mb-0">Inicio</label>{{ form.inicio }}</div>
+        <div class="col-6"><label class="form-label small mb-0">Fin</label>{{ form.fin }}{% for e in form.fin.errors %}<div class="text-danger small">{{ e }}</div>{% endfor %}</div>
+        <div class="col-12"><div class="small fw-semibold mb-1">Lista de verificación previa al montaje</div>
+          {% for f in form %}{% if f.name in "pista_limpia molde_correcto ganchos_colocados cargador_reservado" %}<div class="form-check form-check-inline">{{ f }}<label class="form-check-label small" for="{{ f.id_for_label }}">{{ f.label|capfirst }}</label></div>{% endif %}{% endfor %}</div>
+        <div class="col-12"><label class="form-label small mb-0">Observación</label>{{ form.observacion }}</div>
+        <div class="col-12"><button name="cambio" value="1" class="btn btn-primary btn-sm">Registrar</button></div></form></div></div>{% endif %}
+    <div class="card mb-3"><div class="card-header">Duración registrada frente a la meta (Tabla 5.6)</div><div class="card-body">
+      {% if media_maquina is not None %}<div class="mb-2">Duración media del cambio de máquina: <strong>{{ media_maquina }} min</strong> (línea base 41 min, meta 29 min).</div>{% endif %}
+      {% for e in estadistica %}<div class="mb-1"><strong>{{ e.tipo }}</strong>: {{ e.n }} registros · media {{ e.media }} min (σ {{ e.desv }}) · meta {{ e.meta|floatformat:1 }} min</div>{% empty %}<div class="text-muted small">Todavía no se registró ningún cambio con el método estandarizado.</div>{% endfor %}
+      <table class="table table-sm mt-2 mb-0"><tbody>{% for e in eventos %}<tr><td class="small">{{ e.inicio|date:"d/m H:i" }}</td><td>{{ e.pista }}</td><td class="small">{{ e.get_tipo_cambio_display|default:e.get_tipo_display }}</td><td class="num">{{ e.duracion_min }} min</td><td>{% if e.checklist_completa %}<i class="bi bi-check2-square text-success" title="Lista de verificación completa"></i>{% endif %}</td></tr>{% endfor %}</tbody></table>
+    </div></div>
+    <div class="card"><div class="card-header">Ocupación de la cuadrilla (muestreo trimestral)</div><div class="card-body small">
+      <div class="mb-2">Minutos-hombre en operación y transporte / minutos-hombre totales. Línea base 45 %, meta 54 %.</div>
+      {% for m in muestreos %}<div>{{ m.fecha|date:"d/m/Y" }}: <strong>{{ m.ocupacion|floatformat:1 }} %</strong> ({{ m.minutos_operacion }} / {{ m.minutos_totales }}) {{ m.observacion }}</div>{% empty %}<div class="text-muted">Sin muestreos registrados.</div>{% endfor %}
+      {% if puede_muestreo %}<form method="post" class="row g-2 mt-2 align-items-end">{% csrf_token %}{% for f in muestreo_form %}<div class="col-6"><label class="form-label small mb-0">{{ f.label|capfirst }}</label>{{ f }}</div>{% endfor %}
+        {% for e in muestreo_form.non_field_errors %}<div class="col-12 text-danger">{{ e }}</div>{% endfor %}
+        <div class="col-12"><button name="muestreo" value="1" class="btn btn-sm btn-outline-primary">Registrar muestreo</button></div></form>{% endif %}
     </div></div>
   </div>
 </div>

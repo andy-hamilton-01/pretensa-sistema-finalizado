@@ -8,6 +8,9 @@
     <a class="btn btn-sm btn-outline-secondary" href="?fecha={{ siguiente|date:'Y-m-d' }}">Siguiente ›</a>
     <a class="btn btn-sm btn-outline-danger" target="_blank" href="{% url 'reportes:programa_pdf' %}?desde={{ fecha|date:'Y-m-d' }}&hasta={{ fecha|date:'Y-m-d' }}"><i class="bi bi-printer"></i></a></div>
 </div>
+{% if cambios_manana %}<div class="alert alert-warning py-2 small"><i class="bi bi-megaphone"></i> <strong>Aviso para mañana ({{ siguiente|date:"d/m" }}): reserve el cargador.</strong>
+  <ul class="mb-0">{% for a in cambios_manana %}<li>{{ a.texto }} — meta {{ a.meta_min|floatformat:1 }} min con el método estandarizado (Tabla 5.6). Adelante hoy los pasos externos: molde, ganchos y lista de verificación.</li>{% endfor %}</ul></div>{% endif %}
+{% if cambios_hoy %}<div class="alert alert-info py-2 small"><i class="bi bi-arrow-left-right"></i> <strong>Cambios de hoy:</strong> {% for a in cambios_hoy %}{{ a.texto }}{% if not forloop.last %} · {% endif %}{% endfor %}. Complete la lista de verificación antes del montaje y registre inicio y fin en <a href="{% url 'produccion:cambios' %}">Cambios</a>.</div>{% endif %}
 <div class="row g-3">
 {% for c in corridas %}
   <div class="col-xl-6"><div class="card h-100"><div class="card-header d-flex justify-content-between">

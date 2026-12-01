@@ -247,12 +247,26 @@ def demanda_pendiente():
     return [l for l in lineas if l.pendiente_programar > 0]
 
 
-def generar_propuesta(desde, reponer_stock=False, relleno=True):
-    """Corta la demanda pendiente por producto y secuencia las corridas con ambas reglas.
+def generar_propuesta(desde, reponer_stock=False, relleno=False, regla_corte=True, ventana_dias=None):
+    """Corta la demanda pendiente por producto y secuencia las corridas con las tres reglas.
 
+    Paso 1 de la regla quincenal: entran los premoldeados cuya fecha comprometida cae dentro de la
+    ventana (dos semanas) y la reposición de vigueta; los demás quedan para la ventana siguiente.
+    regla_corte: completa cada corrida con la regla de combinación (apartado 5.2.1.3); relleno: usa en
+    cambio el relleno del optimizador (herramienta de comparación).
     Devuelve un diccionario serializable (se guarda en la sesión hasta aprobar).
     """
-    lineas = demanda_pendiente()
+    ventana_dias = int(ventana_dias or param("ventana-secuenciacion-d"))
+    limite = desde + timedelta(days=ventana_dias - 1)
+    lineas, diferidas = [], []
+    for l in demanda_pendiente():
+        fecha = l.pedido.fecha_comprometida or l.pedido.fecha_solicitada
+        if not l.producto.familia.es_vigueta and fecha > limite:
+            diferidas.append(l)
+        else:
+            lineas.append(l)
+    siguiente = min(diferidas, key=lambda l: (l.pedido.fecha_comprometida or l.pedido.fecha_solicitada), default=None)
+    siguiente_grupo = (siguiente.producto.familia.maquina.tipo, siguiente.producto.clave_molde) if siguiente else None
     por_producto = defaultdict(list)
     for l in lineas:
         por_producto[l.producto].append(l)
@@ -265,6 +279,7 @@ def generar_propuesta(desde, reponer_stock=False, relleno=True):
                 por_producto[item["producto"]].append(("stock", item["longitud"], faltan))
 
     corridas, trabajos = [], []
+    cupos_ctx = {}
     ml_pista = {p.numero: p.longitud_m for p in Pista.objects.all()}
     for producto, items in por_producto.items():
         familia = producto.familia
@@ -279,7 +294,7 @@ def generar_propuesta(desde, reponer_stock=False, relleno=True):
             else:
                 demandas.append(corte.Demanda(float(it.longitud_m), it.pendiente_programar, it.pedido.codigo))
                 destino.append(it)
-        relleno_m = longitudes_relleno(producto) if relleno else None
+        relleno_m = longitudes_relleno(producto) if relleno and not regla_corte else None
         res = corte.resolver(demandas, longitud, producto.hileras, float(familia.minimo_tecnico_m),
                              ancho_corte_m=float(param("ancho-corte-m")), muestra_m=float(param("muestra-laboratorio-m")),
                              relleno_m=relleno_m)
@@ -306,6 +321,9 @@ def generar_propuesta(desde, reponer_stock=False, relleno=True):
                 if total > 0:
                     filas.append({"longitud": fila["longitud"], "por_hilera": ph, "cantidad": total,
                                   "linea": None, "pedido": "stock", "relleno": fila["origen"] != "pedido"})
+            regla_info = None
+            if regla_corte:
+                filas, regla_info = aplicar_regla(producto, longitud, filas, cupos_ctx)
             compromiso = min(fechas) if fechas else desde + timedelta(days=30)
             idx = len(corridas)
             ocupacion = round(100 * sum(f["longitud"] * f["por_hilera"] for f in c.filas()) / longitud, 1)  # % de la hilera con piezas
@@ -313,7 +331,8 @@ def generar_propuesta(desde, reponer_stock=False, relleno=True):
                 "idx": idx, "producto": producto.pk, "producto_codigo": producto.codigo, "hileras": producto.hileras,
                 "ocupacion": ocupacion, "baja_ocupacion": ocupacion < float(param("ocupacion-minima-pct")),
                 "maquina": familia.maquina.tipo, "molde": producto.clave_molde, "filas": filas,
-                "remanente_hilera": c.remanente_por_hilera_m, "evitable": c.evitable_total_m,
+                "remanente_hilera": regla_info["remanente_despues"] if regla_info else c.remanente_por_hilera_m,
+                "evitable": c.evitable_total_m, "regla": regla_info,
                 "compromiso": compromiso.isoformat(), "metodo": res.metodo,
             })
             trabajos.append(secuenciacion.Trabajo(
@@ -323,7 +342,9 @@ def generar_propuesta(desde, reponer_stock=False, relleno=True):
     if not trabajos:
         return None
     estado = estado_planta(desde)
-    comp = secuenciacion.comparar_reglas(trabajos, estado, desde, float(param("cambio-maquina-h")), float(param("cambio-molde-h")))
+    comp = secuenciacion.comparar_reglas(trabajos, estado, desde, float(param("cambio-maquina-h")), float(param("cambio-molde-h")),
+                                         siguiente_grupo=siguiente_grupo)
+    excepciones = comp.pop("excepciones")
     reglas = {}
     for regla, (asig, resumen) in comp.items():
         reglas[regla] = {
@@ -332,7 +353,150 @@ def generar_propuesta(desde, reponer_stock=False, relleno=True):
                               "cambio_maquina": a.cambio_maquina, "cambio_molde": a.cambio_molde,
                               "atraso": a.atraso_dias} for a in asig],
         }
-    return {"desde": desde.isoformat(), "corridas": corridas, "reglas": reglas}
+    return {"desde": desde.isoformat(), "corridas": corridas, "reglas": reglas, "ventana_dias": ventana_dias,
+            "hasta": limite.isoformat(), "diferidas": sorted({l.pedido.codigo for l in diferidas}),
+            "siguiente_grupo": list(siguiente_grupo) if siguiente_grupo else None,
+            "excepciones": [{"idx": t.id, "motivo": m, "pedidos": sorted({f["pedido"] for f in corridas[t.id]["filas"]
+                                                                          if f["pedido"] != "stock"})}
+                            for t, m in excepciones if m.startswith("Fecha comprometida")],
+            "regla_corte": regla_corte}
+
+
+# ---------------------------------------------------------------------------
+# Regla de combinación de longitudes (apartado 5.2.1.3)
+# ---------------------------------------------------------------------------
+
+def produccion_por_longitud(anio, solo_vigueta=True):
+    """{longitud (m, Decimal): piezas producidas en el año} en corridas cerradas."""
+    qs = PiezaCorrida.objects.filter(corrida__estado=Corrida.CERRADA, corrida__fecha__year=anio)
+    if solo_vigueta:
+        qs = qs.filter(corrida__producto__familia__es_vigueta=True)
+    salida = defaultdict(int)
+    for longitud, n in qs.values_list("longitud_m", "cantidad_real"):
+        salida[longitud] += n or 0
+    return dict(salida)
+
+
+def alta_rotacion(anio=None):
+    """Longitudes de vigueta con más de «unidades-alta-rotacion» piezas producidas en el año base."""
+    anio = anio or int(param("anio-base-pronostico"))
+    umbral = int(param("unidades-alta-rotacion"))
+    return sorted(float(l) for l, n in produccion_por_longitud(anio).items() if n > umbral)
+
+
+def cupos_regla(anio_actual=None, anio_base=None):
+    """{longitud (m): piezas que la regla aún puede cambiar este año} = tope × producción del año base − ya cambiado."""
+    anio_actual = anio_actual or timezone.localdate().year
+    anio_base = anio_base or int(param("anio-base-pronostico"))
+    tope = float(param("tope-ajuste-longitud-pct")) / 100
+    usado = defaultdict(int)
+    for longitud, a in PiezaCorrida.objects.filter(corrida__fecha__year=anio_actual).exclude(ajuste_regla=0) \
+            .exclude(corrida__estado=Corrida.ANULADA).values_list("longitud_m", "ajuste_regla"):
+        usado[float(longitud)] += abs(a)
+    return {float(l): max(0, int(tope * n) - usado[float(l)]) for l, n in produccion_por_longitud(anio_base).items()}
+
+
+def aplicar_regla(producto, longitud_pista, filas, ctx):
+    """Aplica la regla a las filas de una corrida propuesta y devuelve (filas, resumen)."""
+    from apps.optimizacion import regla_corte
+
+    familia = producto.familia
+    if "alta" not in ctx:
+        ctx["alta"] = alta_rotacion()
+        ctx["cupos"] = cupos_regla()
+    patron = defaultdict(int)
+    for f in filas:
+        patron[f["longitud"]] += f["por_hilera"]
+    stock = {f["longitud"] for f in filas if f["linea"] is None}
+    if familia.es_vigueta:
+        vp = Producto.objects.filter(familia=familia, activo=True)
+        mins = [p.longitud_min_m for p in vp if p.longitud_min_m]
+        maxs = [p.longitud_max_m for p in vp if p.longitud_max_m]
+        rango = (float(min(mins)), float(max(maxs))) if mins and maxs else None
+        r = regla_corte.ajuste_por_regla(patron, longitud_pista, familia.minimo_tecnico_m, producto.hileras, True,
+                                         ctx["alta"], ctx["cupos"], modificables=stock, rango=rango,
+                                         ancho_corte_m=float(param("ancho-corte-regla-m")))
+    else:
+        estandar = [float(i["longitud"]) for i in inv.resumen_pt() if i["producto"] == producto and i["alerta"]]
+        r = regla_corte.ajuste_por_regla(patron, longitud_pista, familia.minimo_tecnico_m, producto.hileras, False,
+                                         estandar=estandar, ancho_corte_m=float(param("ancho-corte-regla-m")))
+    if not r.ajustada:
+        return filas, {"texto": r.ajustes[0].texto(), "motivo": r.motivo, "recuperado": 0.0,
+                       "remanente_antes": r.remanente_antes_m, "remanente_despues": r.remanente_antes_m}
+    nuevas = [dict(f) for f in filas]
+    for longitud_mm, delta in r.cambios_por_longitud().items():
+        longitud = longitud_mm / 1000
+        ctx["cupos"][longitud] = ctx["cupos"].get(longitud, 0) - abs(delta)
+        por_hilera = delta // producto.hileras
+        if delta < 0:  # se alarga: sale de una fila de stock de esa longitud
+            fila = next(f for f in nuevas if f["linea"] is None and abs(f["longitud"] - longitud) < 1e-9 and f["cantidad"] > 0)
+            fila["cantidad"] += delta
+            fila["por_hilera"] = max(0, fila["por_hilera"] + por_hilera)
+            fila["ajuste"] = fila.get("ajuste", 0) + delta
+        else:
+            nuevas.append({"longitud": longitud, "por_hilera": por_hilera, "cantidad": delta, "linea": None,
+                           "pedido": "stock", "relleno": True, "ajuste": delta})
+    nuevas = [f for f in nuevas if f["cantidad"] > 0]
+    return nuevas, {"texto": "; ".join(a.texto() for a in r.ajustes), "motivo": "", "recuperado": r.recuperado_m,
+                    "remanente_antes": r.remanente_antes_m, "remanente_despues": r.remanente_despues_m}
+
+
+def simular_regla(anio, muestra=None):
+    """Aplica la regla a las corridas cerradas del año (Tabla 5.9) con el tope anual por longitud.
+
+    muestra: códigos de corrida a considerar (p. ej. la muestra de 211 del diagnóstico); None = todas."""
+    from apps.optimizacion import regla_corte
+
+    alta = alta_rotacion(anio)
+    kerf = float(param("ancho-corte-regla-m"))
+    tope = float(param("tope-ajuste-longitud-pct")) / 100
+    cupos = {float(l): int(tope * n) for l, n in produccion_por_longitud(anio).items()}
+    familias = defaultdict(lambda: {"corridas": 0, "evitable": 0.0, "recuperado": 0.0, "ajustadas": 0})
+    detalle = []
+    qs = Corrida.objects.filter(estado=Corrida.CERRADA, fecha__year=anio).exclude(remanente_por_hilera_m=None) \
+        .select_related("producto__familia").prefetch_related("piezas").order_by("fecha", "orden")
+    if muestra is not None:
+        qs = qs.filter(codigo__in=muestra)
+    estandar_fam = defaultdict(set)  # medidas con demanda registrada: las producidas del mismo producto en el mes
+    for c in qs:
+        if not c.producto.familia.es_vigueta:
+            estandar_fam[(c.producto_id, c.fecha.month)] |= {float(p.longitud_m) for p in c.piezas.all()}
+    for c in qs:
+        fam = c.producto.familia
+        patron = defaultdict(int)
+        for p in c.piezas.all():  # piezas por hilera: lo registrado entre las hileras (redondeado: piezas observadas)
+            n = round((p.cantidad_real or 0) / c.hileras) if c.hileras else 0
+            if n:
+                patron[float(p.longitud_m)] += n
+        completo = bool(patron)
+        evitable = float(c.remanente_evitable_m or 0)
+        f = familias[fam.codigo]
+        f["corridas"] += 1
+        f["evitable"] += evitable
+        if not completo or evitable <= 0:
+            continue
+        efectiva = sum(l * n for l, n in patron.items()) + float(c.remanente_por_hilera_m)
+        if fam.es_vigueta:
+            r = regla_corte.ajuste_por_regla(patron, efectiva, fam.minimo_tecnico_m, c.hileras, True, alta, cupos,
+                                             ancho_corte_m=kerf)
+        else:
+            r = regla_corte.ajuste_por_regla(patron, efectiva, fam.minimo_tecnico_m, c.hileras, False,
+                                             estandar=estandar_fam[(c.producto_id, c.fecha.month)], ancho_corte_m=kerf)
+        if r.ajustada:
+            for l_mm, delta in r.cambios_por_longitud().items():
+                cupos[l_mm / 1000] = cupos.get(l_mm / 1000, 0) - abs(delta)
+            recuperado = min(evitable, r.recuperado_m)
+            f["recuperado"] += recuperado
+            f["ajustadas"] += 1
+            detalle.append({"corrida": c, "texto": "; ".join(a.texto() for a in r.ajustes), "recuperado": recuperado,
+                            "antes": r.remanente_antes_m, "despues": r.remanente_despues_m})
+    filas = []
+    for codigo in sorted(familias, key=lambda k: -familias[k]["corridas"]):
+        d = familias[codigo]
+        filas.append({"familia": codigo, **d, "pct": 100 * d["recuperado"] / d["evitable"] if d["evitable"] else None})
+    tot = {k: sum(f[k] for f in filas) for k in ("corridas", "evitable", "recuperado", "ajustadas")}
+    tot["pct"] = 100 * tot["recuperado"] / tot["evitable"] if tot["evitable"] else None
+    return {"filas": filas, "total": tot, "detalle": detalle, "alta_rotacion": alta}
 
 
 def longitudes_relleno(producto):
@@ -361,6 +525,7 @@ def guardar_programa(propuesta, regla, usuario=None, nombre=None):
     )
     pistas = {p.numero: p for p in Pista.objects.all()}
     pedidos = set()
+    creadas = {}
     for c in propuesta["corridas"]:
         a = asignaciones[c["idx"]]
         producto = Producto.objects.select_related("familia__maquina", "molde").get(pk=c["producto"])
@@ -372,21 +537,34 @@ def guardar_programa(propuesta, regla, usuario=None, nombre=None):
             hileras=producto.hileras, longitud_pista_m=pistas[a["pista"]].longitud_m,
             remanente_esperado_m=Decimal(str(c["remanente_hilera"])),
         )
+        creadas[c["idx"]] = corrida
         for f in c["filas"]:
             linea = LineaPedido.objects.get(pk=f["linea"]) if f["linea"] else None
             PiezaCorrida.objects.create(
                 corrida=corrida, longitud_m=Decimal(str(f["longitud"])), piezas_por_hilera=f["por_hilera"],
-                cantidad_plan=f["cantidad"], linea_pedido=linea, es_relleno=f["relleno"],
+                cantidad_plan=f["cantidad"], linea_pedido=linea, es_relleno=f["relleno"], ajuste_regla=f.get("ajuste", 0),
             )
             if linea:
                 pedidos.add(linea.pedido)
+    if regla == "quincenal":
+        from .models import ExcepcionSecuencia
+
+        for e in propuesta.get("excepciones", []):
+            ExcepcionSecuencia.objects.create(programa=programa, corrida=creadas.get(e["idx"]), pedidos=", ".join(e["pedidos"])[:120],
+                                              motivo=e["motivo"][:250], registrado_por=usuario)
     for p in pedidos:
-        p.actualizar_estado()
+        p.actualizar_estado(usuario=usuario)
     return programa
 
 
 @transaction.atomic
-def aprobar_programa(programa, usuario):
+def aprobar_programa(programa, usuario, hoy=None):
+    """Paso 6 de la regla: el programa se comunica a la cuadrilla con al menos un día de anticipación."""
+    hoy = hoy or timezone.localdate()
+    primera = programa.corridas.order_by("fecha").values_list("fecha", flat=True).first() or programa.fecha_inicio
+    if primera <= hoy:
+        raise ValueError(f"El programa empieza el {primera:%d/%m/%Y}: debe aprobarse al menos un día antes para que la "
+                         "cuadrilla conozca cada cambio antes de que ocurra.")
     programa.estado = ProgramaProduccion.APROBADO
     programa.aprobado_por = usuario
     programa.aprobado_en = timezone.now()
@@ -407,8 +585,40 @@ def registros_para_cambios(qs=None):
     ]
 
 
-def analisis_cambios(anio=None):
+def analisis_cambios(anio=None, ventana_dias=calc_cambios.VENTANA_MES):
     qs = Corrida.objects.exclude(estado=Corrida.ANULADA)
     if anio:
         qs = qs.filter(fecha__year=anio)
-    return calc_cambios.analizar(registros_para_cambios(qs), float(param("cambio-maquina-h")), float(param("cambio-molde-h")))
+    return calc_cambios.analizar(registros_para_cambios(qs), float(param("cambio-maquina-h")), float(param("cambio-molde-h")),
+                                 ventana_dias=ventana_dias)
+
+
+def cambios_previstos(fecha):
+    """Cambios de máquina y de molde que exigen las corridas de un día (aviso a la cuadrilla un día antes)."""
+    from .models import EventoCambio
+
+    activas = Corrida.objects.exclude(estado=Corrida.ANULADA).select_related("pista", "maquina", "producto__molde")
+    del_dia = list(activas.filter(fecha=fecha).order_by("orden", "id"))
+    avisos = []
+    for c in del_dia:
+        previa = activas.filter(pista=c.pista).filter(fecha__lt=fecha).order_by("-fecha", "-orden", "-id").first()
+        if previa and previa.maquina.tipo != c.maquina.tipo:
+            tipo = EventoCambio.E_A_V if c.maquina.tipo == "viguetera" else EventoCambio.V_A_E
+            avisos.append({"corrida": c, "pista": c.pista.numero, "tipo": tipo,
+                           "texto": f"{dict(EventoCambio.TIPOS_CAMBIO)[tipo]} en la pista {c.pista.numero}",
+                           "meta_min": EventoCambio.META_MIN[tipo]})
+    ext = [c for c in del_dia if c.maquina.tipo == "extrusora"]
+    previa = activas.filter(maquina__tipo="extrusora", fecha__lt=fecha).order_by("-fecha", "-orden", "-id").first()
+    molde = previa.producto.clave_molde if previa else None
+    for c in ext:
+        if molde is not None and c.producto.clave_molde != molde:
+            avisos.append({"corrida": c, "pista": c.pista.numero, "tipo": EventoCambio.DE_MOLDE,
+                           "texto": f"Cambio de molde {molde} → {c.producto.clave_molde} (pista {c.pista.numero})",
+                           "meta_min": EventoCambio.META_MIN[EventoCambio.DE_MOLDE]})
+        molde = c.producto.clave_molde
+    return avisos
+
+
+def comparar_ventanas(anio):
+    qs = Corrida.objects.exclude(estado=Corrida.ANULADA).filter(fecha__year=anio)
+    return calc_cambios.comparar_ventanas(registros_para_cambios(qs))

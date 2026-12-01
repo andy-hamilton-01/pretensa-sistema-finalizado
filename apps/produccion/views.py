@@ -1,3 +1,4 @@
+import re
 from collections import defaultdict
 from datetime import timedelta
 from statistics import mean, pstdev
@@ -10,6 +11,7 @@ from django.utils import timezone
 
 from apps.catalogo.models import Pista, Producto, def_entero, def_fecha, entero_no_negativo, param
 from apps.cuentas import roles as R
+from apps.inventario import servicios as inv
 from apps.inventario.servicios import SaldoInsuficiente
 from apps.optimizacion import corte
 
@@ -31,7 +33,8 @@ def programas(request):
     if request.method == "POST" and puede and form.is_valid():
         try:
             propuesta = servicios.generar_propuesta(form.cleaned_data["desde"], form.cleaned_data["reponer_stock"],
-                                                    form.cleaned_data["relleno"])
+                                                    relleno=form.cleaned_data["relleno"],
+                                                    regla_corte=not form.cleaned_data["relleno"])
         except ValueError as exc:
             messages.error(request, str(exc))
             propuesta = None
@@ -53,7 +56,9 @@ def propuesta(request):
         messages.info(request, "Genere primero una propuesta.")
         return redirect("produccion:programas")
     if request.method == "POST":
-        regla = request.POST.get("regla", "agrupado")
+        regla = request.POST.get("regla", "quincenal")
+        if regla not in datos["reglas"]:
+            regla = "quincenal"
         programa = servicios.guardar_programa(datos, regla, request.user, request.POST.get("nombre") or None)
         del request.session["propuesta"]
         messages.success(request, f"Programa «{programa.nombre}» guardado como borrador con {programa.corridas.count()} corridas.")
@@ -69,13 +74,17 @@ def propuesta(request):
             filas.append({**a, "fecha_d": fecha(a["fecha"]), "corrida": corridas[a["idx"]]})
         tablas[regla] = filas
     edd, agr = datos["reglas"]["edd"]["resumen"], datos["reglas"]["agrupado"]["resumen"]
+    quin = datos["reglas"].get("quincenal", {}).get("resumen", agr)
     balance = {
-        "cambios_evitados": (edd["cambios_maquina"] + edd["cambios_molde"]) - (agr["cambios_maquina"] + agr["cambios_molde"]),
-        "horas_ahorradas": edd["horas_preparacion"] - agr["horas_preparacion"],
-        "atraso_adicional": agr["atraso_total_dias"] - edd["atraso_total_dias"],
+        "cambios_evitados": (edd["cambios_maquina"] + edd["cambios_molde"]) - (quin["cambios_maquina"] + quin["cambios_molde"]),
+        "horas_ahorradas": edd["horas_preparacion"] - quin["horas_preparacion"],
+        "atraso_adicional": quin["atraso_total_dias"] - edd["atraso_total_dias"],
     }
     return render(request, "produccion/propuesta.html", {
-        "datos": datos, "desde": fecha(datos["desde"]), "tablas": tablas, "edd": edd, "agr": agr, "balance": balance,
+        "datos": datos, "desde": fecha(datos["desde"]), "tablas": tablas, "edd": edd, "agr": agr, "quin": quin,
+        "balance": balance, "hasta": fecha(datos["hasta"]) if datos.get("hasta") else None,
+        "excepciones": [{**e, "corrida": corridas[e["idx"]]} for e in datos.get("excepciones", [])],
+        "ajustadas": [c for c in corridas.values() if c.get("regla") and c["regla"].get("recuperado")],
         "bajas": sum(1 for c in corridas.values() if c.get("baja_ocupacion")), "ocupacion_minima": param("ocupacion-minima-pct"),
     })
 
@@ -84,14 +93,19 @@ def propuesta(request):
 def programa(request, pk):
     prog = get_object_or_404(ProgramaProduccion, pk=pk)
     if request.method == "POST" and "aprobar" in request.POST and R.tiene_rol(request.user, R.EDITAR_PROGRAMA):
-        servicios.aprobar_programa(prog, request.user)
-        messages.success(request, "Programa aprobado: los encargados de pista ya lo ven en el programa del día.")
+        try:
+            servicios.aprobar_programa(prog, request.user)
+            messages.success(request, "Programa aprobado: los encargados de pista ya lo ven en el programa del día, "
+                                      "con el aviso de cada cambio un día antes.")
+        except ValueError as exc:
+            messages.error(request, str(exc))
         return redirect("produccion:programa", pk=pk)
     por_dia = defaultdict(list)
     for c in prog.corridas.select_related("pista", "producto").prefetch_related("piezas__linea_pedido__pedido"):
         por_dia[c.fecha].append(c)
     return render(request, "produccion/programa.html", {
         "programa": prog, "por_dia": sorted(por_dia.items()), "puede_aprobar": R.tiene_rol(request.user, R.EDITAR_PROGRAMA),
+        "excepciones": prog.excepciones.select_related("corrida", "registrado_por"),
     })
 
 
@@ -102,6 +116,7 @@ def programa_dia(request):
         .select_related("pista", "producto", "programa").prefetch_related("piezas__linea_pedido__pedido")
     return render(request, "produccion/programa_dia.html", {
         "fecha": fecha, "corridas": corridas, "anterior": fecha - timedelta(days=1), "siguiente": fecha + timedelta(days=1),
+        "cambios_hoy": servicios.cambios_previstos(fecha), "cambios_manana": servicios.cambios_previstos(fecha + timedelta(days=1)),
         "es_pista": R.tiene_rol(request.user, R.REGISTRAR_PISTA), "es_lab": R.tiene_rol(request.user, R.CERRAR_CORRIDA),
     })
 
@@ -236,27 +251,48 @@ def corte_view(request):
 
 @R.rol_requerido(R.VER_CORRIDAS)
 def cambios(request):
+    from .forms import MuestreoCuadrillaForm
+    from .models import MuestreoCuadrilla
+
     anios = sorted({d.year for d in Corrida.objects.dates("fecha", "year")}, reverse=True)
     anio = def_entero(request.GET.get("anio"), anios[0] if anios else timezone.localdate().year)  # BUG-04
-    form = EventoCambioForm(request.POST or None)
+    ventana = def_entero(request.GET.get("ventana"), 30)
+    if ventana not in (7, 14, 30):
+        ventana = 30
+    form = EventoCambioForm(request.POST if "cambio" in request.POST else None)
+    muestreo = MuestreoCuadrillaForm(request.POST if "muestreo" in request.POST else None,
+                                     initial={"fecha": timezone.localdate()})
     puede = R.tiene_rol(request.user, R.REGISTRAR_PISTA)
-    if request.method == "POST" and puede and form.is_valid():
-        ev = form.save(commit=False)
-        ev.registrado_por = request.user
-        ev.corrida = Corrida.objects.filter(pista=ev.pista, fecha=timezone.localtime(ev.fin).date()).first()
-        ev.save()
-        messages.success(request, f"Cambio registrado: {ev.duracion_h} h.")
-        return redirect(f"{request.path}?anio={anio}")
+    puede_muestreo = R.tiene_rol(request.user, R.EDITAR_PROGRAMA)
+    if request.method == "POST":
+        if "cambio" in request.POST and puede and form.is_valid():
+            ev = form.save(commit=False)
+            ev.registrado_por = request.user
+            ev.corrida = Corrida.objects.filter(pista=ev.pista, fecha=timezone.localtime(ev.fin).date()).first()
+            ev.save()
+            messages.success(request, f"Cambio registrado: {ev.duracion_min} min "
+                                      f"(meta {EventoCambio.META_MIN.get(ev.tipo_cambio, 0):.1f} min).")
+            return redirect(f"{request.path}?anio={anio}")
+        if "muestreo" in request.POST and puede_muestreo and muestreo.is_valid():
+            m = muestreo.save(commit=False)
+            m.registrado_por = request.user
+            m.save()
+            messages.success(request, f"Muestreo registrado: ocupación {m.ocupacion:.1f} %.")
+            return redirect(f"{request.path}?anio={anio}")
     eventos = EventoCambio.objects.select_related("pista", "registrado_por")
     estadistica = []
-    for tipo, nombre in EventoCambio.TIPOS:
-        duraciones = [e.duracion_h for e in eventos if e.tipo == tipo]
+    for tipo, nombre in EventoCambio.TIPOS_CAMBIO:
+        duraciones = [e.duracion_min for e in eventos if e.tipo_cambio == tipo]
         if duraciones:
-            estadistica.append({"tipo": nombre, "n": len(duraciones), "media": round(mean(duraciones), 2),
-                                "desv": round(pstdev(duraciones), 2) if len(duraciones) > 1 else 0})
+            estadistica.append({"tipo": nombre, "n": len(duraciones), "media": round(mean(duraciones), 1),
+                                "desv": round(pstdev(duraciones), 1) if len(duraciones) > 1 else 0,
+                                "meta": EventoCambio.META_MIN[tipo]})
+    maquina = [e.duracion_min for e in eventos if e.tipo == EventoCambio.MAQUINA]
     return render(request, "produccion/cambios.html", {
-        "analisis": servicios.analisis_cambios(anio), "anio": anio, "anios": anios, "form": form, "puede_registrar": puede,
-        "eventos": eventos[:30], "estadistica": estadistica,
+        "analisis": servicios.analisis_cambios(anio, ventana), "anio": anio, "anios": anios, "form": form,
+        "puede_registrar": puede, "ventana": ventana, "ventanas": servicios.comparar_ventanas(anio),
+        "eventos": eventos[:30], "estadistica": estadistica, "media_maquina": round(mean(maquina), 1) if maquina else None,
+        "muestreo_form": muestreo, "puede_muestreo": puede_muestreo, "muestreos": MuestreoCuadrilla.objects.all()[:8],
         "h_maquina": param("cambio-maquina-h"), "h_molde": param("cambio-molde-h"),
     })
 
@@ -350,4 +386,53 @@ def maestro(request):
         "constituir": bool(request.GET.get("constituir")), "stock_ml": plan.stock_vigueta_ml(),
         "ss_ml": param("ss-vigueta-ml"), "ventas": VentaMensual.objects.filter(anio__gt=mod["anio_base"]),
         "ml_corrida": param("ml-por-corrida-vigueta"), "m3_corrida": param("m3-por-corrida-vigueta"),
+    })
+
+
+@R.rol_requerido(R.USAR_CORTE)
+def regla(request):
+    """Regla de combinación de longitudes (apartado 5.2.1.3): ajuste de un patrón y simulación sobre el registro."""
+    from apps.optimizacion import regla_corte
+
+    from .forms import ReglaCorteForm
+
+    inicial = {}
+    if request.GET.get("ejemplo") == "130":
+        inicial = {"producto": Producto.objects.filter(codigo="VP4").first(), "pista": Pista.objects.filter(numero=4).first(),
+                   "patron": "5,30 x 6\n5,20 x 12\n5,10 x 12\n4,80 x 1\n2,70 x 1"}
+    form = ReglaCorteForm(request.POST or None, initial=inicial)
+    resultado = filas = None
+    if request.method == "POST" and form.is_valid():
+        d = form.cleaned_data
+        producto, pista = d["producto"], d["pista"]
+        largo = float(pista.longitud_m)
+        if d["remanente"] is not None:
+            largo = sum(l * n for l, n in d["patron"].items()) + float(d["remanente"])
+        if producto.familia.es_vigueta:
+            resultado = regla_corte.ajuste_por_regla(d["patron"], largo, producto.familia.minimo_tecnico_m, producto.hileras,
+                                                     True, servicios.alta_rotacion(), servicios.cupos_regla(),
+                                                     ancho_corte_m=float(param("ancho-corte-regla-m")))
+        else:
+            estandar = [float(i["longitud"]) for i in inv.resumen_pt() if i["producto"] == producto and i["alerta"]]
+            resultado = regla_corte.ajuste_por_regla(d["patron"], largo, producto.familia.minimo_tecnico_m, producto.hileras,
+                                                     False, estandar=estandar,
+                                                     ancho_corte_m=float(param("ancho-corte-regla-m")))
+        longitudes = sorted(set(resultado.filas_antes) | set(resultado.filas_despues), reverse=True)
+        filas = [{"longitud": l / 1000, "antes": resultado.filas_antes.get(l, 0), "despues": resultado.filas_despues.get(l, 0),
+                  "m_antes": l * resultado.filas_antes.get(l, 0) / 1000, "m_despues": l * resultado.filas_despues.get(l, 0) / 1000}
+                 for l in longitudes]
+        if resultado.sobrante_antes_mm < 0:
+            messages.error(request, "Las piezas superan la longitud útil de la pista: revise el patrón.")
+    anios = sorted({d.year for d in Corrida.objects.filter(estado=Corrida.CERRADA).dates("fecha", "year")}, reverse=True)
+    anio = def_entero(request.GET.get("anio"), anios[-1] if anios else timezone.localdate().year)
+    muestra_txt = request.GET.get("muestra", "").strip()
+    muestra = [m for m in re.split(r"[\s,;]+", muestra_txt) if m] or None
+    if muestra:
+        muestra = [m if m.upper().startswith("H25-") else f"H25-{m}" for m in muestra]
+    simulacion = servicios.simular_regla(anio, muestra) if anios else None
+    return render(request, "produccion/regla.html", {
+        "form": form, "r": resultado, "filas": filas, "simulacion": simulacion, "anio": anio, "anios": anios,
+        "muestra": muestra_txt, "n_muestra": len(muestra) if muestra else None,
+        "alta": servicios.alta_rotacion(), "tope": param("tope-ajuste-longitud-pct"),
+        "umbral": param("unidades-alta-rotacion"), "kerf": param("ancho-corte-regla-m"),
     })

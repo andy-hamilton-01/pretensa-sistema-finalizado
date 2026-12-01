@@ -18,10 +18,10 @@ class Fecha(forms.DateInput):
 class GenerarProgramaForm(forms.Form):
     desde = forms.DateField(label="Programar desde", widget=Fecha())
     reponer_stock = forms.BooleanField(
-        label="Incluir reposición de viguetas bajo el stock de emergencia", required=False, initial=True)
+        label="Incluir la reposición de las longitudes de vigueta bajo su punto de reorden", required=False, initial=True)
     relleno = forms.BooleanField(
-        label="Rellenar el sobrante de las corridas de vigueta con longitudes de stock (rango VP 1)",
-        required=False, initial=True)
+        label="Comparación: rellenar con el optimizador (Gilmore–Gomory) en lugar de la regla de combinación",
+        required=False, initial=False)
 
 
 class CorteForm(forms.Form):
@@ -112,21 +112,38 @@ class EnsayoForm(forms.ModelForm):
 
 
 class EventoCambioForm(forms.ModelForm):
+    """Registro del cambio con el método estandarizado: la lista de verificación previa al montaje es
+    obligatoria para registrar el fin del cambio (apartado 5.2.1.2 b)."""
+
     MAX_HORAS = 24
+    CHECKLIST = ["pista_limpia", "molde_correcto", "ganchos_colocados"]
 
     class Meta:
         model = EventoCambio
-        fields = ["pista", "tipo", "sentido", "inicio", "fin", "observacion"]
+        fields = ["pista", "tipo_cambio", "inicio", "fin", "pista_limpia", "molde_correcto", "ganchos_colocados",
+                  "cargador_reservado", "sentido", "observacion"]
         widgets = {
-            "pista": forms.Select(attrs={"class": "form-select"}), "tipo": forms.Select(attrs={"class": "form-select"}),
+            "pista": forms.Select(attrs={"class": "form-select"}), "tipo_cambio": forms.Select(attrs={"class": "form-select"}),
+            "pista_limpia": forms.CheckboxInput(attrs={"class": "form-check-input"}),
+            "molde_correcto": forms.CheckboxInput(attrs={"class": "form-check-input"}),
+            "ganchos_colocados": forms.CheckboxInput(attrs={"class": "form-check-input"}),
+            "cargador_reservado": forms.CheckboxInput(attrs={"class": "form-check-input"}),
             "sentido": forms.TextInput(attrs={"class": "form-control", "placeholder": "viguetera → extrusora"}),
             "inicio": forms.DateTimeInput(attrs={"type": "datetime-local", "class": "form-control"}, format="%Y-%m-%dT%H:%M"),
             "fin": forms.DateTimeInput(attrs={"type": "datetime-local", "class": "form-control"}, format="%Y-%m-%dT%H:%M"),
             "observacion": forms.TextInput(attrs={"class": "form-control"}),
         }
 
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields["tipo_cambio"].required = True
+        self.fields["sentido"].required = False
+
     def clean(self):
         datos = super().clean()
+        if datos.get("fin") and not all(datos.get(c) for c in self.CHECKLIST):
+            raise forms.ValidationError("Complete la lista de verificación previa al montaje (pista limpia, molde correcto "
+                                        "y ganchos colocados) para registrar el fin del cambio.")
         if datos.get("inicio") and datos.get("fin") and datos["fin"] <= datos["inicio"]:
             self.add_error("fin", "El fin debe ser posterior al inicio.")
         if datos.get("fin") and datos["fin"] > timezone.now() + timezone.timedelta(minutes=5):
@@ -134,6 +151,29 @@ class EventoCambioForm(forms.ModelForm):
         if datos.get("inicio") and datos.get("fin") and datos["fin"] - datos["inicio"] > timezone.timedelta(hours=self.MAX_HORAS):
             self.add_error("fin", f"Un cambio no puede durar más de {self.MAX_HORAS} h; revise las fechas.")  # BUG-13
         return datos
+
+    def save(self, commit=True):
+        ev = super().save(commit=False)
+        ev.tipo = EventoCambio.MOLDE if ev.tipo_cambio == EventoCambio.DE_MOLDE else EventoCambio.MAQUINA
+        if not ev.sentido:
+            ev.sentido = ev.get_tipo_cambio_display()
+        if commit:
+            ev.save()
+        return ev
+
+
+class MuestreoCuadrillaForm(forms.ModelForm):
+    """Ocupación de la cuadrilla en el cambio por muestreo trimestral (captura manual)."""
+
+    class Meta:
+        from .models import MuestreoCuadrilla
+
+        model = MuestreoCuadrilla
+        fields = ["fecha", "minutos_operacion", "minutos_totales", "observacion"]
+        widgets = {"fecha": forms.DateInput(attrs={"type": "date", "class": "form-control form-control-sm"}),
+                   "minutos_operacion": forms.NumberInput(attrs={"class": "form-control form-control-sm", "step": "0.1"}),
+                   "minutos_totales": forms.NumberInput(attrs={"class": "form-control form-control-sm", "step": "0.1"}),
+                   "observacion": forms.TextInput(attrs={"class": "form-control form-control-sm"})}
 
 
 class VentaMensualForm(forms.Form):
@@ -168,3 +208,33 @@ class CapacidadForm(forms.Form):
         if datos.get("corridas_dia_viguetera") == 0 and datos.get("corridas_dia_extrusora") == 0:
             raise forms.ValidationError("Al menos una máquina debe tener capacidad.")
         return datos
+
+
+class ReglaCorteForm(forms.Form):
+    """Patrón actual de una hilera para aplicar la regla de combinación (Tabla 5.8)."""
+
+    producto = forms.ModelChoiceField(Producto.objects.filter(activo=True), widget=forms.Select(attrs={"class": "form-select"}))
+    pista = forms.ModelChoiceField(Pista.objects.all(), widget=forms.Select(attrs={"class": "form-select"}))
+    patron = forms.CharField(
+        label="Piezas por hilera (una línea por longitud: «longitud × piezas por hilera»)",
+        widget=forms.Textarea(attrs={"class": "form-control font-monospace", "rows": 6}))
+    remanente = forms.DecimalField(label="Remanente por hilera (m), opcional", required=False, min_value=0, max_value=50,
+                                   decimal_places=2, widget=forms.NumberInput(attrs={"class": "form-control", "step": "0.01"}),
+                                   help_text="Si se indica, la longitud de la pista se toma como piezas + remanente (registro real).")
+
+    def clean_patron(self):
+        filas = {}
+        for n, linea in enumerate(self.cleaned_data["patron"].splitlines(), 1):
+            linea = linea.strip()
+            if not linea:
+                continue
+            m = re.match(r"^\s*([\d.,]+)\s*[x×*]\s*(\d+)\s*$", linea, re.I)
+            if not m:
+                raise forms.ValidationError(f"Línea {n}: use el formato «5,20 x 12».")
+            longitud = float(m.group(1).replace(",", "."))
+            if longitud <= 0:
+                raise forms.ValidationError(f"Línea {n}: la longitud debe ser positiva.")
+            filas[longitud] = filas.get(longitud, 0) + int(m.group(2))
+        if not filas:
+            raise forms.ValidationError("Ingrese al menos una longitud.")
+        return filas

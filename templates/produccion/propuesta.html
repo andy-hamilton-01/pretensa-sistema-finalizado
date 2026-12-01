@@ -2,28 +2,38 @@
 {% block titulo %}Propuesta de programa{% endblock %}
 {% block contenido %}
 <h1 class="h4">Propuesta de programa desde el {{ desde|date:"l d/m/Y" }}</h1>
-<p class="text-muted small">{{ datos.corridas|length }} corridas. Compare las dos reglas y elija la que guardará como borrador. Agrupar evita cambios de máquina y de molde, pero puede retrasar pedidos: esa es la contradicción que la regla debe equilibrar.</p>
+<p class="text-muted small">{{ datos.corridas|length }} corridas. Regla quincenal del Capítulo V (apartado 5.2.1.2): entran los premoldeados con fecha comprometida hasta el {{ hasta|date:"d/m/Y" }} (ventana de {{ datos.ventana_dias }} días) y la reposición de vigueta; las corridas se agrupan por máquina y molde, los grupos se ordenan por la fecha más temprana y un pedido que no admite espera se adelanta con su motivo. Se comparan con EDD y con el agrupamiento por holgura.</p>
+{% if datos.diferidas %}<div class="alert alert-secondary py-2 small"><i class="bi bi-calendar2-range"></i> Quedan para la quincena siguiente: {{ datos.diferidas|join:", " }}{% if datos.siguiente_grupo %} (la quincena siguiente empieza con {{ datos.siguiente_grupo.1 }}: se deja al final si no atrasa nada){% endif %}.</div>{% endif %}
+{% if excepciones %}<div class="alert alert-warning py-2 small"><i class="bi bi-flag"></i> <strong>Excepciones (paso 5):</strong><ul class="mb-0">{% for e in excepciones %}<li>{{ e.corrida.producto_codigo }} #{{ e.idx|add:1 }} ({{ e.pedidos|join:", " }}): {{ e.motivo }}</li>{% endfor %}</ul>Se registrarán con el programa si guarda la regla quincenal.</div>{% endif %}
+{% if datos.regla_corte %}<div class="card mb-3"><div class="card-header">Regla de combinación de longitudes (apartado 5.2.1.3)</div><div class="card-body small">
+  {% for c in ajustadas %}<div>{{ c.producto_codigo }} #{{ c.idx|add:1 }}: {{ c.regla.texto }} · remanente {{ c.regla.remanente_antes|floatformat:2 }} → {{ c.regla.remanente_despues|floatformat:2 }} m por hilera · <strong>{{ c.regla.recuperado|floatformat:2 }} m recuperados</strong></div>
+  {% empty %}<span class="text-muted">Ninguna corrida admite ajuste dentro de las condiciones (longitudes de alta rotación y tope anual del 5 % por longitud).</span>{% endfor %}
+</div></div>{% endif %}
 {% if bajas %}<div class="alert alert-warning py-2 small"><i class="bi bi-exclamation-triangle"></i> {{ bajas }} corrida(s) ocupan menos del {{ ocupacion_minima|floatformat:0 }} % de la hilera: conviene esperar más pedidos del mismo producto o combinar la pista con otro espesor antes de aprobarlas.</div>{% endif %}
 <div class="row g-3 mb-3">
   <div class="col-md-4"><div class="card h-100"><div class="card-header">EDD (solo fecha comprometida)</div><div class="card-body small">
     Cambios de máquina: <strong>{{ edd.cambios_maquina }}</strong> · de molde: <strong>{{ edd.cambios_molde }}</strong><br>
     Horas de preparación: <strong>{{ edd.horas_preparacion|floatformat:1 }} h</strong><br>
     Corridas atrasadas: <strong>{{ edd.atrasadas }}</strong> · atraso total: <strong>{{ edd.atraso_total_dias }} d</strong></div></div></div>
-  <div class="col-md-4"><div class="card h-100 border-success"><div class="card-header text-success">EDD con agrupamiento por familia y molde</div><div class="card-body small">
+  <div class="col-md-4"><div class="card h-100 border-success"><div class="card-header text-success">Regla quincenal (propuesta)</div><div class="card-body small">
+    Cambios de máquina: <strong>{{ quin.cambios_maquina }}</strong> · de molde: <strong>{{ quin.cambios_molde }}</strong><br>
+    Horas de preparación: <strong>{{ quin.horas_preparacion|floatformat:1 }} h</strong><br>
+    Corridas atrasadas: <strong>{{ quin.atrasadas }}</strong> · atraso total: <strong>{{ quin.atraso_total_dias }} d</strong></div></div></div>
+  <div class="col-md-4"><div class="card h-100"><div class="card-header">EDD con agrupamiento por holgura</div><div class="card-body small">
     Cambios de máquina: <strong>{{ agr.cambios_maquina }}</strong> · de molde: <strong>{{ agr.cambios_molde }}</strong><br>
     Horas de preparación: <strong>{{ agr.horas_preparacion|floatformat:1 }} h</strong><br>
     Corridas atrasadas: <strong>{{ agr.atrasadas }}</strong> · atraso total: <strong>{{ agr.atraso_total_dias }} d</strong></div></div></div>
-  <div class="col-md-4"><div class="card h-100 bg-light"><div class="card-header">Balance (agrupado frente a EDD)</div><div class="card-body small">
+  <div class="col-12"><div class="card bg-light"><div class="card-header">Balance (regla quincenal frente a EDD)</div><div class="card-body small">
     Cambios evitados: <strong>{{ balance.cambios_evitados }}</strong><br>Horas de preparación ahorradas: <strong>{{ balance.horas_ahorradas|floatformat:1 }} h</strong><br>
     Atraso adicional: <strong class="{% if balance.atraso_adicional > 0 %}text-danger{% endif %}">{{ balance.atraso_adicional }} d</strong></div></div></div>
 </div>
 <form method="post" class="card mb-3">{% csrf_token %}<div class="card-body d-flex flex-wrap gap-3 align-items-end">
   <div><label class="form-label small mb-0">Nombre del programa</label><input class="form-control" name="nombre" placeholder="Programa semana …"></div>
-  <div><label class="form-label small mb-0">Regla</label><select class="form-select" name="regla"><option value="agrupado">EDD con agrupamiento</option><option value="edd">EDD</option></select></div>
+  <div><label class="form-label small mb-0">Regla</label><select class="form-select" name="regla"><option value="quincenal">Regla quincenal</option><option value="agrupado">EDD con agrupamiento</option><option value="edd">EDD</option></select></div>
   <button class="btn btn-success"><i class="bi bi-save"></i> Guardar como borrador</button>
   <a href="{% url 'produccion:programas' %}" class="btn btn-link">Descartar</a></div></form>
 {% for regla, filas in tablas.items %}
-<div class="card mb-3"><div class="card-header">{% if regla == "edd" %}Secuencia EDD{% else %}Secuencia con agrupamiento{% endif %}</div><div class="table-responsive"><table class="table table-sm mb-0">
+<div class="card mb-3"><div class="card-header">{% if regla == "edd" %}Secuencia EDD{% elif regla == "quincenal" %}Secuencia con la regla quincenal{% else %}Secuencia con agrupamiento por holgura{% endif %}</div><div class="table-responsive"><table class="table table-sm mb-0">
   <thead><tr><th>Fecha</th><th>Pista</th><th>Producto</th><th>Patrón por hilera (longitud × piezas → pedido)</th><th class="num">Ocupación</th><th class="num">Remanente/hilera</th><th>Comprometida</th><th>Preparación</th><th class="num">Atraso</th></tr></thead>
   <tbody>{% for f in filas %}<tr class="{% if f.atraso %}table-danger{% endif %}"><td class="text-nowrap">{{ f.fecha_d|date:"D d/m" }}</td><td>{{ f.pista }}</td><td>{{ f.corrida.producto_codigo }}</td>
     <td class="small">{% for p in f.corrida.filas %}{% if p.por_hilera %}{% if not forloop.first %}<br>{% endif %}<strong>{{ p.longitud|floatformat:2 }} × {{ p.por_hilera }}/hil</strong>:{% else %},{% endif %} {{ p.pedido }} ({{ p.cantidad }}){% endfor %}</td>
