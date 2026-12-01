@@ -47,6 +47,26 @@
   {% block publico %}{% endblock %}
 {% endif %}
 <script src="{% static 'vendor/bootstrap/bootstrap.bundle.min.js' %}"></script>
+<script>
+/* Conserva la posición del menú lateral al cambiar de pantalla */
+(function () {
+  const menu = document.querySelector(".sidebar");
+  if (!menu) return;
+  let guardado = null;
+  try { guardado = sessionStorage.getItem("pretensa-menu-scroll"); } catch (e) {}
+  if (guardado !== null) {
+    menu.scrollTop = parseInt(guardado, 10) || 0;
+  }
+  const activo = menu.querySelector("a.activo");
+  if (activo) {  // si la opción activa quedó fuera de la vista, se la muestra
+    const a = activo.getBoundingClientRect(), m = menu.getBoundingClientRect();
+    if (a.top < m.top || a.bottom > m.bottom) activo.scrollIntoView({ block: "center" });
+  }
+  const guardar = () => { try { sessionStorage.setItem("pretensa-menu-scroll", menu.scrollTop); } catch (e) {} };
+  menu.addEventListener("scroll", guardar, { passive: true });
+  window.addEventListener("pagehide", guardar);
+})();
+</script>
 {% block scripts %}{% endblock %}
 </body>
 </html>
