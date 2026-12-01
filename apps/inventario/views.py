@@ -4,28 +4,47 @@ from django.contrib import messages
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
 
-from apps.catalogo.models import Insumo
+from apps.catalogo.models import Insumo, param
 from apps.cuentas import roles as R
 
 from . import servicios
-from .forms import AjusteForm, AjustePTForm, IngresoForm, OrdenCompraForm
+from .forms import AjusteForm, AjustePTForm, IngresoForm, OrdenCompraForm, PlazoLoteForm
 from .models import MovimientoProductoTerminado, OrdenCompra, saldo_insumo
 
 
 @R.rol_requerido(R.VER_INVENTARIO)
 def insumos(request):
-    filas = []
-    for ins in Insumo.objects.all():
-        datos = servicios.punto_reorden_insumo(ins)
-        filas.append({"insumo": ins, **datos})
+    if not any(i.clase_abc for i in Insumo.objects.all()):
+        servicios.clasificar_abc(guardar=True)
+    filas = [servicios.politica_insumo(ins) for ins in Insumo.objects.all()]
+    filas.sort(key=lambda f: (f["clase"], f["insumo"].codigo))
     return render(request, "inventario/insumos.html", {"filas": filas})
 
 
 @R.rol_requerido(R.VER_INVENTARIO)
 def insumo(request, pk):
     ins = get_object_or_404(Insumo, pk=pk)
+    form = PlazoLoteForm(request.POST or None, instance=Insumo.objects.get(pk=pk))  # instancia aparte: un POST inválido no altera el cálculo
+    puede_editar = R.tiene_rol(request.user, [R.GERENCIA])
+    if request.method == "POST" and puede_editar:
+        if form.is_valid():
+            form.save()
+            messages.success(request, "Parámetros del modelo de inventario actualizados (quedan en la auditoría).")
+            return redirect("inventario:insumo", pk=pk)
+        messages.error(request, "Revise los parámetros: " + "; ".join(e for l in form.errors.values() for e in l))
+    politica = servicios.politica_insumo(ins)
+    sensibilidad = []
+    if politica["clase"] == "A" and politica["ROP"] is not None:
+        from apps.optimizacion import inventarios as calc
+
+        for m in (1, 2, 3):
+            if float(ins.plazo_min_d) <= m <= float(ins.plazo_max_d):
+                L, _ = calc.plazo_tres_puntos(ins.plazo_min_d, m, ins.plazo_max_d)
+                sensibilidad.append({"m": m, "L": L, "ROP": politica["d"] * L + politica["SS"]})
     return render(request, "inventario/insumo.html", {
-        "ins": ins, "saldo": saldo_insumo(ins), "rop": servicios.punto_reorden_insumo(ins),
+        "ins": ins, "saldo": saldo_insumo(ins), "rop": servicios.punto_reorden_insumo(ins), "p": politica,
+        "sensibilidad": sensibilidad, "form": form, "puede_editar": puede_editar,
+        "ordenes_minimas": int(param("ordenes-minimas-plazo")),
         "lotes": ins.lotes.select_related("proveedor", "orden_compra").order_by("-fecha_ingreso", "-id")[:50],
         "movimientos": ins.movimientos.select_related("lote", "corrida", "usuario").order_by("-fecha", "-id")[:100],
         "ordenes": ins.ordenes.select_related("proveedor")[:20],
@@ -92,8 +111,9 @@ def ordenes(request):
 @R.rol_requerido(R.VER_INVENTARIO)
 def abc(request):
     filas = servicios.clasificar_abc(guardar=True)
+    politicas = [servicios.politica_insumo(f["insumo"]) for f in filas]
     rop = [{"insumo": f["insumo"], **servicios.punto_reorden_insumo(f["insumo"])} for f in filas]
-    return render(request, "inventario/abc.html", {"filas": filas, "rop": rop})
+    return render(request, "inventario/abc.html", {"filas": filas, "politicas": politicas, "rop": rop})
 
 
 @R.rol_requerido(R.VER_PT)

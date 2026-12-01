@@ -49,7 +49,7 @@ def inicio(request):
         tarjetas.append(("Corridas por cerrar", Corrida.objects.filter(estado__in=[Corrida.PROGRAMADA, Corrida.EN_PROCESO], fecha__lte=hoy).count(),
                          "produccion:corridas", "clipboard-check", "?estado=en_proceso"))
     if R.tiene_rol(u, R.VER_INVENTARIO):
-        alertas = sum(1 for i in Insumo.objects.all() if inv.punto_reorden_insumo(i)["alerta"])
+        alertas = sum(1 for i in Insumo.objects.all() if inv.politica_insumo(i)["alerta"])
         tarjetas.append(("Insumos bajo el punto de reorden", alertas, "inventario:insumos", "box-seam", ""))
     if R.tiene_rol(u, R.VER_PT):
         tarjetas.append(("Longitudes en stock de emergencia", sum(1 for p in inv.resumen_pt() if p["alerta"]), "inventario:pt", "grid-3x3", ""))

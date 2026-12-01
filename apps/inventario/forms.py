@@ -72,3 +72,26 @@ class OrdenCompraForm(forms.ModelForm):
         if fecha and fecha > timezone.localdate():
             raise forms.ValidationError("La fecha de pedido no puede ser futura: el plazo se mide desde un pedido real.")
         return fecha
+
+
+class PlazoLoteForm(forms.ModelForm):
+    """La gerencia ajusta el plazo por tres puntos, el lote adoptado, el almacén y el umbral (Cuadro 5.2)."""
+
+    class Meta:
+        model = Insumo
+        fields = ["plazo_min_d", "plazo_probable_d", "plazo_max_d", "lote_adoptado", "capacidad_almacen", "umbral_gerencia"]
+        widgets = {f: forms.NumberInput(attrs={"class": "form-control form-control-sm", "step": "any", "min": "0"})
+                   for f in fields}
+
+    def clean(self):
+        datos = super().clean()
+        for campo in self.Meta.fields:
+            v = datos.get(campo)
+            if v is not None and v < 0:
+                self.add_error(campo, "No puede ser negativo.")
+        a, m, b = datos.get("plazo_min_d"), datos.get("plazo_probable_d"), datos.get("plazo_max_d")
+        if None not in (a, m, b) and not (a <= m <= b):
+            raise forms.ValidationError("El plazo debe cumplir mínimo ≤ más probable ≤ máximo.")
+        if datos.get("lote_adoptado") is not None and datos["lote_adoptado"] == 0:
+            self.add_error("lote_adoptado", "El lote debe ser mayor que cero (o déjelo vacío para usar el sugerido).")
+        return datos

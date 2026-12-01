@@ -298,6 +298,9 @@ PARAMETROS_DEFECTO = {
     "curado-corte-d": ("1", "días hábiles", "Curado, ensayo de transferencia y corte después del vaciado", "Capítulo V, 5.2.1.5"),
     "margen-premoldeado-d": ("2", "días hábiles", "Margen ante imprevistos en la fecha comprometida de premoldeados", "Capítulo V, 5.2.1.5"),
     "ordenes-minimas-plazo": ("10", "órdenes", "Órdenes recibidas a partir de las cuales el plazo real reemplaza a la estimación por tres puntos", "Capítulo V, 5.2.1.4"),
+    "costo-pedir-bs": ("100", "Bs/pedido", "Costo de pedir (coordinar, pagar y recibir un pedido)", "Capítulo V, Tabla 5.11 (supuesto)"),
+    "tasa-mantener-anual": ("0.15", "", "Costo anual de mantener, como fracción del precio", "Capítulo V, Tabla 5.11"),
+    "dias-habiles-anio": ("313", "días", "Días hábiles al año (lunes a sábado)", "Capítulo V, Tabla 5.11"),
     "dias-demanda-rop": ("90", "días", "Ventana de días de consumo usada para d̄ y σd", "Supuesto editable"),
 }
 
@@ -317,6 +320,8 @@ RANGOS_PARAMETROS = {
     "rango-comercial-min-m": (D("0.5"), D("10"), True),
     "curado-corte-d": (D("0"), D("10"), True),
     "ordenes-minimas-plazo": (D("1"), D("100"), True),
+    "tasa-mantener-anual": (D("0.01"), D("1"), True),
+    "dias-habiles-anio": (D("250"), D("365"), True),
     "margen-premoldeado-d": (D("0"), D("15"), True),
 }
 

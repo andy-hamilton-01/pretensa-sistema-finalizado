@@ -1,16 +1,21 @@
 {% extends "base.html" %}
 {% block titulo %}Materia prima{% endblock %}
 {% block contenido %}
-<h1 class="h4">Materia prima: saldos y punto de reorden</h1>
-<p class="text-muted small">Saldo = ingresos − consumos ± ajustes, por lote. El consumo se descuenta solo al cerrar cada corrida, según la dosificación. <span class="formula">ROP = d̄·L + SS</span></p>
-<div class="card"><div class="table-responsive"><table class="table table-sm table-hover mb-0">
-  <thead><tr><th>Insumo</th><th>ABC</th><th class="num">Saldo</th><th class="num">Consumo medio/día</th><th class="num">Plazo L (días)</th><th class="num">Stock de seguridad</th><th class="num">Punto de reorden</th><th class="num">Cobertura</th><th></th></tr></thead>
+<h1 class="h4">Materia prima: política de inventario por clase</h1>
+<p class="text-muted small">Cuadro 5.2 del Capítulo V. Clase A (cemento y acero): revisión continua con punto de reorden y lote calculados, <span class="formula">ROP = d·L + SS</span>, <span class="formula">SS = 1,65·d·σL</span>, donde d es el consumo que prevén las corridas programadas y L, σL salen de los tres puntos de la gerencia mientras no haya suficientes órdenes registradas. Clase B: revisión continua con el umbral de la gerencia. Clase C: revisión semanal con su umbral. La alerta compara la posición del inventario (saldo + pedido sin recibir).</p>
+<div class="card"><div class="table-responsive"><table class="table table-sm table-hover mb-0 align-middle">
+  <thead><tr><th>Insumo</th><th>Clase</th><th>Revisión</th><th class="num">Saldo</th><th class="num">Pedido sin recibir</th><th class="num">d (por día)</th><th class="num">L ± σL</th><th class="num">SS</th><th class="num">ROP o umbral</th><th class="num">Lote</th><th class="num">Cobertura</th><th></th></tr></thead>
   <tbody>{% for f in filas %}<tr class="{% if f.alerta %}table-danger{% endif %}">
-    <td><a href="{% url 'inventario:insumo' f.insumo.pk %}">{{ f.insumo.nombre }}</a></td><td><span class="badge text-bg-dark">{{ f.insumo.clase_abc|default:"—" }}</span></td>
-    <td class="num"><strong>{{ f.saldo|floatformat:"2g" }}</strong> {{ f.insumo.unidad }}</td><td class="num">{{ f.d_media|floatformat:"2g" }}</td>
-    <td class="num">{{ f.L|floatformat:1 }}{% if f.origen_L != "plazo supuesto (sin órdenes de compra registradas)" %}<i class="bi bi-check-circle text-success ms-1" title="{{ f.origen_L }}"></i>{% else %}<i class="bi bi-question-circle text-warning ms-1" title="{{ f.origen_L }}"></i>{% endif %}</td>
-    <td class="num">{{ f.SS|floatformat:"2g" }}</td><td class="num">{{ f.ROP|floatformat:"2g" }}</td>
-    <td class="num">{% if f.cobertura_dias %}{{ f.cobertura_dias|floatformat:1 }} d{% else %}—{% endif %}</td>
-    <td>{% if f.alerta %}<span class="badge text-bg-danger">Reponer</span>{% endif %}</td></tr>{% endfor %}</tbody></table></div>
-  <div class="card-body py-2 small text-muted"><i class="bi bi-question-circle text-warning"></i> plazo supuesto (aún no hay órdenes de compra recibidas) · <i class="bi bi-check-circle text-success"></i> plazo medido con órdenes de compra.</div></div>
+    <td><a href="{% url 'inventario:insumo' f.insumo.pk %}">{{ f.insumo.nombre }}</a></td>
+    <td><span class="badge {% if f.clase == 'A' %}text-bg-danger{% elif f.clase == 'B' %}text-bg-warning{% else %}text-bg-secondary{% endif %}">{{ f.clase }}</span></td>
+    <td class="small">{{ f.revision }}</td>
+    <td class="num"><strong>{{ f.saldo|floatformat:"0g" }}</strong> {{ f.insumo.unidad }}</td><td class="num">{{ f.en_camino|floatformat:"0g" }}</td>
+    <td class="num" title="{{ f.origen_d }}">{{ f.d|floatformat:"0g" }}</td>
+    <td class="num" title="{{ f.origen_L }}">{{ f.L|floatformat:2 }} ± {{ f.sigma_L|floatformat:2 }}</td>
+    <td class="num">{{ f.SS|floatformat:"0g"|default:"—" }}</td>
+    <td class="num">{% if f.ROP is not None %}{{ f.ROP|floatformat:"0g" }}{% elif f.umbral is not None %}{{ f.umbral|floatformat:"0g" }} <span class="small text-muted">(umbral)</span>{% else %}<span class="small text-muted">sin umbral</span>{% endif %}</td>
+    <td class="num">{{ f.lote|floatformat:"0g"|default:"—" }}{% if f.excede_almacen %} <i class="bi bi-exclamation-triangle text-danger" title="SS + lote supera el almacén"></i>{% endif %}</td>
+    <td class="num {% if f.cobertura_alerta %}text-danger fw-semibold{% endif %}">{% if f.cobertura_dias is not None %}{{ f.cobertura_dias|floatformat:1 }} d{% else %}—{% endif %}</td>
+    <td>{% if f.alerta %}<span class="badge text-bg-danger">Pedir</span>{% endif %}</td></tr>{% endfor %}</tbody></table></div>
+  <div class="card-body py-2 small text-muted">Cobertura = saldo / consumo diario programado; en rojo cuando es menor que el plazo de reposición (indicador 8 del tablero). Pase el cursor sobre d y L para ver su origen.</div></div>
 {% endblock %}

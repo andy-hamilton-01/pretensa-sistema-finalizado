@@ -5,16 +5,28 @@
   <div class="d-flex gap-2"><a class="btn btn-sm btn-outline-success" href="{% url 'reportes:kardex_mp' %}?insumo={{ ins.pk }}"><i class="bi bi-file-earmark-excel"></i> Kárdex</a>
   <a class="btn btn-sm btn-primary" href="{% url 'inventario:ingreso' %}?insumo={{ ins.pk }}">Registrar ingreso</a></div></div>
 <div class="row g-3 mb-3">
-  <div class="col-md-3"><div class="card"><div class="card-body"><div class="kpi-label">Saldo</div><div class="kpi">{{ saldo|floatformat:"2g" }}</div><div class="small text-muted">{{ ins.unidad }}</div></div></div></div>
-  <div class="col-md-9"><div class="card {% if rop.alerta %}border-danger{% endif %}"><div class="card-body small">
-    <div class="mb-1"><span class="formula">ROP = d̄·L + SS</span> &nbsp; <span class="formula">{{ rop.formula_ss }}</span></div>
-    d̄ = {{ rop.d_media|floatformat:2 }} {{ ins.unidad }}/día · σd = {{ rop.sigma_d|floatformat:2 }} ({{ rop.dias_observados }} días observados) ·
-    L = {{ rop.L|floatformat:1 }} días{% if rop.sigma_L %}, σL = {{ rop.sigma_L|floatformat:2 }}{% endif %} ({{ rop.origen_L }}) ·
-    nivel de servicio {{ rop.nivel_servicio|floatformat:2 }} → z = {{ rop.z|floatformat:3 }}<br>
-    <strong>SS = {{ rop.SS|floatformat:"2g" }} · ROP = {{ rop.ROP|floatformat:"2g" }} {{ ins.unidad }}</strong>
-    {% if rop.alerta %}<span class="badge text-bg-danger ms-2">Saldo bajo el punto de reorden: emitir orden de compra</span>{% endif %}
+  <div class="col-md-3"><div class="card"><div class="card-body"><div class="kpi-label">Saldo</div><div class="kpi">{{ saldo|floatformat:"2g" }}</div><div class="small text-muted">{{ ins.unidad }} · posición {{ p.posicion|floatformat:"0g" }} con lo pedido</div></div></div></div>
+  <div class="col-md-9"><div class="card {% if p.alerta %}border-danger{% endif %}"><div class="card-header">Política de la clase {{ p.clase }} (Cuadro 5.2): {{ p.revision }}</div><div class="card-body small">
+    <div>Plazo de reposición: L = {{ p.L|floatformat:2 }} ± {{ p.sigma_L|floatformat:2 }} días hábiles · origen: <strong>{{ p.origen_L }}</strong>{% if p.origen_L == "tres puntos (gerencia)" %} — <span class="formula">L = (a + 4m + b)/6 = ({{ ins.plazo_min_d|floatformat:0 }} + 4×{{ ins.plazo_probable_d|floatformat:0 }} + {{ ins.plazo_max_d|floatformat:0 }})/6</span>, <span class="formula">σL = (b − a)/6</span>{% endif %}</div>
+    <div>Consumo diario d = {{ p.d|floatformat:"0g" }} {{ ins.unidad }} ({{ p.origen_d }}) · demanda anual {{ p.demanda_anual|floatformat:"0g" }} ({{ p.origen_D }})</div>
+    {% if p.ROP is not None %}
+    <div class="mt-1"><span class="formula">SS = 1,65 · d · σL</span> = <strong>{{ p.SS|floatformat:"0g" }}</strong> · <span class="formula">ROP = d·L + SS</span> = <strong>{{ p.ROP|floatformat:"0g" }}</strong> · <span class="formula">EOQ = √(2DS/H)</span> = {{ p.EOQ|floatformat:"0g" }} (H = {{ p.H|floatformat:2 }} Bs/{{ ins.unidad }}·año)</div>
+    <div>Lote: <strong>{{ p.lote|floatformat:"0g" }}</strong> ({{ p.origen_lote }}) · existencia máxima SS + lote = {{ p.maximo|floatformat:"0g" }}{% if ins.capacidad_almacen %} de {{ ins.capacidad_almacen|floatformat:"0g" }} que admite el almacén{% endif %} · {{ p.pedidos_anio|floatformat:0 }} pedidos al año</div>
+    {% if p.excede_almacen %}<div class="text-danger"><i class="bi bi-exclamation-triangle"></i> El stock de seguridad más el lote superan el espacio del almacén: reduzca el lote.</div>{% endif %}
+    {% if ins.umbral_gerencia %}<div class="text-muted">Umbral actual de la gerencia: {{ ins.umbral_gerencia|floatformat:"0g" }} (referencia).</div>{% endif %}
+    {% else %}<div class="mt-1">Regla: {{ p.regla }}{% if p.umbral is not None %}: {{ p.umbral|floatformat:"0g" }} {{ ins.unidad }}{% else %} (sin umbral registrado){% endif %}.</div>{% endif %}
+    {% if p.alerta %}<span class="badge text-bg-danger mt-1">La posición del inventario llegó al punto de pedido: emitir orden de compra{% if p.lote %} por {{ p.lote|floatformat:"0g" }} {{ ins.unidad }}{% endif %}</span>{% endif %}
+    {% if p.cobertura_alerta %}<div class="text-danger mt-1">Cobertura de {{ p.cobertura_dias|floatformat:1 }} días, menor que el plazo de reposición.</div>{% endif %}
   </div></div></div>
 </div>
+{% if sensibilidad %}<div class="card mb-3"><div class="card-header">Sensibilidad del punto de reorden al plazo más probable (Tabla 5.12)</div><table class="table table-sm mb-0 small">
+  <thead><tr><th>Plazo más probable (días hábiles)</th><th class="num">Plazo medio</th><th class="num">Punto de reorden ({{ ins.unidad }})</th></tr></thead>
+  <tbody>{% for s in sensibilidad %}<tr><td>{{ s.m }}</td><td class="num">{{ s.L|floatformat:2 }}</td><td class="num">{{ s.ROP|floatformat:"0g" }}</td></tr>{% endfor %}</tbody></table></div>{% endif %}
+{% if puede_editar %}<div class="card mb-3"><div class="card-header">Parámetros de la gerencia</div><div class="card-body"><form method="post" class="row g-2 align-items-end">{% csrf_token %}
+  {% for f in form %}<div class="col-6 col-md-2"><label class="form-label small mb-0">{{ f.label|capfirst }}</label>{{ f }}</div>{% endfor %}
+  <div class="col-auto"><button class="btn btn-sm btn-primary">Guardar</button></div>
+  <div class="col-12 form-text">El lote es una sugerencia: si la gerencia fija otro, se usa ese y el cambio queda registrado en la auditoría. Cuando haya al menos {{ ordenes_minimas }} órdenes recibidas, el plazo real reemplaza a la estimación.</div>
+</form></div></div>{% endif %}
 <div class="row g-3">
   <div class="col-lg-5"><div class="card mb-3"><div class="card-header">Lotes</div><div class="table-responsive" style="max-height:420px"><table class="table table-sm mb-0">
     <thead><tr><th>Lote</th><th>Ingreso</th><th>Proveedor</th><th class="num">Cantidad</th><th class="num">Saldo</th></tr></thead>

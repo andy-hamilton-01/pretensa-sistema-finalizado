@@ -167,6 +167,87 @@ def plazo_tres_puntos(insumo):
     return L, sL, "tres puntos (gerencia)"
 
 
+def demanda_anual(insumo):
+    """Consumo de los últimos 365 días si está registrado; si no, el estimado de 2025 (Tabla 5.11)."""
+    hace_un_anio = timezone.now() - timedelta(days=365)
+    registrado = -(insumo.movimientos.filter(tipo=MovimientoInventario.CONSUMO, fecha__gte=hace_un_anio)
+                   .aggregate(t=Sum("cantidad"))["t"] or 0)
+    return (Decimal(registrado), "registrado (365 días)") if registrado else (insumo.consumo_anual_estimado, "estimado 2025")
+
+
+def consumo_programado_diario(insumo, dias, desde=None):
+    """Consumo diario medio que prevén las corridas programadas en los próximos ``dias`` días hábiles."""
+    from apps.catalogo.calendario import sumar_habiles
+    from apps.produccion.models import Corrida
+    from apps.produccion.servicios import consumo_de_corrida
+
+    desde = desde or timezone.localdate()
+    hasta = sumar_habiles(desde, max(1, dias) - 1)
+    total = Decimal("0")
+    for c in Corrida.objects.filter(estado__in=[Corrida.PROGRAMADA, Corrida.EN_PROCESO], fecha__gte=desde,
+                                    fecha__lte=hasta).select_related("producto__familia"):
+        total += consumo_de_corrida(c)[0].get(insumo, Decimal("0"))
+    return float(total) / max(1, dias)
+
+
+def pedido_sin_recibir(insumo):
+    return insumo.ordenes.filter(estado=OrdenCompra.PENDIENTE).aggregate(t=Sum("cantidad"))["t"] or Decimal("0")
+
+
+def politica_insumo(insumo, hoy=None):
+    """Política del Cuadro 5.2 y modelo de la clase A (Tabla 5.11) con el consumo programado.
+
+    Clase A: revisión continua; ROP = d·L + SS con SS = 1,65·d·σL; lote económico (o el que fija la gerencia,
+    limitado por el almacén). Clase B: revisión continua con el umbral de la gerencia. Clase C: revisión
+    semanal con el umbral de la gerencia."""
+    import math
+
+    hoy = hoy or timezone.localdate()
+    L, sL, origen_L = plazo_tres_puntos(insumo)
+    anual, origen_D = demanda_anual(insumo)
+    dias_habiles = int(param("dias-habiles-anio"))
+    horizonte = max(1, math.ceil(L))
+    programado = consumo_programado_diario(insumo, horizonte, hoy)
+    if programado > 0:
+        d, origen_d = programado, f"consumo programado de los próximos {horizonte} días hábiles"
+    else:
+        d, origen_d = float(anual) / dias_habiles, f"demanda media anual / {dias_habiles} días hábiles (sin corridas programadas)"
+    saldo = float(saldo_insumo(insumo))
+    en_camino = float(pedido_sin_recibir(insumo))
+    clase = insumo.clase_abc or "C"
+    datos = {"insumo": insumo, "clase": clase, "L": L, "sigma_L": sL, "origen_L": origen_L, "d": d, "origen_d": origen_d,
+             "demanda_anual": float(anual), "origen_D": origen_D, "saldo": saldo, "en_camino": en_camino,
+             "posicion": saldo + en_camino, "cobertura_dias": saldo / d if d else None,
+             "umbral": float(insumo.umbral_gerencia) if insumo.umbral_gerencia is not None else None,
+             "ROP": None, "SS": None, "lote": None, "EOQ": None, "maximo": None, "excede_almacen": False}
+    datos["cobertura_alerta"] = datos["cobertura_dias"] is not None and datos["cobertura_dias"] < L
+    if clase == "A" and insumo.precio_unitario:
+        m = calc.modelo_clase_a(
+            anual, dias_habiles, insumo.precio_unitario, insumo.plazo_min_d, insumo.plazo_probable_d, insumo.plazo_max_d,
+            costo_pedir=float(param("costo-pedir-bs")), tasa_mantener=float(param("tasa-mantener-anual")),
+            capacidad_almacen=insumo.capacidad_almacen, lote_fijado=insumo.lote_adoptado, demanda_diaria=d)
+        if origen_L != "tres puntos (gerencia)":  # plazo real de las órdenes registradas
+            m["L"], m["sigma_L"] = L, sL
+            m["SS"] = calc.stock_seguridad_plazo(d, sL)
+            m["ROP"] = d * L + m["SS"]
+            m["maximo"] = m["SS"] + m["lote"]
+            m["excede_almacen"] = bool(insumo.capacidad_almacen and m["maximo"] > float(insumo.capacidad_almacen))
+        datos.update({k: m[k] for k in ("ROP", "SS", "lote", "EOQ", "maximo", "excede_almacen", "origen_lote",
+                                         "pedidos_anio", "H")})
+        datos["revision"] = "Continua, con cada ingreso y consumo; conteo físico mensual"
+        datos["regla"] = "Punto de reorden y lote calculados"
+        datos["alerta"] = datos["posicion"] <= datos["ROP"]
+    elif clase == "B":
+        datos["revision"] = "Continua, con cada ingreso y consumo; conteo mensual"
+        datos["regla"] = "Umbral de la gerencia"
+        datos["alerta"] = datos["umbral"] is not None and datos["posicion"] <= datos["umbral"]
+    else:
+        datos["revision"] = "Semanal"
+        datos["regla"] = "Umbral mínimo fijado por la gerencia"
+        datos["alerta"] = datos["umbral"] is not None and datos["posicion"] <= datos["umbral"]
+    return datos
+
+
 def punto_reorden_insumo(insumo):
     plazos = [oc.plazo_dias for oc in insumo.ordenes.filter(estado=OrdenCompra.RECIBIDA) if oc.plazo_dias is not None]
     datos = calc.punto_reorden(
