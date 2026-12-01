@@ -76,10 +76,10 @@ Cada rol ve únicamente sus opciones de menú; una URL ajena devuelve **403**.
 
 | Módulo | Funciones principales |
 |---|---|
-| **Seguimiento de pedidos** | Registro del pedido confirmado con fechas solicitada, **comprometida** y real; **promesa de entrega** que verifica existencias y capacidad; estados Confirmado → Programado → En producción → Producido → Despachado; bandera **Atrasado** calculada; despacho que descuenta el patio |
-| **Producción** | Generación del **programa** (corte + asignación a pedidos + secuenciación EDD frente a EDD con agrupamiento), aprobación, programa del día, corridas con patrón de corte, cierre en el punto donde ocurre, **pistas combinadas**, cambios de máquina y de molde reales frente a mínimos, cronometraje, ensayos |
-| **Inventario** | Lotes y movimientos de materia prima (FIFO), **consumo automático** al cerrar cada corrida según la dosificación, órdenes de compra con plazo real, **ABC**, **punto de reorden y stock de seguridad** con alertas, producto terminado por producto × longitud × ubicación, **stock de emergencia** y **esquema del patio** F1–F6 |
-| **Tablero y reportes** | Remanente (% y evitable) por familia y mes, cambios y horas evitables, cumplimiento de plazos, existencias y cobertura, calidad, pérdidas valorizadas; PDF del programa, parte diario (PDF/Excel), kárdex (Excel), estado de pedidos y atrasados (PDF), **trazabilidad pedido → corrida → lote → ensayo** (PDF) |
+| **Seguimiento de pedidos** | Registro del pedido confirmado (código SO); **fecha comprometida** con la regla del Capítulo V en días hábiles (vigueta con existencia, vigueta sin existencia, premoldeado con pista, extrusora y materia prima, aviso si supera la solicitada); estados **Confirmado → Programado → En producción → En patio → Reservado → Despachado** con historial; **alertas de riesgo** diarias; **cambios de fecha con motivo**; despacho solo de pedidos reservados |
+| **Producción** | **Plan maestro** (pronóstico por descomposición con señal de rastreo, programa maestro con **capacidad parametrizada** y requerimiento de materiales); **programa quincenal** (agrupa por máquina y molde, excepciones con motivo, aprobación con un día de anticipación) completado con la **regla de combinación de longitudes**; programa del día con el **aviso del cambio**; cierre con **ensayo de transferencia**; cambio estandarizado con **lista de verificación**; ensayos |
+| **Inventario** | Lotes y movimientos (FIFO), consumo automático al cerrar cada corrida, órdenes de compra con entrega esperada y plazo real, **política por clase ABC** (Cuadro 5.2): cemento y acero con **plazo por tres puntos**, SS = 1,65·d·σL, punto de reorden con el consumo programado y **lote** limitado por el almacén; **punto de reorden de la vigueta por longitud**; esquema del patio F1–F6 |
+| **Tablero y reportes** | **Tablero de 13 indicadores** (Tabla 5.14) con semáforo, evolución de 12 meses, reporte mensual y vista por área; pestaña **Línea base 2025**; PDF del programa, parte diario, kárdex, estado de pedidos, **trazabilidad pedido → corrida → lote → ensayo** |
 
 ## 6. Algoritmos de cálculo industrial
 
@@ -89,6 +89,7 @@ Explicados con fórmulas y ejemplos resueltos en [`docs/algoritmos/`](docs/algor
 2. [Programación, secuenciación y promesa de entrega](docs/algoritmos/02_secuenciacion_y_capacidad.md) — `apps/optimizacion/secuenciacion.py`, `apps/pedidos/servicios.py`
 3. [Cambios de máquina y de molde reales y mínimos](docs/algoritmos/03_cambios_maquina_molde.md) — `apps/optimizacion/cambios.py`
 4. [Inventarios: consumo, ABC, punto de reorden y stock de emergencia](docs/algoritmos/04_inventarios.md) — `apps/optimizacion/inventarios.py`, `apps/inventario/servicios.py`
+5. [Procedimientos del Capítulo V (versión 52)](docs/algoritmos/05_capitulo_V.md): pronóstico y programa maestro, regla quincenal, regla de combinación, inventario por tres puntos, fecha comprometida y tablero — `apps/optimizacion/pronostico.py`, `maestro.py`, `regla_corte.py`, `apps/produccion/planificacion.py`, `apps/reportes/tablero.py`
 
 ## 7. Cambiar a PostgreSQL
 

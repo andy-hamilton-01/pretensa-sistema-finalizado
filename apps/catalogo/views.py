@@ -23,6 +23,8 @@ def parametros(request):
                 texto = nuevo.strip().replace(" ", "")
                 if "," in texto and "." in texto:  # 2.272,75 (separador de miles y coma decimal)
                     texto = texto.replace(".", "")
+                elif texto.count(".") == 1 and len(texto.split(".")[1]) == 3 and abs(Decimal(texto.replace(".", ""))) >= 1000:
+                    texto = texto.replace(".", "")  # 20.500: punto de miles, como se escribe en Bolivia
                 valor = Decimal(texto.replace(",", "."))
                 if not valor.is_finite():
                     raise InvalidOperation
@@ -41,8 +43,11 @@ def parametros(request):
                 cambios += 1
         messages.success(request, f"Se actualizaron {cambios} parámetros.")
         return redirect("catalogo:parametros")
+    parametros = list(Parametro.objects.all())
+    for p in parametros:  # sin separador de miles para que el valor se pueda volver a guardar tal cual
+        p.valor_txt = format(p.valor.normalize(), "f")
     return render(request, "catalogo/parametros.html", {
-        "parametros": Parametro.objects.all(),
+        "parametros": parametros,
         "puede_editar": puede_editar,
         "productos": Producto.objects.select_related("familia", "molde"),
         "pistas": Pista.objects.prefetch_related("familias"),

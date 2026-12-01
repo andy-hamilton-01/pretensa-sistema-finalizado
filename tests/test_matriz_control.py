@@ -122,6 +122,22 @@ class HU20AdministracionTest(MatrizTest):
         p.refresh_from_db()
         self.assertEqual(p.valor, Decimal("1.75"))
 
+    def test_06_parametros_mayores_que_mil(self):
+        """CP-HU20-06 | Comportamiento de la interfaz | Caja negra
+        Parámetros de mil o más (2.272,75 ml por corrida; 20.100 ml de stock de seguridad)
+        Entrada: abrir la pantalla y guardar sin cambios; luego escribir «20.500» y «2.300,5»
+        Esperado: los valores se muestran sin separador de miles y se guardan sin «Valor inválido»; 20.500 → 20500 y 2.300,5 → 2300,5"""
+        self.entrar("admin")
+        r = self.client.get(reverse("catalogo:parametros"))
+        self.assertContains(r, 'value="2272.75"')
+        datos = {f"p_{p.pk}": f"{p.valor.normalize():f}" for p in Parametro.objects.all()}
+        r = self.client.post(reverse("catalogo:parametros"), datos, follow=True)
+        self.assertNotContains(r, "Valor inválido")
+        ss, ml = Parametro.objects.get(clave="ss-vigueta-ml"), Parametro.objects.get(clave="ml-por-corrida-vigueta")
+        self.client.post(reverse("catalogo:parametros"), {f"p_{ss.pk}": "20.500", f"p_{ml.pk}": "2.300,5"})
+        ss.refresh_from_db(), ml.refresh_from_db()
+        self.assertEqual((ss.valor, ml.valor), (Decimal("20500"), Decimal("2300.5")))
+
     def test_04_gerencia_no_edita(self):
         """CP-HU20-04 | Validación de entrada | Caja negra
         Gerencia ve los parámetros pero no los modifica
