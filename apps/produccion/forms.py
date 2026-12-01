@@ -75,6 +75,10 @@ class CierreCorridaForm(forms.Form):
                                        decimal_places=2, widget=forms.NumberInput(attrs={"class": "form-control", "step": "0.01"}))
     ubicacion = forms.ChoiceField(label="Ubicación en el patio", choices=[(f"F{i}", f"Fila F{i}") for i in range(1, 7)],
                                   widget=forms.Select(attrs={"class": "form-select"}))
+    resistencia_transferencia = forms.DecimalField(
+        label="Ensayo de transferencia (MPa)", required=False, min_value=0, max_value=100, max_digits=5, decimal_places=2,
+        help_text="Resistencia a 24 h antes de destensar. Si ya se registró, puede dejarse vacío.",
+        widget=forms.NumberInput(attrs={"class": "form-control", "step": "0.1"}))
 
 
 class EnsayoForm(forms.ModelForm):

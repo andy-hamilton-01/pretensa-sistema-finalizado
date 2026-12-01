@@ -1,17 +1,43 @@
 {% extends "base.html" %}{% load pretensa %}
-{% block titulo %}{{ pedido.codigo }}{% endblock %}
+{% block titulo %}{{ pedido.codigo }}<div class="card mt-3"><div class="card-header">Cambios de la fecha comprometida</div><div class="card-body">
+  {% if cambios %}<table class="table table-sm small"><thead><tr><th>Registrado</th><th>Anterior</th><th>Nueva</th><th>Motivo</th><th>Detalle</th><th>Usuario</th></tr></thead><tbody>
+  {% for c in cambios %}<tr><td>{{ c.registrado_en|date:"d/m/Y H:i" }}</td><td>{{ c.fecha_anterior|date:"d/m/Y"|default:"—" }}</td><td>{{ c.fecha_nueva|date:"d/m/Y" }}</td><td>{{ c.get_motivo_display }}</td><td>{{ c.detalle }}</td><td>{{ c.usuario|default:"—" }}</td></tr>{% endfor %}</tbody></table>
+  {% else %}<p class="small text-muted">Sin cambios: se mantiene la fecha comprometida al confirmar.</p>{% endif %}
+  {% if puede_cambiar_fecha %}<form method="post" class="row g-2 align-items-end">{% csrf_token %}
+    <div class="col-auto"><label class="form-label small mb-0">{{ cambio_form.fecha_nueva.label }}</label>{{ cambio_form.fecha_nueva }}</div>
+    <div class="col-auto"><label class="form-label small mb-0">{{ cambio_form.motivo.label }}</label>{{ cambio_form.motivo }}</div>
+    <div class="col"><label class="form-label small mb-0">{{ cambio_form.detalle.label }}</label>{{ cambio_form.detalle }}</div>
+    <div class="col-auto"><button name="cambiar_fecha" value="1" class="btn btn-outline-primary btn-sm"><i class="bi bi-calendar2-week"></i> Registrar cambio</button></div>
+    {% if sugerida %}<div class="col-12 form-text">Con el programa y las existencias de hoy, la regla daría el {{ sugerida|date:"d/m/Y" }}.</div>{% endif %}
+  </form>{% endif %}
+</div></div>
+{% endblock %}
 {% block contenido %}
 <div class="d-flex justify-content-between align-items-start mb-3 flex-wrap gap-2">
   <div><h1 class="h4 mb-1">Pedido {{ pedido.codigo }} <span class="badge text-bg-{{ pedido.estado|estado_color }} align-middle">{{ pedido.get_estado_display }}</span>
     {% if pedido.atrasado %}<span class="badge text-bg-danger align-middle">Atrasado {{ pedido.dias_atraso }} d</span>{% endif %}</h1>
     <div class="text-muted small">Cliente {{ pedido.cliente }} · registrado por {{ pedido.creado_por|default:"—" }} el {{ pedido.creado_en|date:"d/m/Y H:i" }}</div></div>
   <div class="d-flex gap-2">
-    {% if puede_editar %}<a class="btn btn-outline-primary btn-sm" href="{% url 'pedidos:editar' pedido.pk %}"><i class="bi bi-pencil"></i> Editar</a>
-      <form method="post">{% csrf_token %}<button name="recalcular" class="btn btn-outline-secondary btn-sm"><i class="bi bi-arrow-repeat"></i> Recalcular promesa</button></form>{% endif %}
+    {% if puede_editar %}<a class="btn btn-outline-primary btn-sm" href="{% url 'pedidos:editar' pedido.pk %}"><i class="bi bi-pencil"></i> Editar</a>{% endif %}
     {% if puede_despachar %}<a class="btn btn-success btn-sm" href="{% url 'pedidos:despachar' pedido.pk %}"><i class="bi bi-truck"></i> Registrar despacho</a>{% endif %}
     {% if puede_trazar %}<a class="btn btn-outline-dark btn-sm" href="{% url 'reportes:trazabilidad' %}?q={{ pedido.codigo }}"><i class="bi bi-diagram-3"></i> Trazabilidad</a>{% endif %}
   </div>
 </div>
+<div class="card mb-3"><div class="card-body py-2">
+  <div class="kpi-label mb-2">Ciclo de estados (Cuadro 5.3)</div>
+  <ol class="estados-pedido list-unstyled d-flex flex-wrap gap-1 mb-0">
+  {% for codigo, nombre in estados %}<li class="badge {% if codigo == pedido.estado %}text-bg-{{ codigo|estado_color }}{% elif codigo in alcanzados %}text-bg-light border{% else %}bg-transparent text-muted border border-dashed{% endif %} px-2 py-2">{{ forloop.counter }}. {{ nombre }}</li>{% if not forloop.last %}<li class="text-muted align-self-center">›</li>{% endif %}{% endfor %}
+  </ol>
+  {% if historial %}<table class="table table-sm small mt-2 mb-0"><thead><tr><th>Estado</th><th>Fecha y hora</th><th>Responsable</th><th>Usuario</th></tr></thead><tbody>
+  {% for h in historial %}<tr><td>{{ h.get_estado_display }}</td><td>{{ h.fecha|date:"d/m/Y H:i" }}</td><td>{{ h.responsable }}</td><td>{{ h.usuario|default:"sistema" }}</td></tr>{% endfor %}</tbody></table>{% endif %}
+  {% if pedido.ubicacion_reserva %}<div class="small mt-2"><i class="bi bi-geo-alt"></i> Piezas apartadas en <strong>{{ pedido.ubicacion_reserva }}</strong> el {{ pedido.reservado_en|date:"d/m/Y H:i" }} por {{ pedido.reservado_por|default:"—" }}.</div>{% endif %}
+</div></div>
+{% for a in alertas %}<div class="alert alert-warning py-2 small mb-2"><i class="bi bi-exclamation-triangle"></i> <strong>Alerta de riesgo:</strong> {{ a.texto }} Avise al cliente y registre la nueva fecha.</div>{% endfor %}
+{% if puede_reservar %}<div class="card border-dark mb-3"><div class="card-body py-2"><form method="post" class="row g-2 align-items-end">{% csrf_token %}
+  <div class="col-auto small">Las piezas del pedido llegaron al patio. Apártelas para que no se usen en otro pedido.</div>
+  <div class="col-auto"><label class="form-label small mb-0">Ubicación</label><input class="form-control form-control-sm" name="ubicacion" value="{{ ubicaciones }}" maxlength="40"></div>
+  <div class="col-auto"><button name="reservar" value="1" class="btn btn-dark btn-sm"><i class="bi bi-bookmark-check"></i> Reservar piezas</button></div>
+</form></div></div>{% endif %}
 <div class="row g-3 mb-3">
   <div class="col-6 col-md-3"><div class="card"><div class="card-body py-2"><div class="kpi-label">Confirmación</div><div class="fs-5">{{ pedido.fecha_confirmacion|date:"d/m/Y" }}</div></div></div></div>
   <div class="col-6 col-md-3"><div class="card"><div class="card-body py-2"><div class="kpi-label">Solicitada</div><div class="fs-5">{{ pedido.fecha_solicitada|date:"d/m/Y" }}</div></div></div></div>
@@ -35,4 +61,16 @@
       <ul class="small mb-0">{% for dl in d.lineas.all %}<li>{{ dl }}</li>{% endfor %}</ul></div>
     {% empty %}<span class="text-muted small">Aún no se despachó.</span>{% endfor %}</div></div></div>
 </div>
+<div class="card mt-3"><div class="card-header">Cambios de la fecha comprometida</div><div class="card-body">
+  {% if cambios %}<table class="table table-sm small"><thead><tr><th>Registrado</th><th>Anterior</th><th>Nueva</th><th>Motivo</th><th>Detalle</th><th>Usuario</th></tr></thead><tbody>
+  {% for c in cambios %}<tr><td>{{ c.registrado_en|date:"d/m/Y H:i" }}</td><td>{{ c.fecha_anterior|date:"d/m/Y"|default:"—" }}</td><td>{{ c.fecha_nueva|date:"d/m/Y" }}</td><td>{{ c.get_motivo_display }}</td><td>{{ c.detalle }}</td><td>{{ c.usuario|default:"—" }}</td></tr>{% endfor %}</tbody></table>
+  {% else %}<p class="small text-muted">Sin cambios: se mantiene la fecha comprometida al confirmar.</p>{% endif %}
+  {% if puede_cambiar_fecha %}<form method="post" class="row g-2 align-items-end">{% csrf_token %}
+    <div class="col-auto"><label class="form-label small mb-0">{{ cambio_form.fecha_nueva.label }}</label>{{ cambio_form.fecha_nueva }}</div>
+    <div class="col-auto"><label class="form-label small mb-0">{{ cambio_form.motivo.label }}</label>{{ cambio_form.motivo }}</div>
+    <div class="col"><label class="form-label small mb-0">{{ cambio_form.detalle.label }}</label>{{ cambio_form.detalle }}</div>
+    <div class="col-auto"><button name="cambiar_fecha" value="1" class="btn btn-outline-primary btn-sm"><i class="bi bi-calendar2-week"></i> Registrar cambio</button></div>
+    {% if sugerida %}<div class="col-12 form-text">Con el programa y las existencias de hoy, la regla daría el {{ sugerida|date:"d/m/Y" }}.</div>{% endif %}
+  </form>{% endif %}
+</div></div>
 {% endblock %}

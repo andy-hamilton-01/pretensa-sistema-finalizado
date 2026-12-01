@@ -21,6 +21,9 @@ class OrdenCompra(models.Model):
     proveedor = models.ForeignKey(Proveedor, on_delete=models.PROTECT)
     cantidad = models.DecimalField(max_digits=12, decimal_places=2)
     fecha_pedido = models.DateField(default=timezone.localdate)
+    fecha_esperada = models.DateField(
+        "entrega esperada", null=True, blank=True,
+        help_text="Vacío: fecha del pedido más el plazo medio de reposición del insumo.")
     fecha_recepcion = models.DateField("fecha de recepción", null=True, blank=True)
     estado = models.CharField(max_length=10, choices=ESTADOS, default=PENDIENTE)
     registrado_por = models.ForeignKey(settings.AUTH_USER_MODEL, null=True, blank=True, on_delete=models.SET_NULL)
@@ -32,6 +35,18 @@ class OrdenCompra(models.Model):
 
     def __str__(self):
         return f"{self.codigo} · {self.insumo.nombre}"
+
+    @property
+    def entrega_esperada(self):
+        if self.fecha_esperada:
+            return self.fecha_esperada
+        import math
+
+        from apps.catalogo.calendario import sumar_habiles
+        from apps.inventario.servicios import plazo_tres_puntos
+
+        media, _, _ = plazo_tres_puntos(self.insumo)
+        return sumar_habiles(self.fecha_pedido, math.ceil(media))
 
     @property
     def plazo_dias(self):

@@ -23,7 +23,10 @@
   </div></div>
   {% if promesa %}
   <div class="card mt-3 border-primary"><div class="card-header text-primary"><i class="bi bi-calendar-check"></i> Promesa de entrega calculada</div><div class="card-body">
-    <p class="mb-2">Fecha factible más temprana: <strong class="fs-5">{{ promesa.fecha|date:"l d/m/Y" }}</strong></p>
+    <p class="mb-2">Fecha factible más temprana: <strong class="fs-5">{{ promesa.fecha|date:"l d/m/Y" }}</strong>
+      <span class="small text-muted">(regla {{ promesa.regla|join:", " }} del apartado 5.2.1.5{% if promesa.todo_stock %}: vigueta con existencia, el pedido quedará Reservado{% endif %})</span></p>
+    {% if promesa.aviso %}<div class="alert alert-warning py-2 small"><i class="bi bi-exclamation-triangle"></i> {{ promesa.aviso }}</div>{% endif %}
+    {% for n in promesa.notas %}<div class="small text-danger"><i class="bi bi-box-seam"></i> {{ n }}</div>{% endfor %}
     <ul class="small">{% for d in promesa.detalle %}<li>{{ d.texto }} → {{ d.fecha|date:"d/m/Y" }}</li>{% endfor %}</ul>
     <div class="row g-2 align-items-end"><div class="col-auto"><label class="form-label small mb-0">Fecha a comprometer</label>
       <input type="date" class="form-control" name="fecha_comprometida" value="{{ promesa.fecha|date:'Y-m-d' }}" min="{{ promesa.fecha|date:'Y-m-d' }}"></div>

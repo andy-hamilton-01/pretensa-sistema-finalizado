@@ -68,6 +68,7 @@ class InventarioTest(BaseTest):
                                        fecha_solicitada=self.dias(1), fecha_comprometida=self.dias(1))
         linea = LineaPedido.objects.create(pedido=pedido, producto=self.prod["VP1"], longitud_m=Decimal("3.50"),
                                            cantidad=150, atender_de_stock=True)
+        self.reservado(pedido)
         ped.registrar_despacho(pedido, {linea.pk: 150})
         self.assertEqual(inv.saldo_pt(self.prod["VP1"], "3.50"), 50)
         pedido.refresh_from_db()
@@ -75,6 +76,7 @@ class InventarioTest(BaseTest):
         # No se puede despachar lo que no hay en el patio
         p2 = Pedido.objects.create(codigo="SO900101", cliente=pedido.cliente, fecha_solicitada=self.dias(1))
         l2 = LineaPedido.objects.create(pedido=p2, producto=self.prod["VP1"], longitud_m=Decimal("3.50"), cantidad=80)
+        self.reservado(p2)
         with self.assertRaises(inv.SaldoInsuficiente):
             ped.registrar_despacho(p2, {l2.pk: 80})
         self.assertEqual(inv.saldo_pt(self.prod["VP1"], "3.50"), 50)

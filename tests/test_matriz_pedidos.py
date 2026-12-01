@@ -147,19 +147,21 @@ class HU02PromesaEntregaTest(MatrizTest):
     def test_01_no_se_compromete_antes_de_lo_factible(self):
         """CP-HU02-01 | Precisión del algoritmo | Caja negra
         Fecha comprometida anterior a la factible
-        Entrada: losa de 1 corrida; el usuario elige comprometer mañana (factible: pasado mañana)
+        Entrada: losa de 1 corrida; el usuario elige comprometer mañana (factible: vaciado + 3 días hábiles)
         Esperado: el sistema corrige a la fecha factible y lo advierte"""
+        self.stock_mp()
         self.entrar("comercial")
         datos = self.datos_pedido()
         datos["fecha_comprometida"] = self.dias(1).isoformat()
         self.client.post(reverse("pedidos:crear"), datos)
-        self.assertEqual(Pedido.objects.get().fecha_comprometida, self.dias(2))
+        self.assertEqual(Pedido.objects.get().fecha_comprometida, self.habiles(3, self.manana_habil()))
 
     def test_02_se_respeta_fecha_posterior(self):
         """CP-HU02-02 | Comportamiento de la interfaz | Caja negra
         El usuario compromete una fecha posterior a la factible
-        Entrada: factible pasado mañana; elegida dentro de 10 días
+        Entrada: factible a los 4 días hábiles; elegida dentro de 10 días
         Esperado: se guarda la fecha elegida"""
+        self.stock_mp()
         self.entrar("comercial")
         datos = self.datos_pedido()
         datos["fecha_comprometida"] = self.dias(10).isoformat()
@@ -222,10 +224,11 @@ class HU03CapacidadTest(MatrizTest):
         """CP-HU03-02 | Precisión del algoritmo | Caja negra
         Consulta rápida de fecha factible
         Entrada: LH 16/60, 4,33 m × 40 piezas
-        Esperado: muestra la fecha factible (pasado mañana) sin crear ningún pedido"""
+        Esperado: muestra la fecha factible (vaciado mañana + 3 días hábiles) sin crear ningún pedido"""
+        self.stock_mp()
         r = self.client.post(reverse("pedidos:capacidad"),
                              {"producto": self.prod["LH 16/60"].pk, "longitud": "4.33", "cantidad": "40"})
-        self.assertEqual(r.context["resultado"]["fecha"], self.dias(2))
+        self.assertEqual(r.context["resultado"]["fecha"], self.habiles(3, self.manana_habil()))
         self.assertFalse(Pedido.objects.exists())
 
     def test_03_consulta_entradas_invalidas(self):
@@ -258,7 +261,7 @@ class HU04EstadoPedidosTest(MatrizTest):
                                   fecha_solicitada=comprometida, fecha_comprometida=comprometida)
         l = LineaPedido.objects.create(pedido=p, producto=self.prod["VP1"], longitud_m=Decimal("3.00"), cantidad=14,
                                        atender_de_stock=True)
-        return p, l
+        return self.reservado(p), l
 
     def test_01_limite_vencimiento(self):
         """CP-HU04-01 | Precisión del algoritmo | Unitaria
@@ -331,6 +334,7 @@ class HU18DespachoTest(MatrizTest):
         self.l = LineaPedido.objects.create(pedido=self.p, producto=self.prod["VP1"], longitud_m=Decimal("3.00"),
                                             cantidad=28, atender_de_stock=True)
         inv.entrada_pt(self.prod["VP1"], "3.00", 20, "F1")
+        self.reservado(self.p)
         self.entrar("despacho")
 
     def despachar(self, cantidad, fecha=None):

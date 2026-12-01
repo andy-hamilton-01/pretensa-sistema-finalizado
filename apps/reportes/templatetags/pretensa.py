@@ -14,7 +14,7 @@ def get(d, clave):
 @register.filter
 def estado_color(estado):
     return {
-        "confirmado": "secondary", "programado": "info", "en_produccion": "primary", "producido": "warning",
+        "confirmado": "secondary", "programado": "info", "en_produccion": "primary", "en_patio": "warning", "reservado": "dark",
         "despachado": "success", "programada": "info", "en_proceso": "primary", "cerrada": "success", "anulada": "dark",
         "borrador": "secondary", "aprobado": "success", "pendiente": "warning", "recibida": "success",
     }.get(estado, "secondary")

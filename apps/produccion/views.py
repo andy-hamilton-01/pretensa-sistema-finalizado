@@ -156,6 +156,8 @@ def corrida(request, pk):
                 e = ef.save(commit=False)
                 e.corrida, e.registrado_por = c, request.user
                 e.save()
+                for pedido in c.pedidos:
+                    pedido.actualizar_estado(usuario=request.user)
                 estado = {True: "conforme", False: "BAJO EL MÍNIMO DE LA NORMA", None: "registrado"}[e.conforme]
                 messages.success(request, f"Ensayo {e.get_edad_display()} de {e.resistencia_mpa} MPa: {estado}.")
             else:
@@ -186,7 +188,8 @@ def cerrar(request, pk):
             cantidades = {p.pk: entero_no_negativo(request.POST.get(f"p_{p.pk}", p.cantidad_plan),
                                                    f"Las piezas cortadas de {p.longitud_m} m") for p in piezas}
             servicios.cerrar_corrida(c, cantidades, form.cleaned_data["remanente_por_hilera"], request.user,
-                                     form.cleaned_data["ubicacion"], form.cleaned_data["ml_observados"])
+                                     form.cleaned_data["ubicacion"], form.cleaned_data["ml_observados"],
+                                     form.cleaned_data.get("resistencia_transferencia"))
             messages.success(request, "Corrida cerrada: se descontó la materia prima y se ingresó el producto al patio.")
             return redirect("produccion:corrida", pk=pk)
         except (ValueError, SaldoInsuficiente) as exc:

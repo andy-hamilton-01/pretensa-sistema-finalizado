@@ -1,0 +1,20 @@
+{% extends "base.html" %}{% load pretensa %}
+{% block titulo %}Alertas de pedidos{% endblock %}
+{% block contenido %}
+<h1 class="h4">Alertas de riesgo de los pedidos <span class="text-muted fs-6">{{ hoy|date:"l d/m/Y" }}</span></h1>
+<p class="text-muted small">Cada día el sistema compara los pedidos programados con su fecha comprometida y avisa al área comercial en tres casos: el requerimiento de materiales de su corrida no está cubierto, la corrida no se inició en la fecha prevista o el ensayo de transferencia no alcanza la resistencia para destensar. Avise al cliente y registre la nueva fecha con su motivo en el pedido.</p>
+<div class="card mb-3"><div class="table-responsive"><table class="table table-sm mb-0 align-middle">
+  <thead><tr><th>Pedido</th><th>Estado</th><th>Comprometida</th><th>Tipo</th><th>Detalle</th></tr></thead>
+  <tbody>{% for a in alertas %}<tr>
+    <td><a href="{% url 'pedidos:detalle' a.pedido.pk %}">{{ a.pedido.codigo }}</a></td>
+    <td><span class="badge text-bg-{{ a.pedido.estado|estado_color }}">{{ a.pedido.get_estado_display }}</span></td>
+    <td>{{ a.pedido.fecha_comprometida|date:"d/m/Y" }}</td>
+    <td>{% if a.tipo == "mp" %}Materia prima{% elif a.tipo == "corrida" %}Corrida no iniciada{% else %}Ensayo de transferencia{% endif %}</td>
+    <td class="small">{{ a.texto }}</td></tr>
+  {% empty %}<tr><td colspan="5" class="text-muted">Sin alertas hoy: todos los pedidos programados están en fecha.</td></tr>{% endfor %}</tbody>
+</table></div></div>
+<div class="card"><div class="card-header">Últimos cambios de fecha comprometida</div><div class="table-responsive"><table class="table table-sm mb-0 small">
+  <thead><tr><th>Pedido</th><th>Anterior</th><th>Nueva</th><th>Motivo</th><th>Detalle</th><th>Usuario</th><th>Registrado</th></tr></thead>
+  <tbody>{% for c in cambios %}<tr><td><a href="{% url 'pedidos:detalle' c.pedido.pk %}">{{ c.pedido.codigo }}</a></td><td>{{ c.fecha_anterior|date:"d/m/Y" }}</td><td>{{ c.fecha_nueva|date:"d/m/Y" }}</td><td>{{ c.get_motivo_display }}</td><td>{{ c.detalle }}</td><td>{{ c.usuario|default:"—" }}</td><td>{{ c.registrado_en|date:"d/m/Y H:i" }}</td></tr>
+  {% empty %}<tr><td colspan="7" class="text-muted">Sin cambios registrados.</td></tr>{% endfor %}</tbody></table></div></div>
+{% endblock %}

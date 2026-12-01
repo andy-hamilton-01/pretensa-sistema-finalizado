@@ -119,6 +119,49 @@ class Producto(models.Model):
         return True
 
 
+class CapacidadPlanta(models.Model):
+    """Capacidad de vaciado vigente (Capítulo V, 5.2.1.1): es un parámetro, no una constante.
+
+    La empresa declara una corrida por día y está por confirmar si es de toda la planta o de
+    cada máquina; por eso el límite de planta es opcional y tiene vigencia."""
+
+    corridas_dia_planta = models.PositiveSmallIntegerField(
+        null=True, blank=True, help_text="Corridas por día de toda la planta. Vacío: sin límite de planta.")
+    corridas_dia_viguetera = models.PositiveSmallIntegerField(default=3)
+    corridas_dia_extrusora = models.PositiveSmallIntegerField(default=2)
+    vigente_desde = models.DateField()
+    vigente_hasta = models.DateField(null=True, blank=True)
+    observacion = models.CharField("observación", max_length=200, blank=True)
+
+    class Meta:
+        ordering = ["-vigente_desde"]
+        verbose_name = "capacidad de la planta"
+        verbose_name_plural = "capacidades de la planta"
+
+    def __str__(self):
+        planta = self.corridas_dia_planta or "sin límite"
+        return f"Desde {self.vigente_desde:%d/%m/%Y}: planta {planta}, viguetera {self.corridas_dia_viguetera}, " \
+               f"extrusora {self.corridas_dia_extrusora} corridas/día"
+
+    def clean(self):
+        from django.core.exceptions import ValidationError
+
+        if self.vigente_hasta and self.vigente_hasta < self.vigente_desde:
+            raise ValidationError("La vigencia termina antes de empezar.")
+        if not self.corridas_dia_viguetera and not self.corridas_dia_extrusora:
+            raise ValidationError("Al menos una máquina debe tener capacidad.")
+
+    @classmethod
+    def vigente(cls, fecha):
+        from django.db.models import Q
+
+        return cls.objects.filter(vigente_desde__lte=fecha).filter(
+            Q(vigente_hasta__isnull=True) | Q(vigente_hasta__gte=fecha)).order_by("-vigente_desde").first()
+
+    def por_maquina(self):
+        return {Maquina.VIGUETERA: self.corridas_dia_viguetera, Maquina.EXTRUSORA: self.corridas_dia_extrusora}
+
+
 class Insumo(models.Model):
     codigo = models.CharField(max_length=10, unique=True)
     nombre = models.CharField(max_length=60)
@@ -136,12 +179,32 @@ class Insumo(models.Model):
         help_text="Plazo supuesto hasta que existan órdenes de compra con fecha de pedido y recepción.",
     )
     clase_abc = models.CharField(max_length=1, blank=True)
+    # Plazo de reposición por tres puntos (Capítulo V, 5.2.1.4 b): se usa mientras haya
+    # menos órdenes recibidas que el parámetro «ordenes-minimas-plazo».
+    plazo_min_d = models.DecimalField("plazo mínimo (días hábiles)", max_digits=5, decimal_places=1, default=Decimal("1"))
+    plazo_probable_d = models.DecimalField("plazo más probable (días hábiles)", max_digits=5, decimal_places=1, default=Decimal("1"))
+    plazo_max_d = models.DecimalField("plazo máximo (días hábiles)", max_digits=5, decimal_places=1, default=Decimal("5"))
+    lote_adoptado = models.DecimalField(
+        max_digits=12, decimal_places=2, null=True, blank=True,
+        help_text="Lote que fija la gerencia. Vacío: se sugiere el lote económico (o el que cabe en el almacén).")
+    capacidad_almacen = models.DecimalField(
+        max_digits=12, decimal_places=2, null=True, blank=True,
+        help_text="Existencia máxima que cabe en el almacén (cemento: unos 40.000 kg).")
+    umbral_gerencia = models.DecimalField(
+        max_digits=12, decimal_places=2, null=True, blank=True,
+        help_text="Umbral de reposición que usa hoy la gerencia (clases B y C, y referencia en la clase A).")
 
     class Meta:
         ordering = ["codigo"]
 
     def __str__(self):
         return f"{self.nombre} ({self.unidad})"
+
+    def clean(self):
+        from django.core.exceptions import ValidationError
+
+        if not (self.plazo_min_d <= self.plazo_probable_d <= self.plazo_max_d):
+            raise ValidationError("El plazo debe cumplir mínimo ≤ más probable ≤ máximo.")
 
 
 class Proveedor(models.Model):
@@ -231,6 +294,10 @@ PARAMETROS_DEFECTO = {
     "abc-limite-b": ("95", "%", "Valor acumulado hasta el que un insumo es clase B", "Chapman (2006)"),
     "reposicion-objetivo-veces": ("2", "veces", "Al reponer una longitud en emergencia se produce hasta este múltiplo del stock de emergencia", "Supuesto editable"),
     "ocupacion-minima-pct": ("70", "%", "Bajo esta ocupación de la hilera la propuesta sugiere esperar más pedidos o combinar la pista", "Supuesto editable"),
+    "transferencia-premoldeado-mpa": ("21", "MPa", "Resistencia para destensar los premoldeados (ensayo de transferencia)", "Laboratorio (editable)"),
+    "curado-corte-d": ("1", "días hábiles", "Curado, ensayo de transferencia y corte después del vaciado", "Capítulo V, 5.2.1.5"),
+    "margen-premoldeado-d": ("2", "días hábiles", "Margen ante imprevistos en la fecha comprometida de premoldeados", "Capítulo V, 5.2.1.5"),
+    "ordenes-minimas-plazo": ("10", "órdenes", "Órdenes recibidas a partir de las cuales el plazo real reemplaza a la estimación por tres puntos", "Capítulo V, 5.2.1.4"),
     "dias-demanda-rop": ("90", "días", "Ventana de días de consumo usada para d̄ y σd", "Supuesto editable"),
 }
 
@@ -248,6 +315,9 @@ RANGOS_PARAMETROS = {
     "ciclo-pista-h": (D("1"), D("72"), True),
     "rango-comercial-max-m": (D("0.5"), D("10"), True),
     "rango-comercial-min-m": (D("0.5"), D("10"), True),
+    "curado-corte-d": (D("0"), D("10"), True),
+    "ordenes-minimas-plazo": (D("1"), D("100"), True),
+    "margen-premoldeado-d": (D("0"), D("15"), True),
 }
 
 

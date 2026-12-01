@@ -12,6 +12,7 @@ MENU = [
         ("Pedidos", "pedidos:lista", "receipt", R.VER_PEDIDOS),
         ("Nuevo pedido confirmado", "pedidos:crear", "plus-circle", R.EDITAR_PEDIDOS),
         ("Consultar capacidad y stock", "pedidos:capacidad", "calendar-check", R.EDITAR_PEDIDOS),
+        ("Alertas de riesgo", "pedidos:alertas", "exclamation-triangle", R.EDITAR_PEDIDOS + [R.CONSULTA]),
         ("Despachos pendientes", "pedidos:despachos", "truck", R.REGISTRAR_DESPACHO + [R.GERENCIA]),
     ]),
     ("Producción", [

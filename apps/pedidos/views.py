@@ -13,8 +13,8 @@ from apps.produccion import servicios as prod
 from apps.produccion.models import Corrida
 
 from . import servicios
-from .forms import ConsultaCapacidadForm, LineasFormSet, PedidoForm
-from .models import Pedido
+from .forms import CambioFechaForm, ConsultaCapacidadForm, LineasFormSet, PedidoForm
+from .models import CambioFecha, Pedido
 
 
 @R.rol_requerido(R.VER_PEDIDOS)
@@ -59,19 +59,21 @@ def crear(request, pk=None):
         lineas = _lineas_de(formset)
         try:
             promesa = servicios.promesa_entrega(lineas, form.cleaned_data["fecha_confirmacion"],
-                                                excluir_pedido=pedido.pk)
+                                                excluir_pedido=pedido.pk,
+                                                fecha_solicitada=form.cleaned_data["fecha_solicitada"])
         except ValueError as exc:
             messages.error(request, str(exc))
         if promesa and "guardar" in request.POST:
             elegida = request.POST.get("fecha_comprometida") or ""
             with transaction.atomic():
+                anterior = Pedido.objects.get(pk=pedido.pk).fecha_comprometida if pedido.pk else None
                 pedido = form.save(commit=False)
                 if not pedido.pk:
                     pedido.creado_por = request.user
                 pedido.save()
                 formset.instance = pedido
                 formset.save()
-                res = servicios.comprometer(pedido)
+                res = servicios.comprometer(pedido, request.user)
                 if elegida:
                     fecha = timezone.datetime.fromisoformat(elegida).date()
                     if fecha < res["fecha"]:
@@ -80,6 +82,12 @@ def crear(request, pk=None):
                     else:
                         pedido.fecha_comprometida = fecha
                         pedido.save(update_fields=["fecha_comprometida"])
+                if anterior and anterior != pedido.fecha_comprometida:
+                    CambioFecha.objects.create(pedido=pedido, fecha_anterior=anterior, fecha_nueva=pedido.fecha_comprometida,
+                                               motivo=CambioFecha.SOLICITUD_CLIENTE, detalle="Edición del pedido",
+                                               usuario=request.user)
+            if res.get("aviso"):
+                messages.warning(request, res["aviso"])
             messages.success(request, f"Pedido {pedido.codigo} registrado. Fecha comprometida: "
                                       f"{pedido.fecha_comprometida:%d/%m/%Y}.")
             return redirect("pedidos:detalle", pk=pedido.pk)
@@ -91,16 +99,53 @@ def detalle(request, pk):
     pedido = get_object_or_404(Pedido.objects.select_related("cliente", "creado_por"), pk=pk)
     lineas = pedido.lineas.select_related("producto")
     corridas = Corrida.objects.filter(piezas__linea_pedido__pedido=pedido).distinct().select_related("pista", "producto")
-    if request.method == "POST" and "recalcular" in request.POST and R.tiene_rol(request.user, R.EDITAR_PEDIDOS):
-        if pedido.estado == Pedido.CONFIRMADO:
-            res = servicios.comprometer(pedido)
-            messages.success(request, f"Promesa recalculada: {res['fecha']:%d/%m/%Y}.")
-        return redirect("pedidos:detalle", pk=pk)
+    editor = R.tiene_rol(request.user, R.EDITAR_PEDIDOS)
+    cambio_form = CambioFechaForm(request.POST if "cambiar_fecha" in request.POST else None)
+    if request.method == "POST" and editor:
+        try:
+            if "reservar" in request.POST:
+                servicios.reservar(pedido, request.user, request.POST.get("ubicacion", "").strip())
+                messages.success(request, f"Pedido reservado: piezas apartadas en {pedido.ubicacion_reserva or 'el patio'}.")
+                return redirect("pedidos:detalle", pk=pk)
+            if "cambiar_fecha" in request.POST:
+                if cambio_form.is_valid():
+                    d = cambio_form.cleaned_data
+                    servicios.cambiar_fecha(pedido, d["fecha_nueva"], d["motivo"], d["detalle"], request.user)
+                    messages.success(request, f"Fecha comprometida cambiada al {d['fecha_nueva']:%d/%m/%Y}. "
+                                              "Avise al cliente.")
+                    return redirect("pedidos:detalle", pk=pk)
+                messages.error(request, "Revise el cambio de fecha: " + "; ".join(
+                    e for lista in cambio_form.errors.values() for e in lista))
+        except ValueError as exc:
+            messages.error(request, str(exc))
+    sugerida = None
+    if editor and pedido.estado in (Pedido.CONFIRMADO, Pedido.PROGRAMADO):
+        try:
+            datos = [{"producto": l.producto, "longitud": l.longitud_m, "cantidad": l.cantidad, "pk": l.pk} for l in lineas]
+            sugerida = servicios.promesa_entrega(datos, timezone.localdate(), excluir_pedido=pedido.pk)["fecha"]
+        except ValueError:
+            sugerida = None
     return render(request, "pedidos/detalle.html", {
         "pedido": pedido, "lineas": lineas, "corridas": corridas, "despachos": pedido.despachos.prefetch_related("lineas__linea__producto"),
-        "puede_editar": R.tiene_rol(request.user, R.EDITAR_PEDIDOS) and pedido.estado == Pedido.CONFIRMADO,
-        "puede_despachar": R.tiene_rol(request.user, R.REGISTRAR_DESPACHO) and pedido.estado != Pedido.DESPACHADO,
+        "historial": pedido.historial.select_related("usuario"), "cambios": pedido.cambios_fecha.select_related("usuario"),
+        "alertas": servicios.alertas_pedidos(pedido=pedido), "cambio_form": cambio_form, "sugerida": sugerida,
+        "estados": Pedido.ESTADOS, "alcanzados": set(pedido.historial.values_list("estado", flat=True)) | {pedido.estado},
+        "puede_editar": editor and pedido.estado == Pedido.CONFIRMADO,
+        "puede_cambiar_fecha": editor and pedido.estado != Pedido.DESPACHADO,
+        "puede_reservar": editor and pedido.estado == Pedido.EN_PATIO,
+        "ubicaciones": servicios.ubicaciones_de(pedido) if pedido.estado == Pedido.EN_PATIO else "",
+        "puede_despachar": R.tiene_rol(request.user, R.REGISTRAR_DESPACHO) and pedido.estado == Pedido.RESERVADO,
         "puede_trazar": R.tiene_rol(request.user, R.VER_TRAZABILIDAD),
+    })
+
+
+@R.rol_requerido(R.EDITAR_PEDIDOS + [R.CONSULTA])
+def alertas(request):
+    """Alertas de riesgo del día para el área comercial (apartado 5.2.1.5 c)."""
+    lista_alertas = servicios.alertas_pedidos()
+    return render(request, "pedidos/alertas.html", {
+        "alertas": lista_alertas, "hoy": timezone.localdate(),
+        "cambios": CambioFecha.objects.select_related("pedido", "usuario")[:30],
     })
 
 
@@ -128,7 +173,8 @@ def capacidad(request):
 
 @R.rol_requerido(R.REGISTRAR_DESPACHO + [R.GERENCIA])
 def despachos(request):
-    pedidos = Pedido.objects.exclude(estado=Pedido.DESPACHADO).select_related("cliente").prefetch_related("lineas__producto")
+    pedidos = Pedido.objects.filter(estado__in=[Pedido.RESERVADO, Pedido.EN_PATIO]).select_related("cliente") \
+        .prefetch_related("lineas__producto")
     filas = []
     for p in pedidos:
         lineas = list(p.lineas.all())
@@ -142,6 +188,9 @@ def despachos(request):
 @R.rol_requerido(R.REGISTRAR_DESPACHO)
 def despachar(request, pk):
     pedido = get_object_or_404(Pedido, pk=pk)
+    if pedido.estado != Pedido.RESERVADO:
+        messages.warning(request, f"Solo se despacha un pedido Reservado; este está {pedido.get_estado_display()}.")
+        return redirect("pedidos:detalle", pk=pk)
     lineas = list(pedido.lineas.select_related("producto"))
     for l in lineas:
         l.en_patio = inv.saldo_pt(l.producto, l.longitud_m)

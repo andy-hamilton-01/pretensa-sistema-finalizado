@@ -49,6 +49,56 @@ def consumo_de_corrida(corrida):
     return {k: v for k, v in consumo.items() if v > 0}, m3
 
 
+def consumo_estimado(producto, corridas=1):
+    """Materia prima de ``corridas`` corridas completas del producto (requerimiento de materiales)."""
+    pistas = pistas_de_familia(producto.familia)
+    largo = Pista.objects.get(numero=pistas[0]).longitud_m if pistas else Decimal("165")
+    simulada = Corrida(producto=producto, hileras=producto.hileras, longitud_pista_m=largo, estado=Corrida.PROGRAMADA)
+    consumo, _ = consumo_de_corrida(simulada)
+    return {i: q * corridas for i, q in consumo.items()}
+
+
+def saldo_proyectado(insumo, dia):
+    """Saldo de materia prima al final de ``dia``: existencia + órdenes pendientes que llegan hasta ese día
+    − consumo de las corridas programadas o en proceso hasta ese día."""
+    from apps.inventario.models import OrdenCompra
+
+    llegan = sum((oc.cantidad for oc in insumo.ordenes.filter(estado=OrdenCompra.PENDIENTE)
+                  if oc.entrega_esperada <= dia), Decimal("0"))
+    programado = Decimal("0")
+    for c in Corrida.objects.filter(estado__in=[Corrida.PROGRAMADA, Corrida.EN_PROCESO], fecha__lte=dia) \
+            .select_related("producto__familia"):
+        programado += consumo_de_corrida(c)[0].get(insumo, Decimal("0"))
+    return inv.saldo_insumo(insumo) + llegan - programado
+
+
+def faltante_materia_prima(dia, requerimiento):
+    """{insumo: faltante} si el saldo proyectado al día no cubre el requerimiento adicional."""
+    faltan = {}
+    for insumo, cantidad in requerimiento.items():
+        disponible = saldo_proyectado(insumo, dia)
+        if disponible < cantidad:
+            faltan[insumo] = cantidad - disponible
+    return faltan
+
+
+def proxima_entrega(insumo, despues_de):
+    """Fecha esperada de la próxima entrega del insumo posterior a ``despues_de``.
+
+    Si no hay órdenes pendientes, se supone que se pide hoy y llega en el plazo medio."""
+    import math
+
+    from apps.catalogo.calendario import sumar_habiles
+    from apps.inventario.models import OrdenCompra
+
+    fechas = sorted(oc.entrega_esperada for oc in insumo.ordenes.filter(estado=OrdenCompra.PENDIENTE)
+                    if oc.entrega_esperada > despues_de)
+    if fechas:
+        return fechas[0], True
+    media, _, _ = inv.plazo_tres_puntos(insumo)
+    return max(sumar_habiles(timezone.localdate(), math.ceil(media)), despues_de + timedelta(days=1)), False
+
+
 def producto_para_longitud(producto, longitud):
     """Las viguetas VP 1 a VP 8 son rangos de longitud de la misma sección: una pieza
     de relleno de 2,50 m cortada en una corrida de VP 2 entra al patio como VP 1."""
@@ -68,12 +118,12 @@ def iniciar_corrida(corrida, usuario=None):
     corrida.inicio_vaciado = timezone.now()
     corrida.save()
     for p in corrida.pedidos:
-        p.actualizar_estado()
+        p.actualizar_estado(usuario=usuario)
 
 
 @transaction.atomic
 def cerrar_corrida(corrida, cantidades_reales, remanente_por_hilera, usuario=None, ubicacion="F1",
-                   ml_observados=Decimal("0")):
+                   ml_observados=Decimal("0"), resistencia_transferencia=None):
     """Registra el resultado del corte en el punto donde ocurre.
 
     cantidades_reales: {pieza_id: piezas cortadas}. Descuenta la materia prima
@@ -88,6 +138,15 @@ def cerrar_corrida(corrida, cantidades_reales, remanente_por_hilera, usuario=Non
     rem = Decimal(str(remanente_por_hilera))
     if rem < 0:
         raise ValueError("El remanente no puede ser negativo.")
+    if resistencia_transferencia not in (None, ""):
+        from .models import Ensayo
+
+        Ensayo.objects.create(corrida=corrida, edad="24h", fecha=timezone.localdate(),
+                              resistencia_mpa=Decimal(str(resistencia_transferencia)), registrado_por=usuario)
+    transferencia = corrida.ensayo_transferencia
+    if transferencia is not None and transferencia.conforme is False:
+        raise ValueError(f"El ensayo de transferencia ({transferencia.resistencia_mpa} MPa) no alcanza los "
+                         f"{transferencia.minimo_norma} MPa para destensar: no se puede cortar. Registre un nuevo ensayo.")
     piezas = list(corrida.piezas.all())
     ml = Decimal("0")
     from apps.catalogo.models import entero_no_negativo
@@ -125,7 +184,7 @@ def cerrar_corrida(corrida, cantidades_reales, remanente_por_hilera, usuario=Non
         inv.entrada_pt(producto_para_longitud(corrida.producto, p.longitud_m), p.longitud_m, p.cantidad_real, p.ubicacion,
                        corrida=corrida, usuario=usuario, observacion=f"Corrida {corrida.codigo}")
     for pedido in corrida.pedidos:
-        pedido.actualizar_estado()
+        pedido.actualizar_estado(usuario=usuario)
     return corrida
 
 
@@ -143,9 +202,13 @@ def pistas_de_familia(familia):
 def estado_planta(desde):
     """Situación previa a programar: última máquina por pista, último molde,
     pistas ocupadas y uso de máquinas desde la fecha indicada."""
-    from apps.catalogo.models import Maquina
+    from apps.catalogo.models import CapacidadPlanta, Maquina
 
-    estado = secuenciacion.Estado(capacidad={m.tipo: m.corridas_max_dia for m in Maquina.objects.all()})
+    capacidad = {m.tipo: m.corridas_max_dia for m in Maquina.objects.all()}
+    vigente = CapacidadPlanta.vigente(desde)
+    if vigente:
+        capacidad.update(vigente.por_maquina())
+    estado = secuenciacion.Estado(capacidad=capacidad)
     activas = Corrida.objects.exclude(estado=Corrida.ANULADA).select_related("pista", "maquina", "producto__molde", "producto__familia")
     for pista in Pista.objects.all():
         ultima = activas.filter(pista=pista, fecha__lt=desde).order_by("-fecha", "-orden", "-id").first()
@@ -166,6 +229,14 @@ def estado_planta(desde):
 # ---------------------------------------------------------------------------
 # Generación del programa de producción
 # ---------------------------------------------------------------------------
+
+def limite_planta(fecha):
+    """Corridas por día de toda la planta vigentes en la fecha (None: sin límite de planta)."""
+    from apps.catalogo.models import CapacidadPlanta
+
+    vigente = CapacidadPlanta.vigente(fecha)
+    return vigente.corridas_dia_planta if vigente else None
+
 
 def demanda_pendiente():
     """Líneas de pedidos confirmados que aún no tienen corrida ni se atienden de stock."""

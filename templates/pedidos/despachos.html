@@ -2,6 +2,7 @@
 {% block titulo %}Despachos{% endblock %}
 {% block contenido %}
 <h1 class="h4">Pedidos por despachar</h1>
+<p class="text-muted small">Solo se despachan los pedidos <strong>Reservados</strong> (piezas y ubicación apartadas por el área comercial). Los pedidos En patio esperan la reserva.</p>
 <div class="card"><div class="table-responsive"><table class="table table-sm table-hover mb-0">
   <thead><tr><th>Pedido</th><th>Cliente</th><th>Comprometida</th><th>Estado</th><th class="num">Piezas pendientes</th><th class="num">En el patio</th><th></th></tr></thead>
   <tbody>{% for f in filas %}<tr class="{% if f.pedido.atrasado %}table-danger{% endif %}">
@@ -9,6 +10,6 @@
     <td>{{ f.pedido.fecha_comprometida|date:"d/m/Y"|default:"—" }}{% if f.pedido.atrasado %} <span class="badge text-bg-danger">{{ f.pedido.dias_atraso }} d</span>{% endif %}</td>
     <td><span class="badge text-bg-{{ f.pedido.estado|estado_color }}">{{ f.pedido.get_estado_display }}</span></td>
     <td class="num">{{ f.pendiente }}</td><td class="num">{{ f.en_patio }}</td>
-    <td>{% if puede_despachar and f.en_patio %}<a class="btn btn-sm btn-success" href="{% url 'pedidos:despachar' f.pedido.pk %}">Despachar</a>{% endif %}</td></tr>
+    <td>{% if puede_despachar and f.en_patio and f.pedido.estado == "reservado" %}<a class="btn btn-sm btn-success" href="{% url 'pedidos:despachar' f.pedido.pk %}">Despachar</a>{% endif %}</td></tr>
   {% empty %}<tr><td colspan="7" class="text-muted">No hay pedidos pendientes.</td></tr>{% endfor %}</tbody></table></div></div>
 {% endblock %}

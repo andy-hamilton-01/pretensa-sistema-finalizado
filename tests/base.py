@@ -44,3 +44,23 @@ class BaseTest(TestCase):
 
     def dias(self, n):
         return self.hoy + timedelta(days=n)
+
+    def habiles(self, n, desde=None):
+        """Fecha a n días hábiles (lunes a sábado) de hoy o de ``desde``."""
+        from apps.catalogo.calendario import sumar_habiles
+
+        return sumar_habiles(desde or self.hoy, n)
+
+    def manana_habil(self):
+        from apps.catalogo.calendario import sumar_habiles
+
+        return sumar_habiles(self.dias(1), 0)
+
+    def reservado(self, pedido):
+        """Deja el pedido Reservado (piezas apartadas) para probar el despacho por separado."""
+        from apps.pedidos.models import Pedido
+
+        Pedido.objects.filter(pk=pedido.pk).update(estado=Pedido.RESERVADO, reservado_en=timezone.now(),
+                                                   ubicacion_reserva="F1")
+        pedido.refresh_from_db()
+        return pedido

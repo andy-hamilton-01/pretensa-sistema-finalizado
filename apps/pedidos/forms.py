@@ -3,7 +3,7 @@ from django.forms import inlineformset_factory
 
 from apps.catalogo.models import Producto, validar_longitud
 
-from .models import Cliente, LineaPedido, Pedido
+from .models import CambioFecha, Cliente, LineaPedido, Pedido
 
 
 class PedidoForm(forms.ModelForm):
@@ -85,4 +85,24 @@ class ConsultaCapacidadForm(forms.Form):
             error = validar_longitud(producto, longitud)
             if error:
                 self.add_error("longitud", error)
+        return datos
+
+
+class CambioFechaForm(forms.Form):
+    """Cambio de la fecha comprometida: el motivo es obligatorio y de una lista cerrada."""
+
+    fecha_nueva = forms.DateField(label="Nueva fecha comprometida",
+                                  widget=forms.DateInput(attrs={"type": "date", "class": "form-control form-control-sm"}),
+                                  error_messages={"required": "Indique la nueva fecha.", "invalid": "La fecha no es válida."})
+    motivo = forms.ChoiceField(label="Motivo", choices=[("", "— elija el motivo —")] + CambioFecha.MOTIVOS,
+                               widget=forms.Select(attrs={"class": "form-select form-select-sm"}),
+                               error_messages={"required": "Indique el motivo del cambio de fecha."})
+    detalle = forms.CharField(label="Detalle", required=False, max_length=200,
+                              widget=forms.TextInput(attrs={"class": "form-control form-control-sm",
+                                                            "placeholder": "Obligatorio si el motivo es «Otro»"}))
+
+    def clean(self):
+        datos = super().clean()
+        if datos.get("motivo") == CambioFecha.OTRO and not (datos.get("detalle") or "").strip():
+            raise forms.ValidationError("Con el motivo «Otro» debe describir la causa del cambio.")
         return datos

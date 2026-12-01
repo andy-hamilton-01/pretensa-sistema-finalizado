@@ -50,6 +50,60 @@ def punto_reorden(consumos_diarios, plazos_dias=None, plazo_defecto=7.0, nivel_s
     }
 
 
+# ---------------------------------------------------------------------------
+# Modelo de la clase A del Capítulo V (apartado 5.2.1.4, Tablas 5.11 y 5.12)
+# ---------------------------------------------------------------------------
+Z_95 = 1.65  # valor que usa el Capítulo V para un nivel de servicio del 95 %
+
+
+def plazo_tres_puntos(minimo, probable, maximo):
+    """Plazo medio y desviación por el método de tres puntos (Taha, 2012).
+
+        L  = (a + 4m + b) / 6        σL = (b − a) / 6
+    """
+    a, m, b = float(minimo), float(probable), float(maximo)
+    if not a <= m <= b:
+        raise ValueError("El plazo debe cumplir mínimo ≤ más probable ≤ máximo.")
+    return (a + 4 * m + b) / 6, (b - a) / 6
+
+
+def stock_seguridad_plazo(demanda_diaria, sigma_plazo, z=Z_95):
+    """SS = z · d · σL: como el consumo lo fija el programa maestro, el SS cubre solo la variación del plazo."""
+    return z * float(demanda_diaria) * float(sigma_plazo)
+
+
+def lote_economico(demanda_anual, costo_pedir, costo_mantener_unidad):
+    """EOQ = √(2·D·S / H)."""
+    if costo_mantener_unidad <= 0:
+        raise ValueError("El costo de mantener debe ser mayor que cero.")
+    return math.sqrt(2 * float(demanda_anual) * float(costo_pedir) / float(costo_mantener_unidad))
+
+
+def modelo_clase_a(demanda_anual, dias_habiles, precio, minimo, probable, maximo, costo_pedir=100.0,
+                   tasa_mantener=0.15, capacidad_almacen=None, lote_fijado=None, demanda_diaria=None, z=Z_95):
+    """Parámetros y resultados de la Tabla 5.11 para un insumo.
+
+    demanda_diaria: si se indica (consumo programado), reemplaza a la media anual en el SS y el ROP.
+    """
+    d = float(demanda_diaria) if demanda_diaria is not None else float(demanda_anual) / dias_habiles
+    L, sL = plazo_tres_puntos(minimo, probable, maximo)
+    H = float(precio) * tasa_mantener
+    eoq = lote_economico(demanda_anual, costo_pedir, H)
+    ss = stock_seguridad_plazo(d, sL, z)
+    if lote_fijado:
+        lote, origen_lote = float(lote_fijado), "fijado por la gerencia"
+    elif capacidad_almacen and ss + eoq > float(capacidad_almacen):
+        lote, origen_lote = float(capacidad_almacen) - ss, "limitado por el almacén"
+    else:
+        lote, origen_lote = eoq, "lote económico"
+    maximo_existencia = ss + lote
+    return {
+        "d": d, "L": L, "sigma_L": sL, "H": H, "EOQ": eoq, "lote": lote, "origen_lote": origen_lote,
+        "SS": ss, "ROP": d * L + ss, "maximo": maximo_existencia, "pedidos_anio": float(demanda_anual) / lote,
+        "excede_almacen": bool(capacidad_almacen and maximo_existencia > float(capacidad_almacen) + 1e-9),
+    }
+
+
 def clasificacion_abc(items, limite_a=80.0, limite_b=95.0):
     """items: lista de (clave, valor anual). Devuelve filas ordenadas con clase.
 

@@ -25,7 +25,7 @@ from django.db import transaction
 from django.utils import timezone
 
 from apps.catalogo.models import (
-    PARAMETROS_DEFECTO, Dosificacion, Familia, Insumo, Maquina, Molde, Parametro, Pista, Producto, Proveedor,
+    PARAMETROS_DEFECTO, CapacidadPlanta, Dosificacion, Familia, Insumo, Maquina, Molde, Parametro, Pista, Producto, Proveedor,
 )
 from apps.cuentas import roles as R
 
@@ -109,11 +109,12 @@ class Command(BaseCommand):
 
         familias = {}
         for cod, nombre, es_vig, maq, minimo, pref in [
-            ("VP", "Vigueta pretensada", True, vig, "1.60", "5,6,4,3,2,1"),
-            ("LH", "Losa hueca", False, ext, "4.00", "1,2,3"),
+            # Mínimo técnico por hilera: percentil 5 del registro 2025 (Tabla 4.3 del Capítulo IV)
+            ("VP", "Vigueta pretensada", True, vig, "1.70", "5,6,4,3,2,1"),
+            ("LH", "Losa hueca", False, ext, "3.75", "1,2,3"),
             ("PM", "Poste", False, ext, "5.67", "1,2,3"),
             ("LAM", "Placa (muros de cerco)", False, ext, "1.70", "7,1,2,3"),
-            ("COR", "Cordón de acera", False, ext, "4.50", "1,2,3"),
+            ("COR", "Cordón de acera", False, ext, "6.50", "1,2,3"),
         ]:
             familias[cod], _ = Familia.objects.update_or_create(codigo=cod, defaults={
                 "nombre": nombre, "es_vigueta": es_vig, "maquina": maq, "minimo_tecnico_m": D(minimo), "pistas_preferidas": pref})
@@ -143,16 +144,26 @@ class Command(BaseCommand):
             })
 
         insumos = {}
-        for cod, nombre, unidad, precio, anual, plazo in [
-            ("CEM", "Cemento", "kg", "1.93", "2768535", "2"),
-            ("ACE", "Acero de pretensado", "kg", "11.94", "445329", "7"),
-            ("ARE", "Arena", "m³", "208.50", "6547", "1"),
-            ("GRA", "Grava", "m³", "150.80", "3916", "1"),
-            ("ADI", "Aditivo", "L", None, "1933", "7"),
+        # Tabla 5.11: demanda anual, plazos por tres puntos (1; 1; 5 días hábiles), lote adoptado del cemento
+        # (un camión, 27.660 kg), almacén de unas 40 t y umbrales actuales de la gerencia (Cuadro 5.2).
+        for cod, nombre, unidad, precio, anual, plazo, lote, almacen, umbral in [
+            ("CEM", "Cemento", "kg", "1.93", "2768535", "2", "27660", "40000", "10000"),
+            ("ACE", "Acero de pretensado", "kg", "11.94", "447262", "7", None, None, "2000"),
+            ("ARE", "Arena", "m³", "208.50", "6547", "1", None, None, "60"),
+            ("GRA", "Grava", "m³", "150.80", "3916", "1", None, None, "60"),
+            ("ADI", "Aditivo", "L", None, "1933", "7", None, None, None),
         ]:
             insumos[cod], _ = Insumo.objects.update_or_create(codigo=cod, defaults={
                 "nombre": nombre, "unidad": unidad, "precio_unitario": D(precio) if precio else None,
-                "consumo_anual_estimado": D(anual), "plazo_reposicion_dias": D(plazo)})
+                "consumo_anual_estimado": D(anual), "plazo_reposicion_dias": D(plazo),
+                "plazo_min_d": D("1"), "plazo_probable_d": D("1"), "plazo_max_d": D("5"),
+                "lote_adoptado": D(lote) if lote else None, "capacidad_almacen": D(almacen) if almacen else None,
+                "umbral_gerencia": D(umbral) if umbral else None})
+        if not CapacidadPlanta.objects.exists():
+            CapacidadPlanta.objects.create(
+                corridas_dia_planta=None, corridas_dia_viguetera=3, corridas_dia_extrusora=2, vigente_desde=date(2025, 1, 1),
+                observacion="Máximos observados en 2025. La empresa declara 1 corrida por día: pendiente confirmar si es "
+                            "de la planta o de cada máquina (fijar aquí el límite de planta).")
 
         for fam, (cem, are, gra, adi) in DOSIFICACION.items():
             for cod, cant in (("CEM", cem), ("ARE", are), ("GRA", gra), ("ADI", adi)):
@@ -198,7 +209,8 @@ class Command(BaseCommand):
         from apps.inventario import servicios as inv
         from apps.inventario.models import LoteMateriaPrima, OrdenCompra
         from apps.pedidos import servicios as ped
-        from apps.pedidos.models import Cliente, Despacho, LineaPedido, Pedido
+        from apps.catalogo.calendario import habil_siguiente
+        from apps.pedidos.models import CambioFecha, Cliente, Despacho, HistorialEstado, LineaPedido, Pedido
         from apps.produccion import servicios as prod
         from apps.produccion.models import Corrida, Ensayo, PiezaCorrida
 
@@ -299,9 +311,12 @@ class Command(BaseCommand):
                     continue
                 pv = nuevo_pedido(dia, [(item["producto"].codigo, item["longitud"], cant)], 1)
                 pv.lineas.update(atender_de_stock=True)
-                pv.fecha_comprometida = dia + timedelta(days=1)
+                pv.fecha_comprometida = habil_siguiente(dia)  # regla 1: vigueta con existencia
                 pv.save()
-                pv.actualizar_estado()
+                HistorialEstado.objects.create(pedido=pv, estado=Pedido.CONFIRMADO, usuario=u["comercial"],
+                                               fecha=momento(dia, 10))
+                ped.reservar(pv, u["comercial"])
+                pv.historial.filter(estado=Pedido.RESERVADO).update(fecha=momento(dia, 10))
                 entrega = dia + timedelta(days=rnd.choice([0, 1, 1, 1, 1, 1, 2, 3]))
                 if entrega < hoy:
                     ped.registrar_despacho(pv, {l.pk: l.cantidad for l in pv.lineas.all()}, u["despacho"], entrega, "Placa demo")
@@ -310,7 +325,7 @@ class Command(BaseCommand):
         # Ensayos de las corridas cerradas del mes (24 h, 7 d y 28 d cuando corresponde)
         for c in Corrida.objects.filter(origen="demo").select_related("producto__familia"):
             base = 32.5 if c.producto.familia.es_vigueta else 30
-            for edad, dias, factor in (("24h", 1, 0.68), ("7d", 7, 0.85), ("28d", 28, 1.0)):
+            for edad, dias, factor in (("7d", 7, 0.85), ("28d", 28, 1.0)):  # el de 24 h se registró al cortar
                 fecha = c.fecha + timedelta(days=dias)
                 if fecha <= hoy:
                     Ensayo.objects.create(corrida=c, edad=edad, fecha=fecha, registrado_por=u["laboratorio"],
@@ -330,8 +345,10 @@ class Command(BaseCommand):
                 if pieza and (pieza.cantidad_real or 0) >= l.cantidad:
                     pieza.linea_pedido = l
                     pieza.save()
-            p.actualizar_estado()
-            if p.estado == Pedido.PRODUCIDO and p.fecha_comprometida < hoy:
+            p.actualizar_estado(usuario=u["laboratorio"])
+            if p.estado == Pedido.EN_PATIO:
+                ped.reservar(p, u["comercial"])
+            if p.estado == Pedido.RESERVADO and p.fecha_comprometida < hoy:
                 try:
                     ped.registrar_despacho(p, {l.pk: l.cantidad for l in p.lineas.all()}, u["despacho"],
                                            min(p.fecha_comprometida + timedelta(days=rnd.choice([0, 0, 3])), hoy), "Placa demo")
@@ -359,6 +376,18 @@ class Command(BaseCommand):
         atrasado = nuevo_pedido(hoy - timedelta(days=20), [("LH 13/60", 5.10, 30)], 15)
         atrasado.fecha_comprometida = atrasado.fecha_confirmacion + timedelta(days=15)
         atrasado.save()
+        HistorialEstado.objects.create(pedido=atrasado, estado=Pedido.CONFIRMADO, usuario=u["comercial"],
+                                       fecha=momento(atrasado.fecha_confirmacion, 10))
+        # Su corrida quedó programada para ayer y no se inició: genera la alerta de riesgo del día
+        ayer = hoy - timedelta(days=1)
+        c = Corrida.objects.create(codigo=f"C{ayer:%y%m%d}-2", fecha=ayer, orden=999, pista=pistas[2], producto=prods["LH 13/60"],
+                                   maquina=prods["LH 13/60"].familia.maquina, molde=prods["LH 13/60"].molde, hileras=2,
+                                   longitud_pista_m=pistas[2].longitud_m, origen="demo", observacion="Demostración (dato ficticio)")
+        linea = atrasado.lineas.get()
+        PiezaCorrida.objects.create(corrida=c, longitud_m=linea.longitud_m, piezas_por_hilera=15, cantidad_plan=30, linea_pedido=linea)
+        atrasado.actualizar_estado(usuario=u["gerencia"])
+        ped.cambiar_fecha(atrasado, habil_siguiente(hoy + timedelta(days=2)), CambioFecha.CORRIDA_NO_INICIADA,
+                          "Demostración: la corrida programada no se inició", u["comercial"])
 
     def _corrida_demo(self, dia, num_pista, producto, longitudes, orden, u, rnd):
         """Crea y cierra una corrida con el mismo servicio que usa el laboratorio."""
@@ -396,14 +425,16 @@ class Command(BaseCommand):
         ubic = rnd.choice(["F1", "F2", "F3", "F5", "F6"]) if producto.familia.es_vigueta else "F4"
         from apps.inventario.servicios import SaldoInsuficiente, registrar_ingreso
 
+        transferencia = D(str(round(max(21.5, rnd.gauss(24.5, 1.5)), 1)))  # ensayo de 24 h conforme para destensar
         try:
-            prod.cerrar_corrida(c, {}, D(str(round(real, 2))), u["laboratorio"], ubic)
+            prod.cerrar_corrida(c, {}, D(str(round(real, 2))), u["laboratorio"], ubic, resistencia_transferencia=transferencia)
         except SaldoInsuficiente:
             # compra de urgencia (sin orden previa), tal como ocurre hoy en la planta
             consumo, _ = prod.consumo_de_corrida(c)
             for insumo, cant in consumo.items():
                 registrar_ingreso(insumo, cant * 2, u["almacen"], None, "Compra de urgencia", dia)
-            prod.cerrar_corrida(c, {}, D(str(round(real, 2))), u["laboratorio"], ubic)
+            prod.cerrar_corrida(c, {}, D(str(round(real, 2))), u["laboratorio"], ubic, resistencia_transferencia=transferencia)
+        c.ensayos.filter(edad="24h").update(fecha=dia, registrado_por=u["laboratorio"])
         momento = timezone.make_aware(datetime.combine(dia, time(17)))
         Corrida.objects.filter(pk=c.pk).update(cerrada_en=momento, inicio_vaciado=momento - timedelta(hours=7),
                                                fin_vaciado=momento - timedelta(hours=5))

@@ -36,6 +36,12 @@ def inicio(request):
         abiertos = list(Pedido.objects.exclude(estado=Pedido.DESPACHADO))
         tarjetas.append(("Pedidos abiertos", len(abiertos), "pedidos:lista", "receipt", ""))
         tarjetas.append(("Pedidos atrasados", sum(1 for p in abiertos if p.atrasado), "pedidos:lista", "exclamation-triangle", "?atrasados=1"))
+    if R.tiene_rol(u, R.EDITAR_PEDIDOS):
+        from apps.pedidos import servicios as ped
+
+        tarjetas.append(("Alertas de riesgo de pedidos", len(ped.alertas_pedidos(hoy)), "pedidos:alertas", "bell", ""))
+        tarjetas.append(("Pedidos en patio por reservar", Pedido.objects.filter(estado=Pedido.EN_PATIO).count(),
+                         "pedidos:lista", "bookmark-check", "?estado=en_patio"))
     if R.tiene_rol(u, R.VER_PROGRAMA):
         tarjetas.append(("Corridas programadas hoy", Corrida.objects.filter(fecha=hoy).exclude(estado=Corrida.ANULADA).count(),
                          "produccion:programa_dia", "list-check", ""))
@@ -48,7 +54,7 @@ def inicio(request):
     if R.tiene_rol(u, R.VER_PT):
         tarjetas.append(("Longitudes en stock de emergencia", sum(1 for p in inv.resumen_pt() if p["alerta"]), "inventario:pt", "grid-3x3", ""))
     if R.tiene_rol(u, R.REGISTRAR_DESPACHO):
-        tarjetas.append(("Pedidos por despachar", Pedido.objects.filter(estado=Pedido.PRODUCIDO).count(), "pedidos:despachos", "truck", ""))
+        tarjetas.append(("Pedidos por despachar", Pedido.objects.filter(estado=Pedido.RESERVADO).count(), "pedidos:despachos", "truck", ""))
     if R.tiene_rol(u, R.VER_TABLERO):  # BUG-15: Gerencia General no tenía ninguna tarjeta
         from apps.pedidos import servicios as ped
 

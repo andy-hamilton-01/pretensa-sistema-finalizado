@@ -87,11 +87,11 @@ class HU05ProgramaYCorteTest(MatrizTest):
     def test_06_corte_pieza_mas_larga(self):
         """CP-HU05-06 | Validación de entrada | Caja negra
         Pieza más larga que la longitud útil de la hilera
-        Entrada: LH 16/60 en pista de 165 m; pieza de 161,01 m (útil 161,00 m)
+        Entrada: LH 16/60 en pista de 165 m; pieza de 161,26 m (útil 165 − 3,75 = 161,25 m)
         Esperado: mensaje «no cabe en la longitud útil»"""
         self.entrar("gerencia")
         r = self.client.post(reverse("produccion:corte"), {"producto": self.prod["LH 16/60"].pk, "pista": self.pistas[1].pk,
-                                                          "demanda": "161,01 x 2"}, follow=True)
+                                                          "demanda": "161,26 x 2"}, follow=True)
         self.assertContains(r, "no cabe")
 
     def test_07_reposicion_de_stock(self):
@@ -261,9 +261,9 @@ class HU10CierreCorridaTest(MatrizTest):
     def test_07_remanente_evitable(self):
         """CP-HU10-07 | Precisión del algoritmo | Unitaria
         Cálculo del remanente evitable
-        Entrada: mínimo técnico VP = 1,60 m; remanentes 1,50 / 1,60 / 2,10 m por hilera, 14 hileras
-        Esperado: 0,00 / 0,00 / 7,00 m evitables"""
-        for rem, esperado in (("1.50", "0"), ("1.60", "0"), ("2.10", "7.00")):
+        Entrada: mínimo técnico VP = 1,70 m (Tabla 4.3); remanentes 1,50 / 1,70 / 2,10 m por hilera, 14 hileras
+        Esperado: 0,00 / 0,00 / 5,60 m evitables (la corrida n.º 130 de la Tabla 5.8)"""
+        for rem, esperado in (("1.50", "0"), ("1.70", "0"), ("2.10", "5.60")):
             with self.subTest(remanente=rem):
                 self.c.remanente_por_hilera_m = Decimal(rem)
                 self.c.remanente_total_m = Decimal(rem) * 14
@@ -332,13 +332,15 @@ class HU12NormaTest(MatrizTest):
 
     def test_02_sin_norma(self):
         """CP-HU12-02 | Precisión del algoritmo | Unitaria
-        Casos sin mínimo definido
-        Entrada: vigueta a 7 días; losa hueca a 24 h
-        Esperado: resultado «—» (sin evaluación), no un falso «no conforme»"""
+        Casos sin mínimo definido y ensayo de transferencia de premoldeados
+        Entrada: vigueta a 7 días; losa hueca a 28 días; losa hueca a 24 h con 5 y 25 MPa (mínimo para destensar 21)
+        Esperado: «—» sin evaluación (no un falso «no conforme»); a 24 h la losa se evalúa contra la resistencia de transferencia"""
         vp = self.corrida("VP2", 4)
         lh = self.corrida("LH 16/60", 1, piezas=((4.33, 10),))
         self.assertIsNone(Ensayo(corrida=vp, edad="7d", fecha=self.hoy, resistencia_mpa=Decimal("5")).conforme)
-        self.assertIsNone(Ensayo(corrida=lh, edad="24h", fecha=self.hoy, resistencia_mpa=Decimal("5")).conforme)
+        self.assertIsNone(Ensayo(corrida=lh, edad="28d", fecha=self.hoy, resistencia_mpa=Decimal("5")).conforme)
+        self.assertFalse(Ensayo(corrida=lh, edad="24h", fecha=self.hoy, resistencia_mpa=Decimal("5")).conforme)
+        self.assertTrue(Ensayo(corrida=lh, edad="24h", fecha=self.hoy, resistencia_mpa=Decimal("25")).conforme)
 
     def test_03_marca_en_pantalla(self):
         """CP-HU12-03 | Comportamiento de la interfaz | Caja negra

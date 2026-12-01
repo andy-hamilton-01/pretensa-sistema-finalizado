@@ -24,7 +24,7 @@ class FlujoCompletoTest(BaseTest):
             datos.update({f"lineas-{i}-producto": self.prod["LH 16/60"].pk, f"lineas-{i}-longitud_m": str(l), f"lineas-{i}-cantidad": str(n)})
         self.assertEqual(self.client.post(reverse("pedidos:crear"), datos).status_code, 302)
         pedido = Pedido.objects.get(codigo="SO131841")
-        self.assertEqual(pedido.fecha_comprometida, self.dias(2))
+        self.assertEqual(pedido.fecha_comprometida, self.habiles(3, self.manana_habil()))  # regla 3
         self.client.logout()
 
         # 2) Gerencia genera la propuesta, la guarda y la aprueba
@@ -53,7 +53,8 @@ class FlujoCompletoTest(BaseTest):
 
         # 4) Laboratorio registra el corte y cierra la corrida
         self.entrar("laboratorio")
-        datos = {"remanente_por_hilera": str(corrida.remanente_esperado_m), "ml_observados": "0", "ubicacion": "F4"}
+        datos = {"remanente_por_hilera": str(corrida.remanente_esperado_m), "ml_observados": "0", "ubicacion": "F4",
+                 "resistencia_transferencia": "24.5"}
         datos.update({f"p_{p.pk}": p.cantidad_plan for p in corrida.piezas.all()})
         r = self.client.post(reverse("produccion:cerrar", args=[corrida.pk]), datos)
         self.assertEqual(r.status_code, 302)
@@ -61,7 +62,15 @@ class FlujoCompletoTest(BaseTest):
         self.assertEqual(corrida.estado, Corrida.CERRADA)
         self.assertTrue(corrida.consumos.exists())
         pedido.refresh_from_db()
-        self.assertEqual(pedido.estado, Pedido.PRODUCIDO)
+        self.assertEqual(pedido.estado, Pedido.EN_PATIO)
+        self.client.logout()
+
+        # 4b) Comercial aparta las piezas en el patio (Reservado)
+        self.entrar("comercial")
+        self.client.post(reverse("pedidos:detalle", args=[pedido.pk]), {"reservar": "1", "ubicacion": "F4"})
+        pedido.refresh_from_db()
+        self.assertEqual(pedido.estado, Pedido.RESERVADO)
+        self.assertEqual(pedido.ubicacion_reserva, "F4")
         self.client.logout()
 
         # 5) Despacho entrega el pedido completo

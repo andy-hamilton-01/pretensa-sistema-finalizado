@@ -152,6 +152,21 @@ def consumos_diarios(insumo, dias=90, hasta=None):
     return [float(por_dia.get(primero + timedelta(days=i), 0)) for i in range(n)]
 
 
+def plazo_tres_puntos(insumo):
+    """(L, σL, origen). Con al menos «ordenes-minimas-plazo» órdenes recibidas se usa el plazo real
+    (en días hábiles); si no, la estimación por tres puntos de la gerencia."""
+    from apps.catalogo.calendario import habiles_entre
+
+    plazos = [habiles_entre(oc.fecha_pedido, oc.fecha_recepcion)
+              for oc in insumo.ordenes.filter(estado=OrdenCompra.RECIBIDA) if oc.fecha_recepcion]
+    if plazos and len(plazos) >= int(param("ordenes-minimas-plazo")):
+        from statistics import mean, pstdev
+
+        return mean(plazos), (pstdev(plazos) if len(plazos) > 1 else 0.0), f"{len(plazos)} órdenes registradas"
+    L, sL = calc.plazo_tres_puntos(insumo.plazo_min_d, insumo.plazo_probable_d, insumo.plazo_max_d)
+    return L, sL, "tres puntos (gerencia)"
+
+
 def punto_reorden_insumo(insumo):
     plazos = [oc.plazo_dias for oc in insumo.ordenes.filter(estado=OrdenCompra.RECIBIDA) if oc.plazo_dias is not None]
     datos = calc.punto_reorden(
@@ -254,17 +269,26 @@ def ajustar_pt(producto, longitud, ubicacion, conteo, usuario=None):
     )
 
 
-def reservado_pt(producto, longitud, excluir_linea=None):
-    """Piezas comprometidas desde stock y aún no despachadas."""
+def reservado_pt(producto, longitud, excluir_linea=None, excluir_pedido=None):
+    """Piezas del patio apartadas para pedidos aún no despachados.
+
+    - Líneas que se atienden de stock: todo lo pendiente de despachar.
+    - Líneas producidas para el pedido (En patio o Reservado): lo producido y aún no despachado.
+    """
     from apps.pedidos.models import LineaPedido, Pedido
 
     total = 0
-    qs = LineaPedido.objects.filter(producto=producto, longitud_m=Decimal(str(longitud)), atender_de_stock=True) \
+    qs = LineaPedido.objects.filter(producto=producto, longitud_m=Decimal(str(longitud))) \
         .exclude(pedido__estado=Pedido.DESPACHADO)
     if excluir_linea is not None:
         qs = qs.exclude(pk=excluir_linea)
+    if excluir_pedido is not None:
+        qs = qs.exclude(pedido_id=excluir_pedido)
     for l in qs:
-        total += l.pendiente_despachar
+        if l.atender_de_stock:
+            total += l.pendiente_despachar
+        elif l.pedido.estado in (Pedido.EN_PATIO, Pedido.RESERVADO):
+            total += min(l.pendiente_despachar, max(0, l.piezas_producidas - l.piezas_despachadas))
     return total
 
 

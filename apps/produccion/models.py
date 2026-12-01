@@ -121,6 +121,17 @@ class Corrida(models.Model):
         return Pedido.objects.filter(lineas__piezas_corrida__corrida=self).distinct()
 
 
+    @property
+    def ensayo_transferencia(self):
+        """Último ensayo de 24 h: el que decide si se puede destensar."""
+        return self.ensayos.filter(edad="24h").order_by("-fecha", "-id").first()
+
+    @property
+    def transferencia_conforme(self):
+        e = self.ensayo_transferencia
+        return bool(e and e.conforme)
+
+
 class PiezaCorrida(models.Model):
     """Una fila del patrón de corte: longitud × piezas por hilera, para un pedido o para stock."""
 
@@ -189,11 +200,13 @@ class Ensayo(models.Model):
 
     @property
     def minimo_norma(self):
-        """Mínimo de la norma para viguetas; para premoldeados no se define en el sistema."""
+        """Mínimo de la norma. A 24 h es la resistencia para destensar (ensayo de transferencia):
+        la de la vigueta para las viguetas y un parámetro editable para los premoldeados."""
+        if self.edad == "24h":
+            return param("norma-vp-24h-mpa") if self.corrida.producto.familia.es_vigueta \
+                else param("transferencia-premoldeado-mpa")
         if not self.corrida.producto.familia.es_vigueta:
             return None
-        if self.edad == "24h":
-            return param("norma-vp-24h-mpa")
         if self.edad == "28d":
             return param("norma-vp-28d-mpa")
         return None

@@ -160,14 +160,24 @@ def comparar_reglas(trabajos, estado, desde, horas_maquina=1.5, horas_molde=0.5)
 # Promesa de entrega (ATP): primeras ventanas factibles
 # ---------------------------------------------------------------------------
 
-def ventanas_libres(maquina, pistas, estado, desde, cantidad=1, horizonte=180):
-    """Devuelve las ``cantidad`` primeras (fecha, pista) libres para la máquina."""
+def ventanas_libres(maquina, pistas, estado, desde, cantidad=1, horizonte=180, solo_habiles=True, limite_planta=None):
+    """Devuelve las ``cantidad`` primeras (fecha, pista) libres para la máquina.
+
+    solo_habiles: no se vacía en domingo. limite_planta: función fecha → corridas por día de toda la
+    planta (CapacidadPlanta) o None si no hay límite de planta."""
     ocupadas = set(estado.ocupadas)
     uso = defaultdict(int, estado.uso_maquina)
     resultado = []
     dia = desde
     for _ in range(horizonte):
+        if solo_habiles and dia.weekday() == 6:
+            dia += timedelta(days=1)
+            continue
         while uso[(maquina, dia)] < estado.capacidad.get(maquina, 1):
+            if limite_planta is not None:
+                tope = limite_planta(dia)
+                if tope is not None and sum(v for (m, d), v in uso.items() if d == dia) >= tope:
+                    break
             libres = [p for p in pistas if (p, dia) not in ocupadas]
             if not libres:
                 break
