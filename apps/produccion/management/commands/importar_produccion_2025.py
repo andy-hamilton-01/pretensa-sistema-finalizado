@@ -24,7 +24,9 @@ ORIGEN = "historico_2025"
 # Columnas (índice 0) de la hoja PRODUCCIÓN
 C_NUM, C_FECHA, C_FAMILIA, C_TIPO, C_PISTA, C_COMB = 1, 2, 5, 6, 7, 8
 C_MEDIDAS = range(10, 50, 2)  # pares medida/unidades de la 10 a la 49
-C_REM_HILERA, C_HILERAS, C_REM_TOTAL, C_OBS, C_ML, C_LONG = 52, 53, 54, 57, 58, 59
+# A = 51 ml sin observación · B = 52 merma por hilera · C = 54 merma total · D = 55 merma en producto observado
+# E = 56 metros recuperados del observado · 57 = D + E · 58 = A + E (ml efectivos) · 59 = (A+C+D+E)/hileras · 60 = pista
+C_REM_HILERA, C_HILERAS, C_REM_TOTAL, C_OBS_NO_RECUPERADO, C_ML, C_LONG_CALCULADA, C_PISTA_NOMINAL = 52, 53, 54, 55, 58, 59, 60
 
 
 def codigo_producto(tipo):
@@ -82,10 +84,10 @@ class Command(BaseCommand):
             c = Corrida(
                 codigo=f"H25-{str(fila[C_NUM]).replace(' ', '')}", fecha=fecha.date(), orden=i,
                 pista=pistas[num_pista], producto=producto, maquina=producto.familia.maquina, molde=producto.molde,
-                hileras=int(fila[C_HILERAS] or producto.hileras), longitud_pista_m=dec(fila[C_LONG] or pistas[num_pista].longitud_m),
+                hileras=int(fila[C_HILERAS] or producto.hileras), longitud_pista_m=dec(fila[C_PISTA_NOMINAL] or pistas[num_pista].longitud_m),
                 grupo_combinado=f"{fecha:%y%m%d}-P{num_pista}" if combinada else "", estado=Corrida.CERRADA,
                 remanente_por_hilera_m=dec(fila[C_REM_HILERA]) if fila[C_REM_HILERA] is not None else None,
-                remanente_total_m=dec(fila[C_REM_TOTAL]), ml_efectivos=dec(fila[C_ML]), ml_observados=dec(fila[C_OBS]),
+                remanente_total_m=dec(fila[C_REM_TOTAL]), ml_efectivos=dec(fila[C_ML]), ml_observados=dec(fila[C_OBS_NO_RECUPERADO]),  # E ya está en los ml efectivos
                 origen=ORIGEN, observacion="Registro de producción 2025 (Excel)",
             )
             creadas.append(c)

@@ -86,11 +86,18 @@ class DatosReales2025Test(BaseTest):
                 self.assertLessEqual(r.corridas[0].remanente_por_hilera_m, round(real, 2) + 0.01)
         self.assertEqual(evaluadas, 220)  # corridas reales de un solo producto, múltiplos de hileras y sobre el mínimo
 
-    def test_05_hallazgo_consistencia(self):
+    def test_05_consistencia_por_hilera(self):
         """CP-REAL-05 | Integridad de datos | Integración
-        Consistencia física del registro manual 2025 (hallazgo)
-        Entrada: piezas + remanente + observado de cada registro frente a hileras × longitud de pista
-        Esperado: se cuantifican los registros que exceden la pista; el sistema impide registrar esos casos (CP-HU10-05)"""
-        excedidos = [c for c in self.qs if c.ml_efectivos + c.remanente_total_m + c.ml_observados
-                     > c.hileras * c.longitud_pista_m + Decimal("0.5")]
-        self.assertEqual(len(excedidos), 153)
+        Consistencia física del registro 2025, por hilera y con tolerancia de 0,01 m
+        Entrada: (ml efectivos + remanente total + observado no recuperado) / hileras frente a la longitud de pista
+        Esperado: 439 exactos, 1 que excede (n.º 88, +0,375 m) y 28 que no llegan (26 combinadas; 342 y 371 no)"""
+        tol = Decimal("0.01")
+        exactos, sobre, bajo = [], [], []
+        for c in self.qs:
+            dif = (c.ml_efectivos + c.remanente_total_m + c.ml_observados) / c.hileras - c.longitud_pista_m
+            (sobre if dif > tol else bajo if dif < -tol else exactos).append((c, dif))
+        self.assertEqual(len(exactos), 439)
+        self.assertEqual([(c.codigo, round(d, 3)) for c, d in sobre], [("H25-88", Decimal("0.375"))])
+        self.assertEqual(len(bajo), 28)
+        self.assertEqual(sum(1 for c, _ in bajo if c.grupo_combinado), 26)
+        self.assertEqual(sorted(c.codigo for c, _ in bajo if not c.grupo_combinado), ["H25-342", "H25-371"])

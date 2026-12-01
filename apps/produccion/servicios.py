@@ -18,7 +18,7 @@ from apps.optimizacion import corte, secuenciacion
 from .models import Corrida, PiezaCorrida, ProgramaProduccion
 
 Q3 = Decimal("0.001")
-TOLERANCIA_M_HILERA = Decimal("0.05")
+TOLERANCIA_M_HILERA = Decimal("0.01")
 
 
 # ---------------------------------------------------------------------------
@@ -98,16 +98,15 @@ def cerrar_corrida(corrida, cantidades_reales, remanente_por_hilera, usuario=Non
         p.ubicacion = p.ubicacion or ubicacion
         p.save(update_fields=["cantidad_real", "ubicacion"])
         ml += p.longitud_m * p.cantidad_real
-    # BUG-06: lo cortado + el remanente + lo observado no puede superar lo vaciado (hileras × pista).
-    # Se tolera 5 cm por hilera por redondeos de la cinta métrica.
+    # BUG-06: por hilera, lo cortado + el remanente + lo observado no puede superar la pista
+    # (tolerancia de 0,01 m por redondeos; criterio del Excel: (A+C+D+E)/hileras frente a «Comparativo»).
     ml_observados = Decimal(str(ml_observados))
-    vaciado = corrida.hileras * corrida.longitud_pista_m
-    registrado = ml + rem * corrida.hileras + ml_observados
-    if registrado > vaciado + TOLERANCIA_M_HILERA * corrida.hileras:
+    por_hilera = (ml + rem * corrida.hileras + ml_observados) / corrida.hileras
+    if por_hilera - corrida.longitud_pista_m > TOLERANCIA_M_HILERA:
         raise ValueError(
             f"Las piezas ({ml / corrida.hileras:.2f} m por hilera) más el remanente ({rem} m) suman "
-            f"{registrado / corrida.hileras:.2f} m por hilera y superan la pista de {corrida.longitud_pista_m} m. "
-            "Revise las cantidades cortadas o el remanente medido.")
+            f"{por_hilera:.2f} m por hilera y superan la pista de {corrida.longitud_pista_m} m "
+            f"(tolerancia {TOLERANCIA_M_HILERA} m). Revise las cantidades cortadas o el remanente medido.")
     corrida.ml_efectivos = ml
     corrida.ml_observados = ml_observados
     corrida.remanente_por_hilera_m = rem

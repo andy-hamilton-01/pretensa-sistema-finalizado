@@ -228,10 +228,21 @@ class HU10CierreCorridaTest(MatrizTest):
         """CP-HU10-05 | Validación de entrada | Caja negra
         Piezas + remanente mayores que la longitud de la pista
         Entrada: piezas que ocupan 105,6 m por hilera y remanente 70 m (total 175,6 m en una pista de 165 m)
-        Esperado: se rechaza por inconsistente (es el error que aparece en 153 registros del Excel 2025)"""
+        Esperado: se rechaza por inconsistente (la pista no admite más de 165 m por hilera)"""
         r = self.cerrar(remanente="70")
         self.assertEqual(r.status_code, 200)
         self.assertNoCerrada()
+
+    def test_08_tolerancia_por_hilera(self):
+        """CP-HU10-08 | Validación de entrada | Caja negra
+        Tolerancia de 0,01 m por hilera en el cierre
+        Entrada: 105,6 m de piezas + remanente 59,42 m (excede 0,02 m) y luego 59,41 m (excede 0,01 m)
+        Esperado: el primero se rechaza; el segundo se acepta"""
+        with self.assertRaises(ValueError):
+            prod.cerrar_corrida(self.c, {}, "59.42")
+        prod.cerrar_corrida(self.c, {}, "59.41")
+        self.c.refresh_from_db()
+        self.assertEqual(self.c.estado, Corrida.CERRADA)
 
     def test_06_cierre_doble(self):
         """CP-HU10-06 | Integridad de datos | Integración
