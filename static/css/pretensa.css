@@ -6,8 +6,9 @@
 }
 body { background: var(--pt-gris); font-size: .92rem; }
 .sidebar {
-  width: 250px; min-height: 100vh; background: var(--pt-azul-2); color: #cfdbe8;
-  position: fixed; top: 0; left: 0; overflow-y: auto; z-index: 1030;
+  width: 250px; height: 100vh; background: var(--pt-azul-2); color: #cfdbe8;
+  position: fixed; top: 0; bottom: 0; left: 0; overflow-y: auto; overscroll-behavior: contain; z-index: 1030;
+  padding-bottom: 1rem;
 }
 .sidebar .marca { padding: 1rem 1.1rem; color: #fff; font-weight: 700; letter-spacing: .04em; border-bottom: 1px solid rgba(255,255,255,.08); }
 .sidebar .marca small { display: block; font-weight: 400; color: #9fb6cc; letter-spacing: 0; font-size: .75rem; }
@@ -34,7 +35,7 @@ main { padding: 1.4rem; }
 .celda-ocupada { font-size: .72rem; }
 .formula { font-family: "Cambria Math", Georgia, serif; font-size: 1rem; background: #f7f9fc; border: 1px dashed #b9c7d6; padding: .35rem .6rem; border-radius: .3rem; display: inline-block; }
 @media (max-width: 900px) {
-  .sidebar { position: static; width: 100%; min-height: auto; }
+  .sidebar { position: static; width: 100%; height: auto; min-height: auto; overflow-y: visible; }
   .contenido { margin-left: 0; }
 }
 @media print { .sidebar, .barra-superior, .no-print { display: none !important; } .contenido { margin: 0; } }

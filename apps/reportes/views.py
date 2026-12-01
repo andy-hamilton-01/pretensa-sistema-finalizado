@@ -53,7 +53,7 @@ def inicio(request):
         alertas = sum(1 for i in Insumo.objects.all() if inv.politica_insumo(i)["alerta"])
         tarjetas.append(("Insumos bajo el punto de reorden", alertas, "inventario:insumos", "box-seam", ""))
     if R.tiene_rol(u, R.VER_PT):
-        tarjetas.append(("Longitudes en stock de emergencia", sum(1 for p in inv.resumen_pt() if p["alerta"]), "inventario:pt", "grid-3x3", ""))
+        tarjetas.append(("Longitudes bajo su punto de reorden", sum(1 for p in inv.resumen_pt() if p["alerta"]), "inventario:pt", "grid-3x3", ""))
     if R.tiene_rol(u, R.REGISTRAR_DESPACHO):
         tarjetas.append(("Pedidos por despachar", Pedido.objects.filter(estado=Pedido.RESERVADO).count(), "pedidos:despachos", "truck", ""))
     if R.tiene_rol(u, R.VER_PLAN_MAESTRO):
