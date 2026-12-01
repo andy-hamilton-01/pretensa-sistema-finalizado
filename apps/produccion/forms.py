@@ -134,3 +134,37 @@ class EventoCambioForm(forms.ModelForm):
         if datos.get("inicio") and datos.get("fin") and datos["fin"] - datos["inicio"] > timezone.timedelta(hours=self.MAX_HORAS):
             self.add_error("fin", f"Un cambio no puede durar más de {self.MAX_HORAS} h; revise las fechas.")  # BUG-13
         return datos
+
+
+class VentaMensualForm(forms.Form):
+    """Registro de la venta mensual de vigueta (ml) para actualizar el pronóstico y la señal de rastreo."""
+
+    anio = forms.IntegerField(label="Año", min_value=2000, max_value=2100,
+                              widget=forms.NumberInput(attrs={"class": "form-control form-control-sm"}))
+    mes = forms.IntegerField(label="Mes", min_value=1, max_value=12,
+                             widget=forms.NumberInput(attrs={"class": "form-control form-control-sm"}))
+    ml = forms.DecimalField(label="Venta (ml)", min_value=0, max_digits=12, decimal_places=2, required=False,
+                            widget=forms.NumberInput(attrs={"class": "form-control form-control-sm", "step": "0.01"}),
+                            help_text="Vacío: se calcula con los despachos de vigueta del mes.")
+
+
+class CapacidadForm(forms.Form):
+    """Nueva capacidad vigente: la anterior se cierra el día previo."""
+
+    corridas_dia_planta = forms.IntegerField(label="Corridas/día de la planta", required=False, min_value=1, max_value=20,
+                                             widget=forms.NumberInput(attrs={"class": "form-control form-control-sm"}),
+                                             help_text="Vacío: sin límite de planta.")
+    corridas_dia_viguetera = forms.IntegerField(label="Viguetera", min_value=0, max_value=10,
+                                                widget=forms.NumberInput(attrs={"class": "form-control form-control-sm"}))
+    corridas_dia_extrusora = forms.IntegerField(label="Extrusora", min_value=0, max_value=10,
+                                                widget=forms.NumberInput(attrs={"class": "form-control form-control-sm"}))
+    vigente_desde = forms.DateField(label="Vigente desde",
+                                    widget=forms.DateInput(attrs={"type": "date", "class": "form-control form-control-sm"}))
+    observacion = forms.CharField(label="Observación", required=False, max_length=200,
+                                  widget=forms.TextInput(attrs={"class": "form-control form-control-sm"}))
+
+    def clean(self):
+        datos = super().clean()
+        if datos.get("corridas_dia_viguetera") == 0 and datos.get("corridas_dia_extrusora") == 0:
+            raise forms.ValidationError("Al menos una máquina debe tener capacidad.")
+        return datos

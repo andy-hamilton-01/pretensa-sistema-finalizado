@@ -272,3 +272,82 @@ def ensayos(request):
         "pct_bajo": round(100 * bajo / len(evaluados), 1) if evaluados else None,
         "norma24": param("norma-vp-24h-mpa"), "norma28": param("norma-vp-28d-mpa"),
     })
+
+
+# ---------------------------------------------------------------------------
+# Plan maestro: pronóstico, programa maestro y requerimiento de materiales
+# ---------------------------------------------------------------------------
+
+@R.rol_requerido(R.VER_PLAN_MAESTRO)
+def maestro(request):
+    from datetime import timedelta as _td
+
+    from apps.catalogo.models import CapacidadPlanta
+
+    from . import planificacion as plan
+    from .forms import CapacidadForm, VentaMensualForm
+    from .models import VentaMensual
+
+    editor = R.tiene_rol(request.user, R.EDITAR_PROGRAMA)
+    hoy = timezone.localdate()
+    venta_form = VentaMensualForm(request.POST if "venta" in request.POST else None,
+                                  initial={"anio": hoy.year, "mes": hoy.month})
+    cap_form = CapacidadForm(request.POST if "capacidad" in request.POST else None,
+                             initial={"vigente_desde": hoy, "corridas_dia_viguetera": 3, "corridas_dia_extrusora": 3})
+    if request.method == "POST" and editor:
+        if "venta" in request.POST and venta_form.is_valid():
+            d = venta_form.cleaned_data
+            ml = d["ml"]
+            origen = VentaMensual.MANUAL
+            if ml is None:
+                ml, origen = plan.venta_del_mes_desde_despachos(d["anio"], d["mes"]), VentaMensual.SISTEMA
+            VentaMensual.objects.update_or_create(anio=d["anio"], mes=d["mes"], defaults={
+                "ml": ml, "origen": origen, "registrado_por": request.user})
+            messages.success(request, f"Venta de {plan.nombre_mes(d['anio'], d['mes'])}: {ml:,.0f} ml registrada.")
+            return redirect("produccion:maestro")
+        if "capacidad" in request.POST and cap_form.is_valid():
+            d = cap_form.cleaned_data
+            CapacidadPlanta.objects.filter(vigente_hasta__isnull=True, vigente_desde__lt=d["vigente_desde"]) \
+                .update(vigente_hasta=d["vigente_desde"] - _td(days=1))
+            CapacidadPlanta.objects.filter(vigente_desde=d["vigente_desde"]).delete()
+            CapacidadPlanta.objects.create(**d)
+            messages.success(request, "Capacidad registrada: rige desde " + f"{d['vigente_desde']:%d/%m/%Y}.")
+            return redirect("produccion:maestro")
+        if venta_form.errors or cap_form.errors:
+            messages.error(request, "Revise los datos: " + "; ".join(
+                e for f in (venta_form, cap_form) for l in f.errors.values() for e in l))
+    desde_txt = request.GET.get("desde", "")
+    try:
+        desde = tuple(int(x) for x in desde_txt.split("-")) if desde_txt else None
+        if desde and (len(desde) != 2 or not 1 <= desde[1] <= 12):
+            raise ValueError
+    except ValueError:
+        desde = None
+        messages.warning(request, "El mes de inicio no es válido (use AAAA-MM); se muestra el horizonte por defecto.")
+    escenario = def_entero(request.GET.get("planta"), None)
+    if escenario is not None and not 1 <= escenario <= 20:
+        escenario = None
+    try:
+        pm = plan.programa_maestro(desde, cap_planta=escenario, constituir_ss=bool(request.GET.get("constituir")))
+        seg = plan.seguimiento(pm["modelo"])
+    except ValueError as exc:
+        messages.error(request, str(exc))
+        return render(request, "produccion/maestro.html", {"error": True, "venta_form": venta_form, "editor": editor})
+    mod = pm["modelo"]
+    pron_tabla = [{"nombre": plan.nombre_mes(a, m), "venta_base": mod["ventas"][m - 1], "indice": mod["indices"][m - 1],
+                   "suavizado": mod["suavizados"][m - 1], "pronostico": mod["pronostico"][m - 1]}
+                  for a, m in [(f["anio"], f["mes"]) for f in pm["filas"]]]
+    grafico = {"etiquetas": [plan.nombre_mes(mod["anio_base"], m)[:3] + f" {str(mod['anio_base'])[2:]}" for m in range(1, 13)]
+               + [f["nombre"][:3] + f" {str(f['anio'])[2:]}" for f in pm["filas"]],
+               "ventas": mod["ventas"] + [None] * len(pm["filas"]),
+               "pronostico": [None] * 12 + [f["pronostico"] for f in pm["filas"]],
+               "real": [None] * 12 + [next((s["real"] for s in seg["filas"] if (s["anio"], s["mes"]) == (f["anio"], f["mes"])), None)
+                                      for f in pm["filas"]]}
+    return render(request, "produccion/maestro.html", {
+        "pm": pm, "mod": mod, "seg": seg, "pron_tabla": pron_tabla, "grafico": grafico, "editor": editor,
+        "venta_form": venta_form, "cap_form": cap_form, "capacidades": CapacidadPlanta.objects.all()[:10],
+        "premoldeados": plan.requerimiento_premoldeados(), "escenario": escenario, "desde": desde_txt,
+        "constituir": bool(request.GET.get("constituir")), "stock_ml": plan.stock_vigueta_ml(),
+        "ss_ml": param("ss-vigueta-ml"), "ventas": VentaMensual.objects.filter(anio__gt=mod["anio_base"]),
+        "ml_corrida": param("ml-por-corrida-vigueta"), "m3_corrida": param("m3-por-corrida-vigueta"),
+    })

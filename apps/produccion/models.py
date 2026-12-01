@@ -215,3 +215,36 @@ class Ensayo(models.Model):
     def conforme(self):
         minimo = self.minimo_norma
         return None if minimo is None else self.resistencia_mpa >= minimo
+
+
+class VentaMensual(models.Model):
+    """Venta mensual de vigueta en metros lineales: base del pronóstico (Tabla 3.9 y 5.2)."""
+
+    REGISTRO_2025 = "registro_2025"
+    SISTEMA = "sistema"
+    MANUAL = "manual"
+    ORIGENES = [(REGISTRO_2025, "Registro de ventas 2025"), (SISTEMA, "Despachos del sistema"), (MANUAL, "Registro manual")]
+
+    anio = models.PositiveSmallIntegerField("año")
+    mes = models.PositiveSmallIntegerField()
+    ml = models.DecimalField("metros lineales", max_digits=12, decimal_places=2)
+    origen = models.CharField(max_length=15, choices=ORIGENES, default=MANUAL)
+    registrado_por = models.ForeignKey(settings.AUTH_USER_MODEL, null=True, blank=True, on_delete=models.SET_NULL)
+    registrado_en = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        unique_together = ("anio", "mes")
+        ordering = ["anio", "mes"]
+        verbose_name = "venta mensual de vigueta"
+        verbose_name_plural = "ventas mensuales de vigueta"
+
+    def __str__(self):
+        return f"{self.mes:02d}/{self.anio}: {self.ml} ml"
+
+    def clean(self):
+        from django.core.exceptions import ValidationError
+
+        if not 1 <= (self.mes or 0) <= 12:
+            raise ValidationError("El mes debe estar entre 1 y 12.")
+        if self.ml is not None and self.ml < 0:
+            raise ValidationError("La venta no puede ser negativa.")

@@ -55,6 +55,16 @@ def inicio(request):
         tarjetas.append(("Longitudes en stock de emergencia", sum(1 for p in inv.resumen_pt() if p["alerta"]), "inventario:pt", "grid-3x3", ""))
     if R.tiene_rol(u, R.REGISTRAR_DESPACHO):
         tarjetas.append(("Pedidos por despachar", Pedido.objects.filter(estado=Pedido.RESERVADO).count(), "pedidos:despachos", "truck", ""))
+    if R.tiene_rol(u, R.VER_PLAN_MAESTRO):
+        from apps.produccion import planificacion
+
+        try:
+            seg = planificacion.seguimiento()
+            ts = round(seg["actual"]["TS"], 2)
+            tarjetas.append(("Señal de rastreo del pronóstico" + (" — revise el nivel" if seg["alerta"] else ""),
+                             ts, "produccion:maestro", "graph-up-arrow", ""))
+        except ValueError:
+            pass
     if R.tiene_rol(u, R.VER_TABLERO):  # BUG-15: Gerencia General no tenía ninguna tarjeta
         from apps.pedidos import servicios as ped
 

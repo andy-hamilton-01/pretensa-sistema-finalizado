@@ -96,13 +96,15 @@ class HU05ProgramaYCorteTest(MatrizTest):
 
     def test_07_reposicion_de_stock(self):
         """CP-HU05-07 | Precisión del algoritmo | Integración
-        Reposición automática del stock de emergencia
-        Entrada: VP2 4,30 m con 70 piezas (emergencia 140); reposición activada
-        Esperado: la propuesta incluye piezas de 4,30 m a stock hasta 2 × 140 − 70 = 210 o más"""
-        inv.entrada_pt(self.prod["VP2"], "4.30", 70, "F1")
+        Reposición automática de una longitud bajo su punto de reorden
+        Entrada: VP2 4,30 m como única longitud vendida (todo el SS de 20.100 ml); 70 piezas; reposición activada
+        Esperado: la propuesta incluye piezas de 4,30 m a stock hasta 2 × ROP − 70 o más"""
+        inv.entrada_pt(self.prod["VP2"], "4.30", 140, "F1")
+        inv.salida_pt(self.prod["VP2"], "4.30", 70)
+        rop = [f for f in inv.resumen_pt() if f["longitud"] == Decimal("4.30")][0]["rop"]
         propuesta = prod.generar_propuesta(self.dias(1), reponer_stock=True, relleno=False)
         piezas = sum(f["cantidad"] for c in propuesta["corridas"] for f in c["filas"] if f["longitud"] == 4.3)
-        self.assertGreaterEqual(piezas, 210)
+        self.assertGreaterEqual(piezas, 2 * rop - 70)
 
     def test_08_comercial_no_programa(self):
         """CP-HU05-08 | Validación de entrada | Caja negra

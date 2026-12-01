@@ -118,8 +118,11 @@ def abc(request):
 
 @R.rol_requerido(R.VER_PT)
 def pt(request):
+    from apps.produccion.planificacion import participacion_ventas
+
     return render(request, "inventario/pt.html", {
-        "filas": servicios.resumen_pt(),
+        "filas": servicios.resumen_pt(), "ss_ml": param("ss-vigueta-ml"), "dias_pt": param("dias-reposicion-pt"),
+        "origen": participacion_ventas()[1],
         "movimientos": MovimientoProductoTerminado.objects.select_related("producto", "corrida", "despacho__pedido")
         .order_by("-fecha", "-id")[:40],
     })

@@ -16,6 +16,6 @@
     <td class="num">{% if f.ROP is not None %}{{ f.ROP|floatformat:"0g" }}{% elif f.umbral is not None %}{{ f.umbral|floatformat:"0g" }} <span class="small text-muted">(umbral)</span>{% else %}<span class="small text-muted">sin umbral</span>{% endif %}</td>
     <td class="num">{{ f.lote|floatformat:"0g"|default:"—" }}{% if f.excede_almacen %} <i class="bi bi-exclamation-triangle text-danger" title="SS + lote supera el almacén"></i>{% endif %}</td>
     <td class="num {% if f.cobertura_alerta %}text-danger fw-semibold{% endif %}">{% if f.cobertura_dias is not None %}{{ f.cobertura_dias|floatformat:1 }} d{% else %}—{% endif %}</td>
-    <td>{% if f.alerta %}<span class="badge text-bg-danger">Pedir</span>{% endif %}</td></tr>{% endfor %}</tbody></table></div>
+    <td>{% if f.alerta %}<span class="badge text-bg-danger">Reponer</span>{% endif %}</td></tr>{% endfor %}</tbody></table></div>
   <div class="card-body py-2 small text-muted">Cobertura = saldo / consumo diario programado; en rojo cuando es menor que el plazo de reposición (indicador 8 del tablero). Pase el cursor sobre d y L para ver su origen.</div></div>
 {% endblock %}

@@ -16,6 +16,7 @@ MENU = [
         ("Despachos pendientes", "pedidos:despachos", "truck", R.REGISTRAR_DESPACHO + [R.GERENCIA]),
     ]),
     ("Producción", [
+        ("Plan maestro y pronóstico", "produccion:maestro", "graph-up-arrow", R.VER_PLAN_MAESTRO),
         ("Programas de producción", "produccion:programas", "calendar3", R.VER_PROGRAMA),
         ("Programa del día", "produccion:programa_dia", "list-check", R.VER_PROGRAMA),
         ("Corridas", "produccion:corridas", "bar-chart-steps", R.VER_CORRIDAS),

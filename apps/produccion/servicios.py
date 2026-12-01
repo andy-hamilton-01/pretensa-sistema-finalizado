@@ -259,8 +259,8 @@ def generar_propuesta(desde, reponer_stock=False, relleno=True):
     if reponer_stock:
         for item in inv.resumen_pt(solo_viguetas=True):
             if item["alerta"]:
-                # se repone hasta el doble del stock de emergencia (parámetro editable)
-                objetivo = int(item["emergencia"] * float(param("reposicion-objetivo-veces")))
+                # se repone hasta un múltiplo del punto de reorden de la longitud (parámetro editable)
+                objetivo = int(item["rop"] * float(param("reposicion-objetivo-veces")))
                 faltan = max(int(param("camada-piezas")), objetivo - item["disponible"])
                 por_producto[item["producto"]].append(("stock", item["longitud"], faltan))
 

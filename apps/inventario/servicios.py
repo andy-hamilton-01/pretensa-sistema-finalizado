@@ -382,8 +382,12 @@ def stock_emergencia_de(longitud):
     )
 
 
-def resumen_pt(solo_viguetas=False):
-    """Saldo por producto × longitud con disponible, reservado y alerta de emergencia."""
+def resumen_pt(solo_viguetas=False, con_rop=True):
+    """Saldo por producto × longitud con disponible, reservado y alerta.
+
+    La alerta de la vigueta compara el disponible con el punto de reorden por longitud (SS de 20.100 ml
+    repartido según las ventas + demanda de dos días hábiles, apartado 5.2.1.4 d). El stock de emergencia
+    de diez camadas se muestra solo como referencia."""
     filas = defaultdict(lambda: {"saldo": 0, "ubicaciones": {}})
     qs = ExistenciaProductoTerminado.objects.select_related("producto__familia").filter(cantidad__gt=0)
     if solo_viguetas:
@@ -392,14 +396,25 @@ def resumen_pt(solo_viguetas=False):
         clave = (ex.producto, ex.longitud_m)
         filas[clave]["saldo"] += ex.cantidad
         filas[clave]["ubicaciones"][ex.ubicacion] = ex.cantidad
+    rops = {}
+    if con_rop:
+        from apps.produccion.planificacion import punto_reorden_pt
+
+        rops, _ = punto_reorden_pt()
+        for datos in rops.values():  # longitudes con venta y sin existencia también se controlan
+            filas[(datos["producto"], Decimal(str(datos["longitud"])).quantize(Decimal("0.01")))]
     resultado = []
     for (producto, longitud), d in sorted(filas.items(), key=lambda x: (x[0][0].codigo, -x[0][1])):
         emergencia = stock_emergencia_de(longitud) if producto.familia.es_vigueta else 0
-        reservado = reservado_pt(producto, longitud)
+        reservado = reservado_pt(producto, longitud) if d["saldo"] else 0
+        r = rops.get((producto.pk, Decimal(str(longitud)).quantize(Decimal("0.01"))))
+        rop = r["rop"] if r else None
+        disponible = d["saldo"] - reservado
         resultado.append({
             "producto": producto, "longitud": longitud, "saldo": d["saldo"], "reservado": reservado,
-            "disponible": d["saldo"] - reservado, "ubicaciones": d["ubicaciones"], "emergencia": emergencia,
-            "alerta": emergencia > 0 and d["saldo"] - reservado <= emergencia,
+            "disponible": disponible, "ubicaciones": d["ubicaciones"], "emergencia": emergencia,
+            "rop": rop, "ss_piezas": r["ss_piezas"] if r else None, "participacion": r["participacion"] if r else None,
+            "alerta": rop is not None and disponible <= rop,
             "camadas": round(d["saldo"] / int(param("camada-piezas")), 1) if producto.familia.es_vigueta else None,
         })
     return resultado

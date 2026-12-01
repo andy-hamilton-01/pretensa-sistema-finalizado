@@ -29,7 +29,10 @@ class PedidosTest(BaseTest):
         self.assertEqual(ocupada["fecha"], self.habiles(3, self.habiles(3, manana)))
 
     def test_promesa_respeta_capacidad_de_la_maquina(self):
-        # La extrusora vacía como máximo 2 corridas por día: la 3.ª corrida pasa al día hábil siguiente
+        # Con la extrusora limitada a 2 corridas por día (parámetro CapacidadPlanta), la 3.ª pasa al día hábil siguiente
+        from apps.catalogo.models import CapacidadPlanta
+
+        CapacidadPlanta.objects.update(corridas_dia_extrusora=2)
         self.stock_mp({"CEM": 200000, "ACE": 10000, "ARE": 500, "GRA": 500, "ADI": 500})
         lineas = self.lineas("LH 16/60", 4.33, 2 * 3 * 37)  # 111 posiciones por hilera ≈ 3 corridas
         r = ped.promesa_entrega(lineas, self.hoy)
@@ -46,6 +49,9 @@ class PedidosTest(BaseTest):
         self.assertGreater(r2["fecha"], self.dias(1))
 
     def test_pedidos_comprometidos_reservan_capacidad(self):
+        from apps.catalogo.models import CapacidadPlanta
+
+        CapacidadPlanta.objects.update(corridas_dia_extrusora=2)
         self.stock_mp({"CEM": 200000, "ACE": 10000, "ARE": 500, "GRA": 500, "ADI": 500})
         cliente = Cliente.objects.create(codigo="CLI-1")
         for k in range(3):  # 3 pedidos de losa de 1 corrida cada uno, aún sin programar

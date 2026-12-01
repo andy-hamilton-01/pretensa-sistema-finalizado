@@ -81,12 +81,16 @@ class InventarioTest(BaseTest):
             ped.registrar_despacho(p2, {l2.pk: 80})
         self.assertEqual(inv.saldo_pt(self.prod["VP1"], "3.50"), 50)
 
-    def test_stock_de_emergencia(self):
+    def test_stock_de_emergencia_y_punto_de_reorden(self):
+        # El stock de emergencia queda como referencia
         self.assertEqual(inv.stock_emergencia_de(4.0), 140)   # 10 camadas × 14
         self.assertEqual(inv.stock_emergencia_de(6.0), 70)    # 5 camadas × 14
         self.assertEqual(inv.stock_emergencia_de(3.0), 0)
-        inv.entrada_pt(self.prod["VP2"], "4.30", 126, "F3")    # 9 camadas < 10 → alerta
+        # La alerta usa el punto de reorden por longitud: única longitud vendida → todo el SS de 20.100 ml
+        inv.entrada_pt(self.prod["VP2"], "4.30", 300, "F3")
+        inv.salida_pt(self.prod["VP2"], "4.30", 174)            # quedan 126 piezas
         fila = [f for f in inv.resumen_pt() if f["longitud"] == Decimal("4.30")][0]
+        self.assertGreaterEqual(fila["rop"], 20100 / 4.30)
         self.assertTrue(fila["alerta"])
 
     def test_abc_reproduce_tabla_4_5(self):

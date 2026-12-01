@@ -105,7 +105,7 @@ class Command(BaseCommand):
         vig, _ = Maquina.objects.update_or_create(codigo="VIG", defaults={
             "nombre": "Viguetera Weiler", "tipo": Maquina.VIGUETERA, "marca": "Weiler", "anio": None, "corridas_max_dia": 3})
         ext, _ = Maquina.objects.update_or_create(codigo="EXT", defaults={
-            "nombre": "Extrusora Prensoland", "tipo": Maquina.EXTRUSORA, "marca": "Prensoland", "anio": 1998, "corridas_max_dia": 2})
+            "nombre": "Extrusora Prensoland", "tipo": Maquina.EXTRUSORA, "marca": "Prensoland", "anio": 1998, "corridas_max_dia": 3})
 
         familias = {}
         for cod, nombre, es_vig, maq, minimo, pref in [
@@ -159,11 +159,16 @@ class Command(BaseCommand):
                 "plazo_min_d": D("1"), "plazo_probable_d": D("1"), "plazo_max_d": D("5"),
                 "lote_adoptado": D(lote) if lote else None, "capacidad_almacen": D(almacen) if almacen else None,
                 "umbral_gerencia": D(umbral) if umbral else None})
+        # Ventas mensuales de vigueta de 2025 (Tabla 3.9), base del pronóstico (Tabla 5.2)
+        from apps.produccion.models import VentaMensual
+
+        for mes, ml in enumerate([83401, 76885, 68488, 59002, 74507, 46706, 62925, 44189, 50817, 59332, 62811, 78521], 1):
+            VentaMensual.objects.update_or_create(anio=2025, mes=mes, defaults={"ml": D(ml), "origen": VentaMensual.REGISTRO_2025})
         if not CapacidadPlanta.objects.exists():
             CapacidadPlanta.objects.create(
-                corridas_dia_planta=None, corridas_dia_viguetera=3, corridas_dia_extrusora=2, vigente_desde=date(2025, 1, 1),
-                observacion="Máximos observados en 2025. La empresa declara 1 corrida por día: pendiente confirmar si es "
-                            "de la planta o de cada máquina (fijar aquí el límite de planta).")
+                corridas_dia_planta=None, corridas_dia_viguetera=3, corridas_dia_extrusora=3, vigente_desde=date(2025, 1, 1),
+                observacion="Tres corridas diarias por máquina moldeadora, el máximo de 2025 (Tabla 5.3). La empresa declara "
+                            "1 corrida por día: pendiente confirmar si es de la planta o de cada máquina (fijar aquí el límite).")
 
         for fam, (cem, are, gra, adi) in DOSIFICACION.items():
             for cod, cant in (("CEM", cem), ("ARE", are), ("GRA", gra), ("ADI", adi)):

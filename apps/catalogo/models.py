@@ -292,7 +292,7 @@ PARAMETROS_DEFECTO = {
     "plazo-comercial-premoldeado-d": ("15", "días", "Plazo que ofrece el área comercial para premoldeados", "Área comercial"),
     "abc-limite-a": ("80", "%", "Valor acumulado hasta el que un insumo es clase A", "Chapman (2006)"),
     "abc-limite-b": ("95", "%", "Valor acumulado hasta el que un insumo es clase B", "Chapman (2006)"),
-    "reposicion-objetivo-veces": ("2", "veces", "Al reponer una longitud en emergencia se produce hasta este múltiplo del stock de emergencia", "Supuesto editable"),
+    "reposicion-objetivo-veces": ("2", "veces", "Al reponer una longitud bajo su punto de reorden se produce hasta este múltiplo del punto de reorden", "Supuesto editable"),
     "ocupacion-minima-pct": ("70", "%", "Bajo esta ocupación de la hilera la propuesta sugiere esperar más pedidos o combinar la pista", "Supuesto editable"),
     "transferencia-premoldeado-mpa": ("21", "MPa", "Resistencia para destensar los premoldeados (ensayo de transferencia)", "Laboratorio (editable)"),
     "curado-corte-d": ("1", "días hábiles", "Curado, ensayo de transferencia y corte después del vaciado", "Capítulo V, 5.2.1.5"),
@@ -301,6 +301,13 @@ PARAMETROS_DEFECTO = {
     "costo-pedir-bs": ("100", "Bs/pedido", "Costo de pedir (coordinar, pagar y recibir un pedido)", "Capítulo V, Tabla 5.11 (supuesto)"),
     "tasa-mantener-anual": ("0.15", "", "Costo anual de mantener, como fracción del precio", "Capítulo V, Tabla 5.11"),
     "dias-habiles-anio": ("313", "días", "Días hábiles al año (lunes a sábado)", "Capítulo V, Tabla 5.11"),
+    "anio-base-pronostico": ("2025", "año", "Año cuyas doce ventas definen el nivel y los índices del pronóstico", "Capítulo V, 5.2.1.1"),
+    "horizonte-pronostico-meses": ("15", "meses", "Meses que cubre el pronóstico y el programa maestro", "Capítulo V, Tabla 5.2"),
+    "ml-por-corrida-vigueta": ("2272.75", "ml", "Metros lineales que produce en promedio una corrida de vigueta", "Capítulo V, Tabla 5.3"),
+    "m3-por-corrida-vigueta": ("16.7", "m³", "Hormigón por corrida de vigueta (septiembre de 2026)", "Capítulo V, Tabla 5.4"),
+    "corridas-premoldeado-mes": ("11", "corridas", "Corridas de premoldeado reservadas por mes (promedio 2025)", "Capítulo V, Tabla 5.3"),
+    "ss-vigueta-ml": ("20100", "ml", "Stock de seguridad de vigueta (1,65 × RMSE del promedio móvil de dos meses)", "Capítulo V, 5.2.1.1"),
+    "dias-reposicion-pt": ("2", "días hábiles", "Días de demanda que cubre el punto de reorden de cada longitud (producir y cortar)", "Capítulo V, 5.2.1.4 d"),
     "dias-demanda-rop": ("90", "días", "Ventana de días de consumo usada para d̄ y σd", "Supuesto editable"),
 }
 
@@ -321,6 +328,10 @@ RANGOS_PARAMETROS = {
     "curado-corte-d": (D("0"), D("10"), True),
     "ordenes-minimas-plazo": (D("1"), D("100"), True),
     "tasa-mantener-anual": (D("0.01"), D("1"), True),
+    "anio-base-pronostico": (D("2000"), D("2100"), True),
+    "horizonte-pronostico-meses": (D("1"), D("36"), True),
+    "ml-por-corrida-vigueta": (D("1"), None, True),
+    "m3-por-corrida-vigueta": (D("0.1"), None, True),
     "dias-habiles-anio": (D("250"), D("365"), True),
     "margen-premoldeado-d": (D("0"), D("15"), True),
 }

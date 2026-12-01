@@ -4,13 +4,13 @@
 <div class="d-flex justify-content-between align-items-center mb-2"><h1 class="h4 m-0">Producto terminado por tipo y longitud</h1>
   <div class="d-flex gap-2"><a class="btn btn-sm btn-outline-primary" href="{% url 'inventario:patio' %}"><i class="bi bi-map"></i> Esquema del patio</a>
   <a class="btn btn-sm btn-outline-success" href="{% url 'reportes:kardex_pt' %}"><i class="bi bi-file-earmark-excel"></i> Kárdex</a></div></div>
-<p class="text-muted small">Entradas automáticas al cerrar cada corrida; salidas al registrar cada despacho. Stock de emergencia de vigueta: 10 camadas (140 piezas) de 3,5 a 5,0 m y 5 camadas (70) para longitudes mayores.</p>
+<p class="text-muted small">Entradas automáticas al cerrar cada corrida; salidas al registrar cada despacho. Vigueta: el stock de seguridad de {{ ss_ml|floatformat:"0g" }} ml se reparte entre las longitudes según sus ventas ({{ origen }}) y cada longitud tiene un <strong>punto de reorden = demanda de {{ dias_pt|floatformat:0 }} días hábiles + su parte del stock de seguridad</strong> (apartado 5.2.1.4 d). El stock de emergencia de diez camadas queda como referencia. Se concilia con el conteo físico mensual (Conteo y ajuste).</p>
 <div class="card mb-3"><div class="table-responsive"><table class="table table-sm table-hover mb-0">
-  <thead><tr><th>Producto</th><th class="num">Longitud</th><th class="num">Saldo</th><th class="num">Camadas</th><th class="num">Reservado</th><th class="num">Disponible</th><th class="num">Emergencia</th><th>Ubicaciones</th><th></th></tr></thead>
+  <thead><tr><th>Producto</th><th class="num">Longitud</th><th class="num">Saldo</th><th class="num">Camadas</th><th class="num">Reservado</th><th class="num">Disponible</th><th class="num">Punto de reorden</th><th class="num">SS (piezas)</th><th class="num">Emergencia (ref.)</th><th>Ubicaciones</th><th></th></tr></thead>
   <tbody>{% for f in filas %}<tr class="{% if f.alerta %}table-danger{% endif %}"><td>{{ f.producto }}</td><td class="num">{{ f.longitud }} m</td><td class="num">{{ f.saldo }}</td><td class="num">{{ f.camadas|default:"" }}</td>
-    <td class="num">{{ f.reservado }}</td><td class="num"><strong>{{ f.disponible }}</strong></td><td class="num">{{ f.emergencia|default:"—" }}</td>
+    <td class="num">{{ f.reservado }}</td><td class="num"><strong>{{ f.disponible }}</strong></td><td class="num">{{ f.rop|default:"—" }}</td><td class="num">{% if f.ss_piezas is not None %}{{ f.ss_piezas|floatformat:0 }}{% else %}—{% endif %}</td><td class="num text-muted">{{ f.emergencia|default:"—" }}</td>
     <td class="small">{% for u, n in f.ubicaciones.items %}{{ u }}: {{ n }}{% if not forloop.last %} · {% endif %}{% endfor %}</td><td>{% if f.alerta %}<span class="badge text-bg-danger">Reponer</span>{% endif %}</td></tr>
-  {% empty %}<tr><td colspan="9" class="text-muted">Sin existencias.</td></tr>{% endfor %}</tbody></table></div></div>
+  {% empty %}<tr><td colspan="11" class="text-muted">Sin existencias.</td></tr>{% endfor %}</tbody></table></div></div>
 <div class="card"><div class="card-header">Últimos movimientos</div><div class="table-responsive"><table class="table table-sm mb-0">
   <thead><tr><th>Fecha</th><th>Tipo</th><th>Producto</th><th class="num">Longitud</th><th>Ubic.</th><th class="num">Cantidad</th><th>Origen</th></tr></thead>
   <tbody>{% for m in movimientos %}<tr><td class="small">{{ m.fecha|date:"d/m/Y H:i" }}</td><td>{{ m.get_tipo_display }}</td><td>{{ m.producto }}</td><td class="num">{{ m.longitud_m }}</td><td>{{ m.ubicacion }}</td>

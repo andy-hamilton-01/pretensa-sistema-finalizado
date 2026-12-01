@@ -1,0 +1,100 @@
+{% extends "base.html" %}{% load static %}
+{% block titulo %}Plan maestro{% endblock %}
+{% block contenido %}
+<div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-2">
+  <h1 class="h4 m-0">Plan maestro: pronóstico, programa y materiales</h1>
+  {% if not error %}<form class="d-flex gap-2 align-items-end flex-wrap" method="get">
+    <div><label class="form-label small mb-0">Desde (AAAA-MM)</label><input class="form-control form-control-sm" name="desde" value="{{ desde }}" placeholder="{{ pm.filas.0.anio|stringformat:'d' }}-01" style="width:110px"></div>
+    <div><label class="form-label small mb-0">Escenario: corridas/día de planta</label><input class="form-control form-control-sm" type="number" min="1" max="20" name="planta" value="{{ escenario|default_if_none:'' }}" placeholder="vigente" style="width:110px"></div>
+    <div class="form-check mb-1"><input class="form-check-input" type="checkbox" name="constituir" value="1" id="cons" {% if constituir %}checked{% endif %}><label class="form-check-label small" for="cons">Constituir el stock de seguridad este mes</label></div>
+    <button class="btn btn-sm btn-outline-primary">Ver</button></form>{% endif %}
+</div>
+<p class="text-muted small">Capítulo V, apartado 5.2.1.1. La vigueta se planifica con el pronóstico por descomposición (nivel × índice estacional suavizado); los premoldeados, con los pedidos confirmados sobre una reserva de {{ pm.reserva }} corridas al mes. La capacidad es un parámetro con vigencia: cada pista una corrida por día y cada máquina las corridas diarias registradas abajo.</p>
+{% if error %}<div class="alert alert-warning">Registre las doce ventas mensuales del año base para calcular el pronóstico.</div>{% else %}
+{% if seg.alerta %}<div class="alert alert-danger py-2"><i class="bi bi-exclamation-octagon"></i> <strong>Señal de rastreo {{ seg.actual.TS|floatformat:2 }}</strong> en {{ seg.actual.nombre }}: sale del límite de ±{{ seg.limite|floatformat:0 }}. <strong>Revise el nivel del pronóstico</strong> (aviso a la Gerencia de Producción y Logística).</div>{% endif %}
+<ul class="nav nav-tabs mb-3" role="tablist">
+  <li class="nav-item"><button class="nav-link active" data-bs-toggle="tab" data-bs-target="#t-pron" type="button">Pronóstico (Tabla 5.2)</button></li>
+  <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#t-pm" type="button">Programa maestro (Tabla 5.3)</button></li>
+  <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#t-mat" type="button">Materiales (Tabla 5.4)</button></li>
+  <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#t-cap" type="button">Ventas y capacidad</button></li>
+</ul>
+<div class="tab-content">
+<div class="tab-pane fade show active" id="t-pron">
+  <div class="row g-3 mb-3">
+    <div class="col-6 col-lg-3"><div class="card"><div class="card-body py-2"><div class="kpi-label">Nivel (venta media {{ mod.anio_base|stringformat:'d' }})</div><div class="kpi">{{ mod.nivel|floatformat:"0g" }}</div><div class="small text-muted">ml por mes</div></div></div></div>
+    <div class="col-6 col-lg-3"><div class="card"><div class="card-body py-2"><div class="kpi-label">Error de ajuste</div><div class="kpi">{{ mod.ajuste.MAPE|floatformat:1 }} %</div><div class="small text-muted">MAD {{ mod.ajuste.MAD|floatformat:"0g" }} ml (optimista: mismos datos)</div></div></div></div>
+    <div class="col-6 col-lg-3"><div class="card"><div class="card-body py-2"><div class="kpi-label">Stock de seguridad</div><div class="kpi">{{ ss_ml|floatformat:"0g" }}</div><div class="small text-muted">ml · 1,65 × RMSE PM2 ({{ mod.pm2.RMSE|floatformat:"0g" }}) = {{ mod.ss_calculado|floatformat:"0g" }}</div></div></div></div>
+    <div class="col-6 col-lg-3"><div class="card {% if seg.alerta %}border-danger{% endif %}"><div class="card-body py-2"><div class="kpi-label">Señal de rastreo</div><div class="kpi {% if seg.alerta %}text-danger{% endif %}">{{ seg.actual.TS|floatformat:2 }}</div><div class="small text-muted">{% if seg.filas %}Σ errores / MAD, {{ seg.filas|length }} mes(es) registrados{% else %}sin ventas registradas después del año base{% endif %} · límite ±4</div></div></div></div>
+  </div>
+  <div class="row g-3">
+    <div class="col-lg-6"><div class="card"><div class="table-responsive"><table class="table table-sm mb-0">
+      <thead><tr><th>Periodo</th><th class="num">Venta del mismo mes {{ mod.anio_base|stringformat:'d' }}</th><th class="num">Índice</th><th class="num">Suavizado</th><th class="num">Pronóstico (ml)</th></tr></thead>
+      <tbody>{% for f in pron_tabla %}<tr><td>{{ f.nombre }}</td><td class="num">{{ f.venta_base|floatformat:"0g" }}</td><td class="num">{{ f.indice|floatformat:3 }}</td><td class="num">{{ f.suavizado|floatformat:3 }}</td><td class="num">{{ f.pronostico|floatformat:"0g" }}</td></tr>{% endfor %}</tbody></table></div>
+      <div class="card-body py-2 small text-muted">Índice = venta del mes / nivel · suavizado = promedio del mes y sus dos vecinos, normalizado a 12 · pronóstico = nivel × suavizado. Comparación: promedio móvil de dos meses (abril–diciembre) MAD {{ mod.pm2.MAD|floatformat:"0g" }} ml, error {{ mod.pm2.MAPE|floatformat:1 }} %, señal {{ mod.pm2.TS|floatformat:2 }}.</div></div></div>
+    <div class="col-lg-6"><div class="card mb-3"><div class="card-header">Ventas {{ mod.anio_base|stringformat:'d' }}, pronóstico y ventas registradas</div><div class="card-body"><canvas id="gPron" height="180"></canvas></div></div>
+      <div class="card"><div class="card-header">Seguimiento mensual</div><div class="table-responsive"><table class="table table-sm mb-0">
+        <thead><tr><th>Mes</th><th class="num">Real</th><th class="num">Pronóstico</th><th class="num">Error</th><th class="num">MAD</th><th class="num">Señal</th></tr></thead>
+        <tbody>{% for s in seg.filas %}<tr class="{% if s.fuera %}table-danger{% endif %}"><td>{{ s.nombre }}</td><td class="num">{{ s.real|floatformat:"0g" }}</td><td class="num">{{ s.pronostico|floatformat:"0g" }}</td><td class="num">{{ s.error|floatformat:"0g" }}</td><td class="num">{{ s.MAD|floatformat:"0g" }}</td><td class="num">{{ s.TS|floatformat:2 }}</td></tr>
+        {% empty %}<tr><td colspan="6" class="text-muted small">Aún no hay ventas registradas después de {{ mod.anio_base|stringformat:'d' }}.</td></tr>{% endfor %}</tbody></table></div>
+        <div class="card-body py-2 small text-muted">La señal acumula los errores desde el año base (cuyos errores de ajuste suman cero) y divide por la MAD de todos los meses.</div></div></div>
+  </div>
+</div>
+<div class="tab-pane fade" id="t-pm">
+  {% if pm.totales.meses_sin_capacidad %}<div class="alert alert-danger py-2 small"><i class="bi bi-exclamation-triangle"></i> {{ pm.totales.meses_sin_capacidad }} mes(es) sin capacidad: la carga supera la capacidad de algún recurso{% if escenario %} con {{ escenario }} corrida(s) por día de planta{% endif %}.</div>{% endif %}
+  {% if constituir %}<div class="alert alert-info py-2 small">Ajuste del stock de seguridad en el mes en curso: {{ ss_ml|floatformat:"0g" }} − existencia {{ stock_ml|floatformat:"0g" }} = {{ pm.ajuste_ss|floatformat:"0g" }} ml.</div>{% endif %}
+  <div class="card"><div class="table-responsive"><table class="table table-sm mb-0">
+    <thead><tr><th>Periodo</th><th class="num">Días hábiles</th><th class="num">Pronóstico (ml)</th><th class="num">Corridas vigueta</th><th class="num">Producción (ml)</th><th class="num">Corridas premoldeado</th><th class="num">Viguetera %</th><th class="num">Extrusora %</th><th class="num">Pistas %</th><th class="num">Planta</th><th></th></tr></thead>
+    <tbody>{% for f in pm.filas %}<tr class="{% if f.sin_capacidad %}table-danger{% endif %}"><td>{{ f.nombre }}</td><td class="num">{{ f.dias }}</td><td class="num">{{ f.pronostico|floatformat:"0g" }}{% if f.ajuste %}<span class="small text-muted"> {{ f.ajuste|floatformat:"+0g" }}</span>{% endif %}</td>
+      <td class="num">{{ f.corridas_vigueta }}</td><td class="num">{{ f.produccion_ml|floatformat:"0g" }}</td><td class="num" title="{{ f.premoldeado_pedidos }} con pedidos o programadas">{{ f.premoldeado }}</td>
+      <td class="num">{{ f.util_viguetera|floatformat:1 }}</td><td class="num">{{ f.util_extrusora|floatformat:1 }}</td><td class="num">{{ f.ocup_pistas|floatformat:1 }}</td>
+      <td class="num">{% if f.capacidad_planta %}{{ f.corridas_total }}/{{ f.capacidad_planta }}{% else %}—{% endif %}</td>
+      <td>{% if f.sin_capacidad %}<span class="badge text-bg-danger">Sin capacidad: {{ f.sobrecarga|join:", " }}</span>{% endif %}</td></tr>{% endfor %}
+    <tr class="fw-bold"><td>Total o promedio</td><td class="num">{{ pm.totales.dias }}</td><td class="num">{{ pm.totales.pronostico|floatformat:"0g" }}</td><td class="num">{{ pm.totales.corridas_vigueta }}</td><td class="num">{{ pm.totales.produccion_ml|floatformat:"0g" }}</td><td class="num">{{ pm.totales.premoldeado }}</td><td class="num">{{ pm.totales.util_viguetera|floatformat:1 }}</td><td class="num">{{ pm.totales.util_extrusora|floatformat:1 }}</td><td class="num">{{ pm.totales.ocup_pistas|floatformat:1 }}</td><td></td><td></td></tr></tbody></table></div>
+    <div class="card-body py-2 small text-muted">Corridas = ⌈(pronóstico + ajuste) / ml por corrida⌉ con {{ ml_corrida|floatformat:2 }} ml por corrida. Utilización = corridas / (días hábiles × corridas por día). Pruebe el escenario de 1 corrida por día de planta para ver los meses sin capacidad.</div></div>
+</div>
+<div class="tab-pane fade" id="t-mat">
+  <div class="card mb-3"><div class="card-header">Requerimiento bruto de la vigueta</div><div class="table-responsive"><table class="table table-sm mb-0">
+    <thead><tr><th>Periodo</th><th class="num">Hormigón (m³)</th><th class="num">Cemento (kg)</th><th class="num">Arena (m³)</th><th class="num">Grava (m³)</th><th class="num">Acero de pretensado (kg)</th></tr></thead>
+    <tbody>{% for f in pm.filas %}<tr><td>{{ f.nombre }}</td><td class="num">{{ f.materiales.hormigon_m3|floatformat:0 }}</td><td class="num">{{ f.materiales.CEM|floatformat:"0g" }}</td><td class="num">{{ f.materiales.ARE|floatformat:0 }}</td><td class="num">{{ f.materiales.GRA|floatformat:0 }}</td><td class="num">{{ f.materiales.acero_kg|floatformat:"0g" }}</td></tr>{% endfor %}
+    <tr class="fw-bold"><td>Total</td><td class="num">{{ pm.totales.materiales.hormigon_m3|floatformat:0 }}</td><td class="num">{{ pm.totales.materiales.CEM|floatformat:"0g" }}</td><td class="num">{{ pm.totales.materiales.ARE|floatformat:0 }}</td><td class="num">{{ pm.totales.materiales.GRA|floatformat:0 }}</td><td class="num">{{ pm.totales.materiales.acero_kg|floatformat:"0g" }}</td></tr></tbody></table></div>
+    <div class="card-body py-2 small text-muted">Hormigón = corridas × {{ m3_corrida|floatformat:1 }} m³; cemento, arena y grava con la dosificación de la vigueta; acero = producción × 0,578 kg/ml.</div></div>
+  <div class="card"><div class="card-header">Premoldeados: pedido por pedido, con su dosificación</div><div class="table-responsive"><table class="table table-sm mb-0">
+    <thead><tr><th>Pedido</th><th>Producto</th><th class="num">Corridas</th><th class="num">Cemento (kg)</th><th class="num">Arena (m³)</th><th class="num">Grava (m³)</th><th class="num">Aditivo (L)</th></tr></thead>
+    <tbody>{% for r in premoldeados %}<tr><td><a href="{% url 'pedidos:detalle' r.pedido.pk %}">{{ r.pedido.codigo }}</a></td><td>{{ r.producto.codigo }}</td><td class="num">{{ r.corridas }}</td><td class="num">{{ r.consumo.CEM|floatformat:"0g" }}</td><td class="num">{{ r.consumo.ARE|floatformat:1 }}</td><td class="num">{{ r.consumo.GRA|floatformat:1 }}</td><td class="num">{{ r.consumo.ADI|floatformat:0 }}</td></tr>
+    {% empty %}<tr><td colspan="7" class="text-muted small">Sin pedidos de premoldeado pendientes.</td></tr>{% endfor %}</tbody></table></div></div>
+</div>
+<div class="tab-pane fade" id="t-cap">
+  <div class="row g-3">
+    <div class="col-lg-6"><div class="card"><div class="card-header">Ventas mensuales registradas después del año base</div><div class="card-body">
+      <table class="table table-sm small"><thead><tr><th>Mes</th><th class="num">ml</th><th>Origen</th></tr></thead><tbody>
+      {% for v in ventas %}<tr><td>{{ v.mes|stringformat:'02d' }}/{{ v.anio|stringformat:'d' }}</td><td class="num">{{ v.ml|floatformat:"0g" }}</td><td>{{ v.get_origen_display }}</td></tr>{% empty %}<tr><td colspan="3" class="text-muted">Sin registros.</td></tr>{% endfor %}</tbody></table>
+      {% if editor %}<form method="post" class="row g-2 align-items-end">{% csrf_token %}
+        {% for f in venta_form %}<div class="col-4"><label class="form-label small mb-0">{{ f.label }}</label>{{ f }}</div>{% endfor %}
+        <div class="col-12"><button name="venta" value="1" class="btn btn-sm btn-primary">Registrar venta del mes</button> <span class="form-text">Sin metros, se suman los despachos de vigueta del mes.</span></div></form>{% endif %}
+    </div></div></div>
+    <div class="col-lg-6"><div class="card"><div class="card-header">Capacidad de la planta (parámetro con vigencia)</div><div class="card-body">
+      <table class="table table-sm small"><thead><tr><th>Vigencia</th><th class="num">Planta</th><th class="num">Viguetera</th><th class="num">Extrusora</th><th>Observación</th></tr></thead><tbody>
+      {% for c in capacidades %}<tr><td>{{ c.vigente_desde|date:"d/m/Y" }} – {{ c.vigente_hasta|date:"d/m/Y"|default:"vigente" }}</td><td class="num">{{ c.corridas_dia_planta|default:"sin límite" }}</td><td class="num">{{ c.corridas_dia_viguetera }}</td><td class="num">{{ c.corridas_dia_extrusora }}</td><td>{{ c.observacion }}</td></tr>{% endfor %}</tbody></table>
+      {% if editor %}<form method="post" class="row g-2 align-items-end">{% csrf_token %}
+        {% for f in cap_form %}<div class="col-6 col-md-4"><label class="form-label small mb-0">{{ f.label }}</label>{{ f }}</div>{% endfor %}
+        <div class="col-12"><button name="capacidad" value="1" class="btn btn-sm btn-primary">Registrar capacidad</button> <span class="form-text">La capacidad anterior se cierra el día previo.</span></div></form>{% endif %}
+    </div></div></div>
+  </div>
+</div>
+</div>
+{{ grafico|json_script:"datos-pron" }}
+{% endif %}
+{% endblock %}
+{% block scripts %}{% if not error %}
+<script src="{% static 'vendor/chartjs/chart.umd.js' %}"></script>
+<script>
+(function () {
+  const g = JSON.parse(document.getElementById("datos-pron").textContent);
+  new Chart(document.getElementById("gPron"), { type: "line", data: { labels: g.etiquetas, datasets: [
+    { label: "Ventas del año base", data: g.ventas, borderColor: "#1f4e79", backgroundColor: "#1f4e79", spanGaps: false },
+    { label: "Pronóstico", data: g.pronostico, borderColor: "#e07a1f", borderDash: [6, 4], backgroundColor: "#e07a1f" },
+    { label: "Venta registrada", data: g.real, borderColor: "#d1495b", backgroundColor: "#d1495b", showLine: false, pointRadius: 5 } ] },
+    options: { responsive: true, scales: { y: { title: { display: true, text: "metros lineales" } } } } });
+})();
+</script>{% endif %}
+{% endblock %}

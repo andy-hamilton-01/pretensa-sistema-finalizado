@@ -5,7 +5,7 @@ La planta trabaja de lunes a sábado: 313 días hábiles al año (365 − 52
 domingos), que es la base de la demanda diaria media del Capítulo V
 (Tabla 5.11). Los feriados no se modelan.
 """
-from datetime import timedelta
+from datetime import date, timedelta
 
 
 def es_habil(fecha):
@@ -38,3 +38,22 @@ def habiles_entre(desde, hasta):
         dia += timedelta(days=1)
         n += es_habil(dia)
     return n
+
+
+def habiles_del_mes(anio, mes):
+    """Días hábiles (lunes a sábado) de un mes, sin descontar feriados (Tabla 5.3)."""
+    import calendar
+
+    return sum(1 for d in range(1, calendar.monthrange(anio, mes)[1] + 1)
+               if es_habil(date(anio, mes, d)))
+
+
+def meses_desde(anio, mes, n):
+    """Lista de (año, mes) de n meses consecutivos."""
+    salida = []
+    for _ in range(n):
+        salida.append((anio, mes))
+        mes += 1
+        if mes > 12:
+            anio, mes = anio + 1, 1
+    return salida
