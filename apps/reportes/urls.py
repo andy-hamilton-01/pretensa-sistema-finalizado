@@ -6,6 +6,7 @@ app_name = "reportes"
 urlpatterns = [
     path("", views.indice, name="indice"),
     path("tablero/", views.tablero, name="tablero"),
+    path("tablero/linea-base/", views.linea_base, name="linea_base"),
     path("programa.pdf", views.programa_pdf, name="programa_pdf"),
     path("programa/<int:pk>/pdf/", views.ir_pdf_programa, name="programa_pk_pdf"),
     path("parte-diario/", views.parte_diario, name="parte_diario"),

@@ -377,6 +377,28 @@ class Command(BaseCommand):
         ]
         for p in abiertos:
             ped.comprometer(p)
+        # 6) Seguimiento del Capítulo V: venta real de septiembre de 2026 (ocho corridas, apartado 3.3.4), venta
+        #    del mes anterior desde los despachos, cambios con el método estandarizado y un muestreo de la cuadrilla
+        from apps.produccion import planificacion
+        from apps.produccion.models import EventoCambio, MuestreoCuadrilla, VentaMensual
+
+        VentaMensual.objects.update_or_create(anio=2026, mes=9, defaults={
+            "ml": D("18200"), "origen": VentaMensual.MANUAL, "registrado_por": u["gerencia"]})
+        anterior = (hoy.replace(day=1) - timedelta(days=1))
+        if (anterior.year, anterior.month) != (2026, 9):
+            VentaMensual.objects.update_or_create(anio=anterior.year, mes=anterior.month, defaults={
+                "ml": planificacion.venta_del_mes_desde_despachos(anterior.year, anterior.month) or D("1"),
+                "origen": VentaMensual.SISTEMA, "registrado_por": u["gerencia"]})
+        for k, (pista_n, tipo, minutos) in enumerate([(1, "v_e", 36), (2, "e_v", 27), (1, "molde", 19), (3, "v_e", 31),
+                                                      (2, "molde", 16), (1, "e_v", 25)]):
+            fin = momento(hoy - timedelta(days=24 - 4 * k), 8) + timedelta(minutes=minutos)
+            EventoCambio.objects.create(
+                pista=pistas[pista_n], tipo=EventoCambio.MOLDE if tipo == "molde" else EventoCambio.MAQUINA, tipo_cambio=tipo,
+                sentido=dict(EventoCambio.TIPOS_CAMBIO)[tipo], inicio=fin - timedelta(minutes=minutos), fin=fin,
+                pista_limpia=True, molde_correcto=True, ganchos_colocados=True, cargador_reservado=k != 3,
+                registrado_por=u["pista"], observacion="Demostración (dato ficticio)")
+        MuestreoCuadrilla.objects.create(fecha=hoy - timedelta(days=10), minutos_operacion=D("118"), minutos_totales=D("215"),
+                                         registrado_por=u["gerencia"], observacion="Demostración (dato ficticio)")
         # Un pedido de losa confirmado hace 20 días que sigue sin despachar (aparece como atrasado)
         atrasado = nuevo_pedido(hoy - timedelta(days=20), [("LH 13/60", 5.10, 30)], 15)
         atrasado.fecha_comprometida = atrasado.fecha_confirmacion + timedelta(days=15)
@@ -409,24 +431,29 @@ class Command(BaseCommand):
             demandas = [corte.Demanda(l, h * rnd.randint(4, 12)) for l in longitudes]
         res = corte.resolver(demandas, float(pista.longitud_m), h, float(producto.familia.minimo_tecnico_m), metodo="ffd")
         patron = res.corridas[0]
+        # La asignación de la gerencia se completa con la regla de combinación (apartado 5.2.1.3)
+        from apps.optimizacion import regla_corte
+
+        if not hasattr(self, "_alta"):
+            self._alta = prod.alta_rotacion(2025) or [2.5, 3.0, 3.5, 4.0, 4.3, 4.5, 5.0]
+        filas = {}
+        for fila in patron.filas():
+            filas[fila["longitud"]] = filas.get(fila["longitud"], 0) + fila["por_hilera"]
+        r = regla_corte.ajuste_por_regla(filas, float(pista.longitud_m), producto.familia.minimo_tecnico_m, h,
+                                         producto.familia.es_vigueta, self._alta, estandar=longitudes)
         c = Corrida.objects.create(
             codigo=f"C{dia:%y%m%d}-{num_pista}", fecha=dia, orden=orden, pista=pista, producto=producto,
             maquina=producto.familia.maquina, molde=producto.molde, hileras=h, longitud_pista_m=pista.longitud_m,
-            remanente_esperado_m=D(str(patron.remanente_por_hilera_m)), origen="demo", observacion="Demostración (dato ficticio)",
+            remanente_esperado_m=D(str(r.remanente_despues_m)), origen="demo", observacion="Demostración (dato ficticio)",
         )
-        for fila in patron.filas():
-            PiezaCorrida.objects.create(corrida=c, longitud_m=D(str(fila["longitud"])), piezas_por_hilera=fila["por_hilera"],
-                                        cantidad_plan=fila["total"])
-        # El remanente real se aparta un poco del esperado (como en planta)
-        # El remanente medido puede ser algo menor que el teórico (ancho de los cortes), nunca mayor:
+        cambios = r.cambios_por_longitud()
+        for l_mm, n in sorted(r.filas_despues.items(), reverse=True):
+            PiezaCorrida.objects.create(corrida=c, longitud_m=D(l_mm) / 1000, piezas_por_hilera=n, cantidad_plan=n * h,
+                                        es_relleno=l_mm / 1000 not in filas, ajuste_regla=cambios.get(l_mm, 0))
+        # El remanente medido puede ser algo menor que el teórico (ancho de los cortes), nunca mayor ni bajo el mínimo:
         # piezas + remanente no pueden superar la pista.
-        real = max(float(producto.familia.minimo_tecnico_m), patron.remanente_por_hilera_m + rnd.choice([0, 0, 0, -0.05, -0.1]))
-        real = min(real, patron.remanente_por_hilera_m)
-        if real > 6:  # la planta rellena el sobrante grande con piezas cortas a stock
-            extra = int((real - float(producto.familia.minimo_tecnico_m)) // 2.5)
-            if extra and producto.familia.es_vigueta:
-                PiezaCorrida.objects.create(corrida=c, longitud_m=D("2.50"), piezas_por_hilera=extra, cantidad_plan=extra * h, es_relleno=True)
-                real -= extra * 2.5
+        real = max(float(producto.familia.minimo_tecnico_m), r.remanente_despues_m + rnd.choice([0, 0, 0, -0.02, -0.05]))
+        real = min(real, r.remanente_despues_m)
         ubic = rnd.choice(["F1", "F2", "F3", "F5", "F6"]) if producto.familia.es_vigueta else "F4"
         from apps.inventario.servicios import SaldoInsuficiente, registrar_ingreso
 

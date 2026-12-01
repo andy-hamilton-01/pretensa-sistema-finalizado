@@ -73,8 +73,7 @@ def calidad(anio):
 def existencias():
     insumos = []
     for ins in Insumo.objects.all():
-        d = inv.punto_reorden_insumo(ins)
-        insumos.append({"insumo": ins, **d})
+        insumos.append(inv.politica_insumo(ins))
     pt = inv.resumen_pt()
     return {"insumos": insumos, "alertas_mp": sum(1 for i in insumos if i["alerta"]),
             "pt_alertas": [p for p in pt if p["alerta"]], "pt_piezas": sum(p["saldo"] for p in pt)}

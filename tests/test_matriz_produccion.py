@@ -386,7 +386,8 @@ class HU17VaciadoYCambiosTest(MatrizTest):
     def cambio(self, inicio, fin):
         f = "%Y-%m-%dT%H:%M"
         return self.sin_error_servidor(self.client.post(reverse("produccion:cambios"), {
-            "pista": self.pistas[1].pk, "tipo": "maquina", "sentido": "viguetera → extrusora",
+            "cambio": "1", "pista": self.pistas[1].pk, "tipo_cambio": "v_e", "sentido": "viguetera → extrusora",
+            "pista_limpia": "on", "molde_correcto": "on", "ganchos_colocados": "on",
             "inicio": inicio.strftime(f), "fin": fin.strftime(f), "observacion": ""}))
 
     def test_01_cambio_valido(self):

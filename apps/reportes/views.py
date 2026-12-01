@@ -1,5 +1,6 @@
-from datetime import timedelta
+from datetime import date, timedelta
 
+from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.db.models import Q
 from django.shortcuts import get_object_or_404, redirect, render
@@ -84,14 +85,41 @@ def _anios():
     return sorted({d.year for d in Corrida.objects.dates("fecha", "year")} | {timezone.localdate().year}, reverse=True)
 
 
-@R.rol_requerido(R.VER_TABLERO)
+@R.rol_requerido(R.VER_TABLERO_GESTION)
 def tablero(request):
+    """Tablero de indicadores de gestión (Tabla 5.14): 13 indicadores con semáforo y evolución de 12 meses."""
+    from apps.reportes import tablero as tab
+
+    hoy = timezone.localdate()
+    texto = request.GET.get("mes", "")
+    try:
+        anio, mes = (int(x) for x in texto.split("-")) if texto else (hoy.year, hoy.month)
+        date(anio, mes, 1)
+    except (ValueError, TypeError):
+        messages.warning(request, f"El mes «{texto}» no es válido (use AAAA-MM): se muestra el mes en curso.")
+        anio, mes = hoy.year, hoy.month
+    datos = tab.tablero_gestion(anio, mes, request.user)
+    if request.GET.get("exportar") == "xlsx":
+        encabezado, filas = tab.exportar_filas(datos)
+        return gen.excel(f"tablero_{anio}_{mes:02d}", [("Indicadores", encabezado, filas)])
+    graficos = {str(f["ind"].numero): f["serie"] for f in datos["filas"]}
+    return render(request, "reportes/tablero_gestion.html", {
+        "d": datos, "mes_txt": f"{anio}-{mes:02d}", "graficos": graficos, "completo": R.tiene_rol(request.user, R.VER_TABLERO),
+    })
+
+
+@R.rol_requerido(R.VER_TABLERO)
+def linea_base(request):
+    """Diagnóstico de la gestión 2025 (pestaña «Línea base 2025» del tablero)."""
     anios = _anios()
     anio = def_entero(request.GET.get("anio"), 2025 if 2025 in anios else anios[0])  # BUG-04: año mal escrito
     datos = indicadores.tablero(anio)
     if request.GET.get("exportar") == "xlsx":
         return _tablero_excel(datos)
     return render(request, "reportes/tablero.html", {"d": datos, "anios": anios, "anio": anio})
+
+
+
 
 
 def _tablero_excel(d):
@@ -110,8 +138,9 @@ def _tablero_excel(d):
            d["cambios"]["maquina"]["minimos"], d["cambios"]["maquina"]["evitables"], d["cambios"]["maquina"]["horas_evitables"]],
           ["Moldes extrusora", d["cambios"]["molde"]["corridas"], d["cambios"]["molde"]["reales"],
            d["cambios"]["molde"]["minimos"], d["cambios"]["molde"]["evitables"], d["cambios"]["molde"]["horas_evitables"]]]),
-        ("Existencias", ["Insumo", "Saldo", "d media/día", "SS", "ROP", "Cobertura (días)", "Alerta"],
-         [[i["insumo"].nombre, round(i["saldo"], 2), round(i["d_media"], 2), round(i["SS"], 2), round(i["ROP"], 2),
+        ("Existencias", ["Insumo", "Clase", "Saldo", "d/día", "SS", "ROP o umbral", "Cobertura (días)", "Alerta"],
+         [[i["insumo"].nombre, i["clase"], round(i["saldo"], 2), round(i["d"], 2), round(i["SS"], 2) if i["SS"] else None,
+           round(i["ROP"], 2) if i["ROP"] is not None else i["umbral"],
            round(i["cobertura_dias"], 1) if i["cobertura_dias"] else None, "Sí" if i["alerta"] else "No"]
           for i in d["existencias"]["insumos"]]),
         ("Valor", ["Concepto", "Bs"], [["Remanente total valorizado", d["valor"]["remanente"]],

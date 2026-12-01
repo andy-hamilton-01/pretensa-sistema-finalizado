@@ -6,7 +6,8 @@ from . import roles as R
 MENU = [
     ("General", [
         ("Inicio", "inicio", "house", R.TODOS),
-        ("Tablero de indicadores", "reportes:tablero", "speedometer2", R.VER_TABLERO),
+        ("Tablero de indicadores", "reportes:tablero", "speedometer2", R.VER_TABLERO_GESTION),
+        ("Línea base 2025", "reportes:linea_base", "clipboard-data", R.VER_TABLERO),
     ]),
     ("Seguimiento de pedidos", [
         ("Pedidos", "pedidos:lista", "receipt", R.VER_PEDIDOS),

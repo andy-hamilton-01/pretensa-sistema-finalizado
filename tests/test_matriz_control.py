@@ -17,25 +17,25 @@ class HU09TableroTest(MatrizTest):
     def test_01_valor_evitable(self):
         """CP-HU09-01 | Precisión del algoritmo | Integración
         Pérdida evitable valorizada
-        Entrada: corrida VP2 cerrada con 59,4 m/hilera de remanente (mínimo 1,60 m), 14 hileras
-        Esperado: evitable = (59,4 − 1,6) × 14 = 809,2 m; valor = 809,2 × 13,58 = 10.988,94 Bs"""
+        Entrada: corrida VP2 cerrada con 59,4 m/hilera de remanente (mínimo 1,70 m), 14 hileras
+        Esperado: evitable = (59,4 − 1,7) × 14 = 807,8 m; valor = 807,8 × 13,58 = 10.969,92 Bs"""
         self.stock_mp()
         prod.cerrar_corrida(self.corrida("VP2", 4), {}, Decimal("59.4"))
         from apps.reportes import indicadores
 
         t = indicadores.tablero(self.hoy.year)
-        self.assertEqual(t["rem"]["evit"], Decimal("809.20"))
-        self.assertEqual(t["valor"]["remanente_evitable"].quantize(Decimal("0.01")), Decimal("10988.94"))
+        self.assertEqual(t["rem"]["evit"], Decimal("807.80"))
+        self.assertEqual(t["valor"]["remanente_evitable"].quantize(Decimal("0.01")), Decimal("10969.92"))
 
     def test_02_exportar_excel(self):
         """CP-HU09-02 | Comportamiento de la interfaz | Caja negra
-        Exportación del tablero a Excel
-        Entrada: botón «Exportar»
+        Exportación de la línea base a Excel
+        Entrada: botón «Exportar» de la pestaña Línea base 2025
         Esperado: archivo .xlsx con las hojas Remanente por familia, Remanente por mes, Cambios, Existencias y Valor"""
         from openpyxl import load_workbook
 
         self.entrar("gerencia")
-        r = self.client.get(reverse("reportes:tablero"), {"exportar": "xlsx"})
+        r = self.client.get(reverse("reportes:linea_base"), {"exportar": "xlsx"})
         libro = load_workbook(BytesIO(r.content))
         self.assertEqual(libro.sheetnames, ["Remanente por familia", "Remanente por mes", "Cambios", "Existencias", "Valor"])
 
@@ -47,7 +47,7 @@ class HU09TableroTest(MatrizTest):
         self.entrar("gerencia")
         for anio in ("2030", "dosmil"):
             with self.subTest(anio=anio):
-                self.sin_error_servidor(self.client.get(reverse("reportes:tablero"), {"anio": anio}))
+                self.sin_error_servidor(self.client.get(reverse("reportes:linea_base"), {"anio": anio}))
 
 
 class HU19ConsultaTest(MatrizTest):

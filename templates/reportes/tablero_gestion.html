@@ -1,0 +1,53 @@
+{% extends "base.html" %}{% load static %}
+{% block titulo %}Tablero de indicadores{% endblock %}
+{% block contenido %}
+<style>
+  .semaforo{display:inline-block;width:.8rem;height:.8rem;border-radius:50%;vertical-align:middle;margin-right:.35rem;border:1px solid rgba(0,0,0,.15)}
+  .s-verde{background:#2e7d32}.s-amarillo{background:#e0a800}.s-rojo{background:#c62828}.s-control{background:#5b7083}.s-sin_dato{background:#d6d6d6}
+  .ind-card{border-left:4px solid #d6d6d6}.ind-card.e-verde{border-left-color:#2e7d32}.ind-card.e-amarillo{border-left-color:#e0a800}
+  .ind-card.e-rojo{border-left-color:#c62828}.ind-card.e-control{border-left-color:#5b7083}
+  .ind-valor{font-size:1.5rem;font-weight:600;line-height:1.1}.ind-num{font-size:.75rem;color:#6c757d}
+</style>
+<div class="d-flex justify-content-between align-items-end mb-2 flex-wrap gap-2">
+  <div>{% if completo %}<ul class="nav nav-tabs mb-2"><li class="nav-item"><a class="nav-link active" href="#">Tablero de gestión</a></li><li class="nav-item"><a class="nav-link" href="{% url 'reportes:linea_base' %}">Línea base 2025</a></li></ul>{% endif %}
+    <h1 class="h4 m-0">Tablero de indicadores de gestión — {{ d.nombre_mes }}</h1></div>
+  <div class="d-flex gap-2 align-items-end"><form class="d-flex gap-2"><input type="month" class="form-control form-control-sm" name="mes" value="{{ mes_txt }}"><button class="btn btn-sm btn-outline-primary">Ver</button></form>
+    <a class="btn btn-sm btn-outline-success" href="?mes={{ mes_txt }}&exportar=xlsx"><i class="bi bi-file-earmark-excel"></i> Reporte mensual</a></div>
+</div>
+<p class="text-muted small mb-2">Tabla 5.14 del Capítulo V. Cada indicador se calcula con un dato que el sistema registra en su origen. Semáforo: <span class="semaforo s-verde"></span>cumple la meta · <span class="semaforo s-amarillo"></span>a menos del 10 % de ella · <span class="semaforo s-rojo"></span>resto o alerta fuera de su límite · <span class="semaforo s-control"></span>control sin meta · <span class="semaforo s-sin_dato"></span>sin dato en el mes. {% if not completo %}Se muestran los indicadores de su área.{% endif %}</p>
+<div class="d-flex gap-3 small mb-3"><span><span class="semaforo s-verde"></span>{{ d.resumen.verde }} en meta</span><span><span class="semaforo s-amarillo"></span>{{ d.resumen.amarillo }} cerca</span><span><span class="semaforo s-rojo"></span>{{ d.resumen.rojo }} en rojo</span><span><span class="semaforo s-sin_dato"></span>{{ d.resumen.sin_dato }} sin dato</span></div>
+{% for f in d.avisos %}<div class="alert alert-danger py-2 small"><i class="bi bi-bell"></i> <strong>{{ f.ind.nombre }}</strong> fuera de su límite ({{ f.valor|floatformat:2 }}{% if f.ind.unidad %} {{ f.ind.unidad }}{% endif %}). {{ f.ind.nota }}</div>{% endfor %}
+{% for componente, filas in d.grupos %}
+<h2 class="h6 text-uppercase text-muted mt-3 mb-2">{{ componente }}</h2>
+<div class="row g-3">
+  {% for f in filas %}<div class="col-md-6 col-xl-4"><div class="card h-100 ind-card e-{{ f.estado }}"><div class="card-body py-2">
+    <div class="d-flex justify-content-between"><div class="ind-num">Indicador {{ f.ind.numero }} · {{ f.ind.frecuencia }}{% if f.ind.tipo != "resultado" %} · {{ f.ind.tipo }}{% endif %}</div><span class="semaforo s-{{ f.estado }}" title="{{ f.estado }}"></span></div>
+    <div class="fw-semibold">{{ f.ind.nombre }}</div>
+    <div class="d-flex align-items-end justify-content-between gap-2">
+      <div><div class="ind-valor">{% if f.valor is None %}—{% else %}{{ f.valor|floatformat:2 }}{% if f.ind.unidad %} <span class="fs-6">{{ f.ind.unidad }}</span>{% endif %}{% endif %}</div>
+        <div class="small text-muted">Meta: {{ f.meta_txt }} · base {{ f.ind.linea_base }}</div></div>
+      <div style="width:45%"><canvas id="g{{ f.ind.numero }}" height="60"></canvas></div>
+    </div>
+    <div class="small text-muted mt-1">{{ f.ind.calculo }} · {{ f.ind.origen }}{% if f.detalle %} · {{ f.detalle }}{% endif %}</div>
+    {% if f.ind.nota %}<div class="small fst-italic text-muted">{{ f.ind.nota }}</div>{% endif %}
+  </div></div></div>{% endfor %}
+</div>
+{% endfor %}
+<p class="small text-muted mt-3">La Gerencia de Producción y Logística revisa el tablero en la reunión mensual con el área comercial y el laboratorio; los indicadores en rojo se analizan y las acciones se registran. Los de frecuencia diaria o quincenal se consultan al programar.</p>
+{{ graficos|json_script:"datos-graficos" }}{{ d.etiquetas|json_script:"datos-etiquetas" }}
+{% endblock %}
+{% block scripts %}
+<script src="{% static 'vendor/chartjs/chart.umd.js' %}"></script>
+<script>
+(function () {
+  const series = JSON.parse(document.getElementById("datos-graficos").textContent);
+  const etiquetas = JSON.parse(document.getElementById("datos-etiquetas").textContent);
+  Object.entries(series).forEach(([n, datos]) => {
+    const lienzo = document.getElementById("g" + n);
+    if (!lienzo) return;
+    new Chart(lienzo, { type: "line", data: { labels: etiquetas, datasets: [{ data: datos, borderColor: "#1f4e79", backgroundColor: "#1f4e79", pointRadius: 2, borderWidth: 1.5, spanGaps: true, tension: .2 }] },
+      options: { responsive: true, plugins: { legend: { display: false }, tooltip: { enabled: true } }, scales: { x: { display: false }, y: { display: false } } } });
+  });
+})();
+</script>
+{% endblock %}

@@ -54,12 +54,13 @@ class DatosReales2025Test(BaseTest):
         """CP-REAL-03 | Precisión del algoritmo | Integración
         Cifras del diagnóstico reproducidas por el sistema
         Entrada: registro 2025 importado
-        Esperado: 834.887,7 ml; 11.300,9 m (1,34 %); 2.548,5 m evitables; cambios 83/33 y 76/32; 97 h evitables"""
+        Esperado: 834.887,7 ml; 11.300,9 m (1,34 %); 2.137,7 m evitables con los mínimos técnicos de la Tabla 4.3
+        (1,70; 3,75; 1,70; 5,67 y 6,50 m); cambios 83/33 y 76/32; 97 h evitables"""
         ml = sum(c.ml_efectivos for c in self.qs)
         rem = sum(c.remanente_total_m for c in self.qs)
         # El diagnóstico publica las cifras con un decimal: 834.887,73 → 834.887,7 y 11.300,92 → 11.300,9
         self.assertEqual((round(ml, 1), round(rem, 1)), (Decimal("834887.7"), Decimal("11300.9")))
-        self.assertAlmostEqual(float(sum(c.remanente_evitable_m for c in self.qs)), 2548.5, places=1)
+        self.assertAlmostEqual(float(sum(c.remanente_evitable_m for c in self.qs)), 2137.7, places=1)
         a = prod.analisis_cambios(2025)
         self.assertEqual((a["maquina"]["reales"], a["maquina"]["minimos"], a["molde"]["reales"], a["molde"]["minimos"]), (83, 33, 76, 32))
         self.assertEqual(a["horas_evitables"], 97.0)
@@ -84,7 +85,7 @@ class DatosReales2025Test(BaseTest):
             with self.subTest(corrida=c.codigo):
                 self.assertEqual(r.numero_corridas, 1)
                 self.assertLessEqual(r.corridas[0].remanente_por_hilera_m, round(real, 2) + 0.01)
-        self.assertEqual(evaluadas, 220)  # corridas reales de un solo producto, múltiplos de hileras y sobre el mínimo
+        self.assertEqual(evaluadas, 218)  # corridas reales de un solo producto, múltiplos de hileras y sobre el mínimo
 
     def test_05_consistencia_por_hilera(self):
         """CP-REAL-05 | Integridad de datos | Integración

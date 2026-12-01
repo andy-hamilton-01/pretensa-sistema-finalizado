@@ -2,7 +2,8 @@
 {% block titulo %}Tablero de indicadores{% endblock %}
 {% block contenido %}
 <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
-  <h1 class="h4 m-0">Tablero de indicadores — gestión {{ anio|stringformat:'d' }}</h1>
+  <div><ul class="nav nav-tabs mb-2"><li class="nav-item"><a class="nav-link" href="{% url 'reportes:tablero' %}">Tablero de gestión</a></li><li class="nav-item"><a class="nav-link active" href="#">Línea base {{ anio|stringformat:'d' }}</a></li></ul>
+  <h1 class="h4 m-0">Línea base: diagnóstico de la gestión {{ anio|stringformat:'d' }}</h1></div>
   <div class="d-flex gap-2"><form><select class="form-select form-select-sm" name="anio" onchange="this.form.submit()">{% for a in anios %}<option value="{{ a|stringformat:'d' }}" {% if a == anio %}selected{% endif %}>{{ a|stringformat:'d' }}</option>{% endfor %}</select></form>
     <a class="btn btn-sm btn-outline-success" href="?anio={{ anio|stringformat:'d' }}&exportar=xlsx"><i class="bi bi-file-earmark-excel"></i> Exportar</a></div>
 </div>
@@ -32,10 +33,10 @@
 </div>
 <div class="row g-3">
   <div class="col-lg-6"><div class="card h-100"><div class="card-header">Existencias de materia prima</div><div class="table-responsive"><table class="table table-sm mb-0">
-    <thead><tr><th>Insumo</th><th class="num">Saldo</th><th class="num">ROP</th><th class="num">Cobertura</th><th></th></tr></thead>
-    <tbody>{% for i in d.existencias.insumos %}<tr class="{% if i.alerta %}table-danger{% endif %}"><td>{{ i.insumo.nombre }}</td><td class="num">{{ i.saldo|floatformat:"0g" }} {{ i.insumo.unidad }}</td><td class="num">{{ i.ROP|floatformat:"0g" }}</td>
+    <thead><tr><th>Insumo</th><th class="num">Saldo</th><th class="num">ROP o umbral</th><th class="num">Cobertura</th><th></th></tr></thead>
+    <tbody>{% for i in d.existencias.insumos %}<tr class="{% if i.alerta %}table-danger{% endif %}"><td>{{ i.insumo.nombre }}</td><td class="num">{{ i.saldo|floatformat:"0g" }} {{ i.insumo.unidad }}</td><td class="num">{% if i.ROP is not None %}{{ i.ROP|floatformat:"0g" }}{% else %}{{ i.umbral|floatformat:"0g"|default:"—" }}{% endif %}</td>
       <td class="num">{% if i.cobertura_dias %}{{ i.cobertura_dias|floatformat:1 }} d{% else %}—{% endif %}</td><td>{% if i.alerta %}<span class="badge text-bg-danger">Reponer</span>{% endif %}</td></tr>{% endfor %}</tbody></table></div>
-    <div class="card-body py-2 small">Producto terminado: {{ d.existencias.pt_piezas }} piezas en el patio · <strong class="{% if d.existencias.pt_alertas %}text-danger{% endif %}">{{ d.existencias.pt_alertas|length }} longitudes en stock de emergencia</strong></div></div></div>
+    <div class="card-body py-2 small">Producto terminado: {{ d.existencias.pt_piezas }} piezas en el patio · <strong class="{% if d.existencias.pt_alertas %}text-danger{% endif %}">{{ d.existencias.pt_alertas|length }} longitudes bajo su punto de reorden</strong></div></div></div>
   <div class="col-lg-6"><div class="card h-100"><div class="card-header">Calidad: ensayos bajo el mínimo de la norma (vigueta)</div><table class="table table-sm mb-0">
     <thead><tr><th>Edad</th><th class="num">Ensayos</th><th class="num">Media (MPa)</th><th class="num">Mínimo</th><th class="num">Bajo el mínimo</th></tr></thead>
     <tbody>{% for q in d.calidad %}<tr><td>{{ q.edad }}</td><td class="num">{{ q.n }}</td><td class="num">{{ q.media|floatformat:2 }}</td><td class="num">{{ q.minimo|floatformat:'-2' }}</td><td class="num">{{ q.bajo }} ({{ q.pct|floatformat:1 }} %)</td></tr>

@@ -12,7 +12,7 @@ CASOS = [
     ("comercial", "pedidos:crear", "inventario:insumos"),
     ("laboratorio", "produccion:corridas", "pedidos:crear"),
     ("almacen", "inventario:ingreso", "pedidos:lista"),
-    ("pista", "produccion:programa_dia", "reportes:tablero"),
+    ("pista", "produccion:programa_dia", "reportes:linea_base"),
     ("despacho", "pedidos:despachos", "produccion:programas"),
     ("consulta", "reportes:tablero", "produccion:corridas"),
 ]
@@ -37,7 +37,8 @@ class RolesTest(BaseTest):
         html = self.client.get(reverse("inicio")).content.decode()
         self.assertIn("Ingreso de materia prima", html)
         self.assertNotIn("Nuevo pedido confirmado", html)
-        self.assertNotIn("Tablero de indicadores", html)
+        self.assertIn("Tablero de indicadores", html)  # cada área ve sus indicadores
+        self.assertNotIn("Línea base 2025", html)
         self.client.logout()
         self.entrar("comercial")
         html = self.client.get(reverse("inicio")).content.decode()

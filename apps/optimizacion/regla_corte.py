@@ -110,6 +110,7 @@ def ajuste_por_regla(filas, longitud_pista_m, minimo_tecnico_m, hileras, es_vigu
     res = ResultadoRegla(dict(actual), dict(actual), util, sobrante0, sobrante0, mm(minimo_tecnico_m), int(hileras))
     if sobrante0 < 0:
         res.motivo = "Las piezas superan la longitud útil."
+        res.ajustes.append(Ajuste("ninguno"))
         return res
     kerf = mm(ancho_corte_m)
     cup = None if cupos is None else {mm(l): int(v) for l, v in cupos.items()}
@@ -121,6 +122,7 @@ def ajuste_por_regla(filas, longitud_pista_m, minimo_tecnico_m, hileras, es_vigu
         permitidas = sorted({mm(l) for l in (alta_rotacion or [])}, reverse=True)
         if not permitidas:
             res.motivo = "Sin catálogo de longitudes de alta rotación."
+            res.ajustes.append(Ajuste("ninguno"))
             return res
         # Paso 4a: agregar piezas de stock mientras quepan (la más larga que entra con su corte)
         while True:
