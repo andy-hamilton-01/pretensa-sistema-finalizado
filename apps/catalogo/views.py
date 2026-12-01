@@ -20,7 +20,10 @@ def parametros(request):
             if nuevo is None:
                 continue
             try:
-                valor = Decimal(nuevo.strip().replace(",", "."))
+                texto = nuevo.strip().replace(" ", "")
+                if "," in texto and "." in texto:  # 2.272,75 (separador de miles y coma decimal)
+                    texto = texto.replace(".", "")
+                valor = Decimal(texto.replace(",", "."))
                 if not valor.is_finite():
                     raise InvalidOperation
             except InvalidOperation:

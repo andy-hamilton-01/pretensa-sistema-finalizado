@@ -292,7 +292,7 @@ def tablero_gestion(anio, mes, usuario=None, hoy=None):
         serie = [valores[p][ind.numero] for p in periodos]
         meta_txt = ind.meta_texto
         if ind.numero == 8 and limite is not None:
-            meta_txt = f"≥ {limite:.2f} días (plazo de reposición)"
+            meta_txt = f"≥ {limite:.2f} días (plazo de reposición)".replace(".", ",")
         filas.append({"ind": ind, "valor": valor, "estado": estado, "serie": serie, "meta_txt": meta_txt,
                       "detalle": _detalle(ind.numero, actual), "aviso": ind.tipo == "alerta" and estado == "rojo"})
     grupos = defaultdict(list)

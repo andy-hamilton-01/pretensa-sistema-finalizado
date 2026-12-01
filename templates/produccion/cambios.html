@@ -23,13 +23,13 @@
   <div class="col-lg-5">
     {% if puede_registrar %}<div class="card mb-3"><div class="card-header"><i class="bi bi-stopwatch"></i> Registrar un cambio (método estandarizado)</div><div class="card-body">
       <form method="post" class="row g-2">{% csrf_token %}
-        {% for e in form.non_field_errors %}<div class="col-12 text-danger small">{{ e }}</div>{% endfor %}
-        <div class="col-6"><label class="form-label small mb-0">{{ form.pista.label|capfirst }}</label>{{ form.pista }}</div>
-        <div class="col-6"><label class="form-label small mb-0">{{ form.tipo_cambio.label|capfirst }}</label>{{ form.tipo_cambio }}</div>
-        <div class="col-6"><label class="form-label small mb-0">Inicio</label>{{ form.inicio }}</div>
+        {% for e in form.non_field_errors %}<div class="col-12"><div class="alert alert-danger py-1 small mb-0">{{ e }}</div></div>{% endfor %}
+        <div class="col-6"><label class="form-label small mb-0">{{ form.pista.label|capfirst }}</label>{{ form.pista }}{% for e in form.pista.errors %}<div class="text-danger small">{{ e }}</div>{% endfor %}</div>
+        <div class="col-6"><label class="form-label small mb-0">{{ form.tipo_cambio.label|capfirst }}</label>{{ form.tipo_cambio }}{% for e in form.tipo_cambio.errors %}<div class="text-danger small">{{ e }}</div>{% endfor %}</div>
+        <div class="col-6"><label class="form-label small mb-0">Inicio</label>{{ form.inicio }}{% for e in form.inicio.errors %}<div class="text-danger small">{{ e }}</div>{% endfor %}</div>
         <div class="col-6"><label class="form-label small mb-0">Fin</label>{{ form.fin }}{% for e in form.fin.errors %}<div class="text-danger small">{{ e }}</div>{% endfor %}</div>
         <div class="col-12"><div class="small fw-semibold mb-1">Lista de verificación previa al montaje</div>
-          {% for f in form %}{% if f.name in "pista_limpia molde_correcto ganchos_colocados cargador_reservado" %}<div class="form-check form-check-inline">{{ f }}<label class="form-check-label small" for="{{ f.id_for_label }}">{{ f.label|capfirst }}</label></div>{% endif %}{% endfor %}</div>
+          {% for f in form %}{% if f.name == "pista_limpia" or f.name == "molde_correcto" or f.name == "ganchos_colocados" or f.name == "cargador_reservado" %}<div class="form-check form-check-inline">{{ f }}<label class="form-check-label small" for="{{ f.id_for_label }}">{{ f.label|capfirst }}</label></div>{% endif %}{% endfor %}</div>
         <div class="col-12"><label class="form-label small mb-0">Observación</label>{{ form.observacion }}</div>
         <div class="col-12"><button name="cambio" value="1" class="btn btn-primary btn-sm">Registrar</button></div></form></div></div>{% endif %}
     <div class="card mb-3"><div class="card-header">Duración registrada frente a la meta (Tabla 5.6)</div><div class="card-body">

@@ -150,7 +150,7 @@ class SecuenciacionAlgoritmoTest(SimpleTestCase):
     def test_01_capacidad_respetada(self):
         """CP-ALG-07 | Precisión del algoritmo | Unitaria
         Restricciones de capacidad del programa
-        Entrada: 100 conjuntos aleatorios de 5 a 40 corridas de vigueta y premoldeado, con ambas reglas
+        Entrada: 100 conjuntos aleatorios de 5 a 40 corridas de vigueta y premoldeado, con las tres reglas (EDD, agrupada y quincenal)
         Esperado: nunca dos corridas en la misma pista y día; nunca más corridas que la capacidad diaria de cada máquina; solo pistas permitidas"""
         rnd = random.Random(8)
         d0 = date(2026, 11, 2)
@@ -161,7 +161,9 @@ class SecuenciacionAlgoritmoTest(SimpleTestCase):
                 trabajos.append(sec.Trabajo(i, "viguetera" if vig else "extrusora", "VP" if vig else rnd.choice(["A", "B", "C"]),
                                             d0 + timedelta(days=rnd.randint(0, 15)), [5, 6, 4, 3, 2, 1] if vig else [1, 2, 3]))
             estado = sec.Estado(ultimo_molde="A", capacidad={"viguetera": 3, "extrusora": 2})
-            for regla, (asig, _) in sec.comparar_reglas(trabajos, estado, d0).items():
+            comp = sec.comparar_reglas(trabajos, estado, d0)
+            for regla in ("edd", "agrupado", "quincenal"):  # las tres reglas respetan la capacidad
+                asig, _ = comp[regla]
                 pistas, maquinas = Counter(), Counter()
                 for a in asig:
                     pistas[(a.pista, a.fecha)] += 1

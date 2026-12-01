@@ -9,7 +9,7 @@
   <thead><tr><th>Clave</th><th>Descripción</th><th class="num">Valor</th><th>Unidad</th><th>Fuente</th></tr></thead>
   <tbody>{% for p in parametros %}<tr>
     <td><code>{{ p.clave }}</code></td><td>{{ p.descripcion }}</td>
-    <td class="num" style="width:140px">{% if puede_editar %}<input class="form-control form-control-sm text-end" name="p_{{ p.pk }}" value="{{ p.valor|floatformat:'-4' }}">{% else %}{{ p.valor|floatformat:"-4" }}{% endif %}</td>
+    <td class="num" style="width:140px">{% if puede_editar %}<input class="form-control form-control-sm text-end" name="p_{{ p.pk }}" value="{{ p.valor|floatformat:'-4u' }}">{% else %}{{ p.valor|floatformat:"-4" }}{% endif %}</td>
     <td>{{ p.unidad }}</td><td class="small text-muted">{{ p.fuente }}</td></tr>{% endfor %}</tbody>
 </table></div>{% if puede_editar %}<div class="card-body"><button class="btn btn-primary btn-sm">Guardar parámetros</button></div>{% endif %}</div>
 </form>

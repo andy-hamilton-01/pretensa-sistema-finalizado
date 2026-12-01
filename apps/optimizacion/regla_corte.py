@@ -40,10 +40,11 @@ class Ajuste:
     absorbido_mm: int = 0
 
     def texto(self):
+        m = lambda v: f"{v / 1000:.2f}".replace(".", ",")
         if self.tipo == "agregar":
-            return f"Agregar {self.piezas_por_hilera} pieza(s) de {self.destino_mm / 1000:.2f} m por hilera"
+            return f"Agregar {self.piezas_por_hilera} pieza(s) de {m(self.destino_mm)} m por hilera"
         if self.tipo == "alargar":
-            return f"Alargar 1 pieza de {self.origen_mm / 1000:.2f} m a {self.destino_mm / 1000:.2f} m por hilera"
+            return f"Alargar 1 pieza de {m(self.origen_mm)} m a {m(self.destino_mm)} m por hilera"
         return "Sin ajuste"
 
 

@@ -89,4 +89,4 @@ class AceptacionExcel2025Test(BaseTest):
         self.assertEqual(a["molde"]["combinadas_excluidas"], 13)
         self.assertAlmostEqual(a["horas_evitables"], 97.0)
         evitable = sum(c.remanente_evitable_m for c in qs)
-        self.assertAlmostEqual(float(evitable), 2548.5, places=1)  # Tabla 4.3
+        self.assertAlmostEqual(float(evitable), 2137.7, places=1)  # mínimos técnicos de la Tabla 4.3 (1,70; 3,75; 1,70; 5,67; 6,50)

@@ -377,18 +377,13 @@ class Command(BaseCommand):
         ]
         for p in abiertos:
             ped.comprometer(p)
-        # 6) Seguimiento del Capítulo V: venta real de septiembre de 2026 (ocho corridas, apartado 3.3.4), venta
-        #    del mes anterior desde los despachos, cambios con el método estandarizado y un muestreo de la cuadrilla
-        from apps.produccion import planificacion
+        # 6) Seguimiento del Capítulo V: venta real de septiembre de 2026 (ocho corridas × 2.273 ml, apartado 3.3.4),
+        #    cambios con el método estandarizado y un muestreo de la cuadrilla. Las ventas de los meses de
+        #    demostración no se registran para no mezclar datos ficticios con el control del pronóstico.
         from apps.produccion.models import EventoCambio, MuestreoCuadrilla, VentaMensual
 
         VentaMensual.objects.update_or_create(anio=2026, mes=9, defaults={
             "ml": D("18200"), "origen": VentaMensual.MANUAL, "registrado_por": u["gerencia"]})
-        anterior = (hoy.replace(day=1) - timedelta(days=1))
-        if (anterior.year, anterior.month) != (2026, 9):
-            VentaMensual.objects.update_or_create(anio=anterior.year, mes=anterior.month, defaults={
-                "ml": planificacion.venta_del_mes_desde_despachos(anterior.year, anterior.month) or D("1"),
-                "origen": VentaMensual.SISTEMA, "registrado_por": u["gerencia"]})
         for k, (pista_n, tipo, minutos) in enumerate([(1, "v_e", 36), (2, "e_v", 27), (1, "molde", 19), (3, "v_e", 31),
                                                       (2, "molde", 16), (1, "e_v", 25)]):
             fin = momento(hoy - timedelta(days=24 - 4 * k), 8) + timedelta(minutes=minutos)

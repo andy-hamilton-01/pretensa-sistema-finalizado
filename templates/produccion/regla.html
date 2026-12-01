@@ -7,12 +7,12 @@
 </div>
 <p class="text-muted small">Capítulo V, apartado 5.2.1.3. La regla completa la asignación de piezas de la gerencia: longitud útil = pista − mínimo técnico; sobrante = útil − piezas. En la vigueta, si el sobrante admite una pieza de stock más su corte ({{ kerf|floatformat:3 }} m) se agrega; si no, se alarga una pieza de stock hasta la longitud de catálogo que absorbe el sobrante. Solo longitudes de alta rotación (más de {{ umbral|floatformat:0 }} piezas en el año base: {{ alta|length }} longitudes) y sin cambiar más del {{ tope|floatformat:0 }} % de la producción anual de cada longitud. En los premoldeados solo se agrega una medida estándar con demanda o existencia baja; las medidas del pedido no se modifican. Es la regla que usa el programa de producción; el optimizador Gilmore–Gomory queda como herramienta de comparación.</p>
 <div class="row g-3 mb-3">
-  <div class="col-lg-5"><div class="card"><div class="card-body"><form method="post">{% csrf_token %}
+  <div class="col-lg-4"><div class="card"><div class="card-body"><form method="post">{% csrf_token %}
     {% for f in form %}<div class="mb-2"><label class="form-label small mb-0">{{ f.label }}</label>{{ f }}{% if f.help_text %}<div class="form-text">{{ f.help_text }}</div>{% endif %}{% for e in f.errors %}<div class="text-danger small">{{ e }}</div>{% endfor %}</div>{% endfor %}
     <button class="btn btn-primary btn-sm">Aplicar la regla</button></form></div></div></div>
-  <div class="col-lg-7">{% if r %}<div class="card"><div class="card-header">{{ r.ajustes.0.texto }}{% if r.ajustes|length > 1 %} y {{ r.ajustes|length|add:"-1" }} ajuste(s) más{% endif %}</div>
+  <div class="col-lg-8">{% if r %}<div class="card"><div class="card-header">{{ r.ajustes.0.texto }}{% if r.ajustes|length > 1 %} y {{ r.ajustes|length|add:"-1" }} ajuste(s) más{% endif %}</div>
     <div class="table-responsive"><table class="table table-sm mb-0">
-    <thead><tr><th>Longitud (m)</th><th class="num">Piezas por hilera, actual</th><th class="num">Piezas por hilera, propuesta</th><th class="num">Metros por hilera, actual</th><th class="num">Metros por hilera, propuesta</th></tr></thead>
+    <thead><tr><th>Longitud (m)</th><th class="num">Piezas/hilera actual</th><th class="num">Piezas/hilera propuesta</th><th class="num">m/hilera actual</th><th class="num">m/hilera propuesta</th></tr></thead>
     <tbody>{% for f in filas %}<tr class="{% if f.antes != f.despues %}table-warning{% endif %}"><td>{{ f.longitud|floatformat:2 }}</td><td class="num">{{ f.antes }}</td><td class="num">{{ f.despues }}</td><td class="num">{{ f.m_antes|floatformat:2 }}</td><td class="num">{{ f.m_despues|floatformat:2 }}</td></tr>{% endfor %}
       <tr class="fw-semibold"><td>Remanente por hilera</td><td></td><td></td><td class="num">{{ r.remanente_antes_m|floatformat:2 }}</td><td class="num">{{ r.remanente_despues_m|floatformat:2 }}</td></tr>
       <tr class="fw-bold"><td>Metros recuperados en la corrida</td><td></td><td></td><td></td><td class="num">{{ r.recuperado_m|floatformat:2 }}</td></tr></tbody></table></div>

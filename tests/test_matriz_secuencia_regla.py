@@ -51,7 +51,7 @@ class OraculosRegistro2025Test(MatrizTest):
         Esperado: alargar la pieza de 4,80 a 5,20 m; piezas 162,90 → 163,30 m; remanente 2,10 → 1,70; recupera 5,60 m"""
         sim = prod.simular_regla(2025, ["H25-130"])
         d = sim["detalle"][0]
-        self.assertEqual(d["texto"], "Alargar 1 pieza de 4.80 m a 5.20 m por hilera")
+        self.assertEqual(d["texto"], "Alargar 1 pieza de 4,80 m a 5,20 m por hilera")
         self.assertEqual((d["antes"], d["despues"], round(d["recuperado"], 2)), (2.10, 1.70, 5.60))
         self.assertIn(5.2, sim["alta_rotacion"])
 
@@ -74,12 +74,12 @@ class OraculosRegistro2025Test(MatrizTest):
         """CP-HU29-03 | Comportamiento de la interfaz | Caja negra
         Pantalla de la regla con el ejemplo de la Tabla 5.8
         Entrada: gerencia aplica la regla al patrón de la corrida n.º 130 con el remanente registrado
-        Esperado: muestra «Alargar 1 pieza de 4.80 m a 5.20 m» y 5,60 m recuperados; la simulación por muestra acepta los números"""
+        Esperado: muestra «Alargar 1 pieza de 4,80 m a 5,20 m» y 5,60 m recuperados; la simulación por muestra acepta los números"""
         self.entrar("gerencia")
         r = self.client.post(reverse("produccion:regla"), {
             "producto": self.prod["VP4"].pk, "pista": self.pistas[4].pk, "remanente": "2.10",
             "patron": "5,30 x 6\n5,20 x 12\n5,10 x 12\n4,80 x 1\n2,70 x 1"})
-        self.assertContains(r, "Alargar 1 pieza de 4.80 m a 5.20 m")
+        self.assertContains(r, "Alargar 1 pieza de 4,80 m a 5,20 m")
         self.assertContains(r, "5,60")
         r = self.client.get(reverse("produccion:regla"), {"anio": "2025", "muestra": "130, 131"})
         self.assertEqual(r.context["simulacion"]["total"]["corridas"], 2)
@@ -262,7 +262,7 @@ class HU29ReglaCombinacionTest(MatrizTest):
         Esperado: con 4,20 m libres se agrega la de 3,10 m (4,30 + corte no cabe); con 2,60 m, una de 2,50 m (2,515 m con
         el corte) y el sobrante queda en 0,085 m"""
         r = regla_corte.ajuste_por_regla({4.30: 37}, 165, 1.70, 14, alta_rotacion=ALTA)  # útil 163,30 − 159,10 = 4,20
-        self.assertEqual(r.ajustes[0].texto(), "Agregar 1 pieza(s) de 3.10 m por hilera")  # 4,30 + corte no cabe en 4,20
+        self.assertEqual(r.ajustes[0].texto(), "Agregar 1 pieza(s) de 3,10 m por hilera")  # 4,30 + corte no cabe en 4,20
         r = regla_corte.ajuste_por_regla({5.20: 30, 4.70: 1}, 165, 1.70, 14, alta_rotacion=[2.5, 5.2])  # sobrante 2,60
         self.assertEqual((r.ajustes[0].tipo, r.ajustes[0].destino_mm, r.sobrante_despues_mm), ("agregar", 2500, 85))
 
