@@ -13,7 +13,7 @@
 
 ## Backlog pendiente (siguientes incrementos)
 - Confirmar con la empresa si la «corrida por día» es de toda la planta o de cada máquina y registrarlo en Capacidad de la planta.
-- Cargar la lista de las 211 corridas de la muestra del diagnóstico para reproducir exactamente la Tabla 5.9.
+- Cargar la lista de las 211 corridas de la muestra del diagnóstico para reproducir la Tabla 5.9 con los criterios del sistema (diferencia menor a un punto, explicada en TD-06).
 - Adelantar automáticamente una corrida de vigueta cuando la fecha lo exige (regla 2: hoy se informa la fecha y la gerencia decide).
 - Programar **pistas combinadas** automáticamente cuando dos espesores de losa ocupan poco una corrida (hoy la propuesta solo lo advierte).
 - Lectura del pedido desde Odoo por su API (XML-RPC) en lugar de registrarlo a mano.
